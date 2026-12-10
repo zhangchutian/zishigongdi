@@ -3,7 +3,7 @@ node_modules/
 .testenv/node_modules/
 
 # 浏览器调试产物
-.testenv/chrome-prof*/
+.testenv/chrome-*/
 
 # 操作系统 / 编辑器
 .DS_Store

@@ -1,4 +1,4 @@
-// 专门测"摸底蒙对的字会被降级重教"
+﻿// 专门测"摸底蒙对的字会被降级重教"
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -59,7 +59,7 @@ const waitReady = () => until(() => $$('.opt.ready').length > 0 && $$('.opt.wait
     if ($('.opt')) {
       await waitReady();
       $(`[data-act="answer"][data-val="${st.c}"]`).click();
-      await wait(650);
+      await wait(1150);
       continue;
     }
     await wait(60);
@@ -89,7 +89,7 @@ const waitReady = () => until(() => $$('.opt.ready').length > 0 && $$('.opt.wait
 
   // 答对当前题后应该进入"讲挖字"
   $('[data-act="answer"][data-val="挖"]').click();
-  await wait(700);
+  await wait(1150);
   check('答对后接着讲这个字', txt().includes('挖') && !!$('[data-act="learned"]'), txt().slice(0, 60));
 
   // 再连点两次错，不该重复补步骤

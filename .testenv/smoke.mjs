@@ -1,4 +1,4 @@
-// 冒烟测试：在 jsdom 里把一整局从头点到收工，检查状态机
+﻿// 冒烟测试：在 jsdom 里把一整局从头点到收工，检查状态机
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -84,7 +84,7 @@ async function playRunToEnd(assertPrefix) {
       await waitReady();
       const target = getS()._run.steps[getS()._run.i].c;
       await clickAct('answer', target);
-      await wait(650);
+      await wait(1150);
       continue;
     }
     await wait(60);
@@ -110,7 +110,7 @@ async function playRunToEnd(assertPrefix) {
     if (locked) { locked.click(); await wait(30); }
     check(`未解锁时点击无效（第${n}题）`, getS()._probe.i === before);
     await clickAct('probe', getS()._probe.list[before]);
-    await wait(700);
+    await wait(1150);
   }
   check('摸底答满 6 题', getS()._probe.i === 6, String(getS()._probe.i));
   check('6 个字判为已会', getS().known.length === 6, JSON.stringify(getS().known));
@@ -159,7 +159,7 @@ async function playRunToEnd(assertPrefix) {
   check('错两次：仍停在本题', cur().c === target);
   const idx0 = getS()._run.i;
   await clickAct('answer', target);
-  await wait(700);
+  await wait(1150);
   check('点对后进入下一步', getS()._run.i > idx0, `${idx0} → ${getS()._run.i}`);
 
   log('\n=== 6. 把这一局打完 → 收工 → 回首页 ===');

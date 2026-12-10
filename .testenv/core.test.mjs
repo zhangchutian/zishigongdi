@@ -57,6 +57,9 @@ check('步骤里不会重复教同一个字',
     const learn = L.buildSteps(car, []).filter(s => s.t === 'learn').map(s => s.c);
     return new Set(learn).size === learn.length;
   })());
+check('顺序必须是 讲字 → 看字选图 → 听音选字（由易到难）',
+  L.buildSteps(car, []).slice(0, 3).map(s => s.t).join('>') === 'learn>pic>listen',
+  L.buildSteps(car, []).slice(0, 3).map(s => s.t).join('>'));
 
 console.log('\n=== 选车 ===');
 check('优先挑没修好的', L.nextCar(CARS, []).id === CARS[0].id);

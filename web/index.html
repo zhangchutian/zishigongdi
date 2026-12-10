@@ -78,8 +78,57 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
   animation:pop .3s ease both}
 .pic-big{font-size:min(20vw,84px);line-height:1}
 .pic-svg{width:1em;height:1em;display:block}
+
+/* ---- 字义动画：每个字有自己的动作，让"样子"活起来 ---- */
+.pic{display:inline-block}
+.anim-flicker{animation:zflicker 1.05s ease-in-out infinite}
+@keyframes zflicker{0%,100%{transform:scale(1) rotate(-3deg);opacity:1}
+  45%{transform:scale(1.14) rotate(4deg);opacity:.88}}
+.anim-float{animation:zfloat 2.8s ease-in-out infinite}
+@keyframes zfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10%)}}
+.anim-sway{animation:zsway 2.4s ease-in-out infinite}
+@keyframes zsway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.anim-bounce{animation:zbounce .95s cubic-bezier(.3,.9,.4,1) infinite}
+@keyframes zbounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-11%)}
+  55%{transform:translateY(-3%)}}
+.anim-drive{animation:zdrive 1.7s ease-in-out infinite}
+@keyframes zdrive{0%,100%{transform:translateX(-7%)}50%{transform:translateX(7%)}}
+.anim-drop{animation:zdrop 1.5s ease-in infinite}
+@keyframes zdrop{0%{transform:translateY(-10%);opacity:.65}
+  55%{transform:translateY(8%);opacity:1}100%{transform:translateY(-10%);opacity:.65}}
+.anim-grow{animation:zgrow 1.9s ease-in-out infinite}
+@keyframes zgrow{0%,100%{transform:scale(.88)}50%{transform:scale(1.12)}}
+.anim-open{animation:zopen 2.1s ease-in-out infinite}
+@keyframes zopen{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(-11deg) scale(1.08)}}
+.anim-shake{animation:zshake 1.5s ease-in-out infinite}
+@keyframes zshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}
+  75%{transform:rotate(7deg)}}
+.anim-rise{animation:zrise 2.5s ease-in-out infinite}
+@keyframes zrise{0%,100%{transform:translateY(5%)}50%{transform:translateY(-9%)}}
+.anim-sink{animation:zsink 2.5s ease-in-out infinite}
+@keyframes zsink{0%,100%{transform:translateY(-7%)}50%{transform:translateY(7%)}}
+.anim-swing{animation:zswing 1.15s ease-in-out infinite}
+@keyframes zswing{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+.anim-pulse{animation:zpulse 1.25s ease-in-out infinite}
+@keyframes zpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* ---- 字形 ↔ 样子：同一格里淡化切换，比 3D 翻转稳 ---- */
+.morph{position:relative}
+.morph > .m-char,.morph > .m-pic{position:absolute;inset:0;display:grid;place-items:center;
+  transition:opacity .3s ease,transform .3s ease}
+.morph > .m-pic{opacity:0;transform:scale(.5);font-size:.78em}
+.morph.show-pic > .m-char{opacity:0;transform:scale(.5)}
+.morph.show-pic > .m-pic{opacity:1;transform:scale(1)}
+.opt > .morph{position:absolute;inset:0}
+
+@media (prefers-reduced-motion: reduce){
+  .pic{animation:none !important}
+  .car-big{animation:none !important}
+  .screen{animation:none !important}
+}
 .wordline{font-family:var(--kai);font-size:24px;color:#7b5a33;letter-spacing:2px}
 .wordline b{color:#c06b12}
+.hintline{font-size:14px;color:#a5865c;letter-spacing:1px}
 
 /* 题目 */
 .q-head{display:flex;align-items:center;gap:12px;width:100%;justify-content:center;min-height:56px}
@@ -172,30 +221,30 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 
 /* ---------------- 1. 字表 ---------------- */
 const CHARS = {
-  '挖': {py:'wā',   emoji:'⛏️', word:'挖土机'},
-  '土': {py:'tǔ',   svg:'<svg viewBox="0 22 100 68" class="pic-svg"><path d="M5 84h90" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M8 82c10-23 25-31 42-31s32 8 42 31z" fill="#c98b4b"/><path d="M28 82c5-13 12-18 22-18s17 5 22 18z" fill="#a86f39"/><circle cx="35" cy="68" r="3.6" fill="#8a5a2b"/><circle cx="63" cy="63" r="3" fill="#8a5a2b"/></svg>', word:'泥土'},
-  '山': {py:'shān', emoji:'⛰️', word:'大山'},
-  '水': {py:'shuǐ', emoji:'💧', word:'喝水'},
-  '大': {py:'dà',   emoji:'🐘', word:'大象'},
-  '小': {py:'xiǎo', emoji:'🐜', word:'小蚂蚁'},
-  '火': {py:'huǒ',  emoji:'🔥', word:'火苗'},
-  '上': {py:'shàng',emoji:'⬆️', word:'上面'},
-  '下': {py:'xià',  emoji:'⬇️', word:'下面'},
-  '车': {py:'chē',  emoji:'🚗', word:'汽车'},
-  '门': {py:'mén',  emoji:'🚪', word:'大门'},
-  '开': {py:'kāi',  emoji:'🔓', word:'开门'},
-  '人': {py:'rén',  emoji:'🧑', word:'大人'},
-  '口': {py:'kǒu',  emoji:'👄', word:'开口'},
-  '手': {py:'shǒu', emoji:'✋', word:'小手'},
-  '日': {py:'rì',   emoji:'☀️', word:'日出'},
-  '月': {py:'yuè',  emoji:'🌙', word:'月亮'},
-  '天': {py:'tiān', emoji:'🌤️', word:'天空'},
-  '木': {py:'mù',   emoji:'🌳', word:'木头'},
-  '石': {py:'shí',  emoji:'🪨', word:'石头'},
-  '花': {py:'huā',  emoji:'🌸', word:'花朵'},
-  '牛': {py:'niú',  emoji:'🐄', word:'老牛'},
-  '羊': {py:'yáng', emoji:'🐑', word:'山羊'},
-  '米': {py:'mǐ',   emoji:'🍚', word:'大米'},
+  '挖': {py:'wā',   emoji:'⛏️', word:'挖土机', anim:'swing'},
+  '土': {py:'tǔ',   svg:'<svg viewBox="0 22 100 68" class="pic-svg"><path d="M5 84h90" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M8 82c10-23 25-31 42-31s32 8 42 31z" fill="#c98b4b"/><path d="M28 82c5-13 12-18 22-18s17 5 22 18z" fill="#a86f39"/><circle cx="35" cy="68" r="3.6" fill="#8a5a2b"/><circle cx="63" cy="63" r="3" fill="#8a5a2b"/></svg>', word:'泥土', anim:'pulse'},
+  '山': {py:'shān', emoji:'⛰️', word:'大山',   anim:'rise'},
+  '水': {py:'shuǐ', emoji:'💧', word:'喝水',   anim:'drop'},
+  '大': {py:'dà',   emoji:'🐘', word:'大象',   anim:'grow'},
+  '小': {py:'xiǎo', emoji:'🐜', word:'小蚂蚁', anim:'bounce'},
+  '火': {py:'huǒ',  emoji:'🔥', word:'火苗',   anim:'flicker'},
+  '上': {py:'shàng',emoji:'⬆️', word:'上面',   anim:'rise'},
+  '下': {py:'xià',  emoji:'⬇️', word:'下面',   anim:'sink'},
+  '车': {py:'chē',  emoji:'🚗', word:'汽车',   anim:'drive'},
+  '门': {py:'mén',  emoji:'🚪', word:'大门',   anim:'open'},
+  '开': {py:'kāi',  emoji:'🔓', word:'开门',   anim:'open'},
+  '人': {py:'rén',  emoji:'🧑', word:'大人',   anim:'bounce'},
+  '口': {py:'kǒu',  emoji:'👄', word:'开口',   anim:'pulse'},
+  '手': {py:'shǒu', emoji:'✋', word:'小手',   anim:'swing'},
+  '日': {py:'rì',   emoji:'☀️', word:'日出',   anim:'rise'},
+  '月': {py:'yuè',  emoji:'🌙', word:'月亮',   anim:'float'},
+  '天': {py:'tiān', emoji:'🌤️', word:'天空',   anim:'float'},
+  '木': {py:'mù',   emoji:'🌳', word:'木头',   anim:'sway'},
+  '石': {py:'shí',  emoji:'🪨', word:'石头',   anim:'shake'},
+  '花': {py:'huā',  emoji:'🌸', word:'花朵',   anim:'grow'},
+  '牛': {py:'niú',  emoji:'🐄', word:'老牛',   anim:'bounce'},
+  '羊': {py:'yáng', emoji:'🐑', word:'山羊',   anim:'bounce'},
+  '米': {py:'mǐ',   emoji:'🍚', word:'大米',   anim:'float'},
 };
 const ALL_CHARS = Object.keys(CHARS);
 
@@ -347,7 +396,35 @@ function toast(msg){
 let lastCorrectIdx = -1;
 /* 每个字对应的“图”——有的字用 emoji，实在找不到合适 emoji 的用手写 SVG */
 function picKey(c){ const d = CHARS[c]; return d.svg ? 'svg:' + c : d.emoji; }
-function picHTML(c){ const d = CHARS[c]; return d.svg || '<span>' + d.emoji + '</span>'; }
+function picHTML(c){
+  const d = CHARS[c];
+  const cls = 'pic anim-' + (d.anim || 'pulse');
+  if (d.svg) return d.svg.replace('class="pic-svg"', 'class="pic-svg ' + cls + '"');
+  return '<span class="' + cls + '">' + d.emoji + '</span>';
+}
+
+/* 一格两面的"图／字"卡片：平时显示字，加 .show-pic 就变成会动的样子 */
+function morphInner(c){
+  return '<div class="m-char">' + c + '</div><div class="m-pic">' + picHTML(c) + '</div>';
+}
+
+/* 讲字页的自动演示：字 → 样子 → 字 → 样子，最后停在字上 */
+let morphTimer = null;
+function playMorphLoop(el){
+  clearTimeout(morphTimer);
+  if (!el) return;
+  const seq = [['pic', 1900], ['char', 1150], ['pic', 1900], ['char', 0]];
+  let i = 0;
+  const step = () => {
+    if (!el.isConnected) return;
+    if (i >= seq.length){ el.classList.remove('show-pic'); return; }
+    const face = seq[i][0], delay = seq[i][1];
+    i++;
+    el.classList.toggle('show-pic', face === 'pic');
+    if (delay) morphTimer = setTimeout(step, delay);
+  };
+  morphTimer = setTimeout(step, 950);
+}
 
 /* ---------------- 7. 出题 ---------------- */
 /* 干扰项规则：
@@ -484,9 +561,9 @@ function startRun(){
 
   const steps = [];
   fresh.forEach(c => {
-    steps.push({t:'learn', c});
-    steps.push({t:'listen', c});
-    steps.push({t:'pic', c});
+    steps.push({t:'learn', c});   // 先认字 + 看它长什么样
+    steps.push({t:'pic', c});     // 再考"这个字是什么"——有画面撑腰，4 岁做得出来
+    steps.push({t:'listen', c});  // 最后才考"听到的音配哪个字形"（最难）
   });
   knownOnes.forEach(c => steps.push({t:'known', c}));
   fresh.forEach(c => steps.push({t:'review', c}));   // 结尾复习，只考这一轮新学的
@@ -511,24 +588,24 @@ function nextStep(){ S._run.i++; renderStep(); }
 /* --- 教一个新字 --- */
 function renderLearn(c){
   const d = CHARS[c], R = S._run;
-  const total = R.car.chars.length;
   const parts = R.car.chars.map(x => `<div class="part ${S.done.indexOf(x)>=0?'on':''}">${x}</div>`).join('');
   drawScreen(`
     <div class="tag">${R.car.name}缺零件了</div>
     <div class="car-stage">
-      <div class="car-big" style="font-size:min(20vw,84px)">${R.car.emoji}</div>
+      <div class="car-big" style="font-size:min(15vw,60px)">${R.car.emoji}</div>
       <div class="parts">${parts}</div>
     </div>
     <div class="learn-wrap">
-      <div class="charbox">${c}</div>
-      <div class="pic-big">${picHTML(c)}</div>
+      <div class="charbox morph" id="learnMorph" data-act="relearn">${morphInner(c)}</div>
       <div class="wordline">${d.word.replace(c, '<b>'+c+'</b>')}</div>
+      <div class="hintline">点一下，再看看「${c}」的样子</div>
     </div>
-    <button class="big-btn" data-act="learned">记 住 了 · 装 零 件</button>
+    <button class="big-btn" data-act="learned">看 懂 了 · 装 零 件</button>
   `);
+  playMorphLoop($('#learnMorph'));
   TTS.warm();
   TTS.say(c + '，' + d.word + '的' + c, () => {
-    setTimeout(() => TTS.say(d.word), 260);
+    setTimeout(() => TTS.say(d.word), 240);
   });
 }
 
@@ -552,7 +629,9 @@ function renderQuiz(c, mode, isReview, kind){
     ${isReview ? '<div class="tag" style="background:#ffe9c7;border-color:#e2b874">复习</div>' : ''}
     ${head}
     <div class="opts ${opts.length===2?'two':''}">
-      ${opts.map(o => `<button class="opt ${isEmoji?'emoji':''} waiting" data-act="answer" data-val="${o}">${isEmoji?picHTML(o):o}</button>`).join('')}
+      ${opts.map(o => `<button class="opt ${isEmoji?'emoji':''} waiting" data-act="answer" data-val="${o}">${
+        isEmoji ? picHTML(o) : '<div class="morph">' + morphInner(o) + '</div>'
+      }</button>`).join('')}
     </div>
     <div class="lockbar"><i></i></div>
   `);
@@ -575,6 +654,7 @@ function answer(choice, el){
   if (choice === target){
     el.classList.remove('wrong', 'hint');
     el.classList.add('right');
+    revealPic(el);          // 答对了才把这个字的"样子"变出来——字和意思当场钉在一起
     SFX.good();
     markDone(target);
     if (R.wrong === 0){
@@ -588,22 +668,27 @@ function answer(choice, el){
         toast('⭐ 这个字你一次就认出来了');
       }
     }
-    setTimeout(nextStep, 620);
+    setTimeout(nextStep, 1050);
   } else {
     R.wrong++;
     el.classList.add('wrong');
     SFX.bad();
     setTimeout(() => el.classList.remove('wrong'), 400);
     if (R.wrong >= 2){
-      // 两次不对就给提示，但还是要他自己点——绝不替他点
+      // 两次不对就把答案的样子亮出来——这是在教，不是在罚
       if (st.t === 'known') demote(target);
       const right = $$('.opt').find(o => o.dataset.val === target);
-      if (right) right.classList.add('hint');
-      TTS.say('看这里，这个是' + target);
+      if (right) { right.classList.add('hint'); revealPic(right); }
+      TTS.say('看这里，这个是' + target + '，' + CHARS[target].word);
     } else {
       TTS.say('再听一次');
     }
   }
+}
+
+function revealPic(el){
+  const m = el && el.querySelector('.morph');
+  if (m) m.classList.add('show-pic');
 }
 
 /* 摸底蒙对的字：从"已会"里摘掉，当场补讲一遍 */
@@ -716,6 +801,13 @@ document.addEventListener('click', function(e){
     return;
   }
   if (act === 'replay'){ TTS.warm(); TTS.say(val); return; }
+  if (act === 'relearn'){
+    // 孩子想看几遍就点几遍：重放"字 ↔ 样子"，再把这个词念一遍
+    const c = S._run && S._run.steps[S._run.i] && S._run.steps[S._run.i].c;
+    playMorphLoop($('#learnMorph'));
+    if (c) { TTS.warm(); TTS.say(c + '，' + CHARS[c].word + '的' + c); }
+    return;
+  }
   if (act === 'learned'){
     markDone(S._run.steps[S._run.i].c);
     S._run.i++;

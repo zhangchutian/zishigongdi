@@ -1,4 +1,4 @@
-/* 游戏规则内核（纯逻辑，不碰任何 UI）。
+﻿/* 游戏规则内核（纯逻辑，不碰任何 UI）。
    网页版里是同名的两份函数；这里是给小程序用的可 require 版本，
    两边改动要一起改 —— tools/sync-data.mjs 只同步字表，不同步这个文件。 */
 
@@ -48,8 +48,8 @@ function buildSteps(car, known) {
   const steps = [];
   fresh.forEach(c => {
     steps.push({ t: 'learn', c });
-    steps.push({ t: 'listen', c });
     steps.push({ t: 'pic', c });
+    steps.push({ t: 'listen', c });
   });
   knownOnes.forEach(c => steps.push({ t: 'known', c }));
   fresh.forEach(c => steps.push({ t: 'review', c }));

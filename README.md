@@ -21,16 +21,27 @@ zishigongdi/
 
 ---
 
-## 在手机上打开（推荐流程）
+## 在手机上打开
 
-手机和电脑连同一个 Wi-Fi，在项目根目录起一个静态服务器：
+### 平时就这么用（不需要电脑、不需要同一个 Wi-Fi）
+
+**https://zhangchutian.github.io/zishigongdi/**
+
+手机连家里的 Wi-Fi 或者用流量都行，办公室那台电脑关掉也照样能玩。
+这是 GitHub Pages，代码就在这个仓库里，往 `main` 推完会自动更新，不用手动发布。
+
+**加到主屏幕**（强烈建议）：Safari 点分享 → 添加到主屏幕；Chrome 点右上角 → 添加到主屏幕。
+之后就是一个图标，点开全屏、没有地址栏，跟 App 没区别。孩子也不会误按到别的网页上。
+
+> 国内访问 `github.io` 偶尔会抽风。真遇到打不开的那天，用下面「同网直连」的方式顶一下，
+> 或者把 `web/index.html` 用微信发到手机——它是一个自包含文件，断网也能玩。
+
+### 同网直连（备用：电脑和手机在同一个 Wi-Fi 时）
 
 ```powershell
 cd zishigongdi\web
 python -m http.server 8080
 ```
-
-然后查电脑的局域网 IP：
 
 ```powershell
 (Get-NetIPAddress -AddressFamily IPv4 |
@@ -38,9 +49,7 @@ python -m http.server 8080
   Select-Object -First 1).IPAddress
 ```
 
-手机上用浏览器打开 `http://<那个IP>:8080` 即可。
-
-**加到主屏幕**：Safari 点分享 → 添加到主屏幕；Chrome 点右上角 → 添加到主屏幕。之后就跟 App 一样有图标、全屏、没有地址栏。
+手机浏览器打开 `http://<那个IP>:8080`。
 
 > 注意：`speechSynthesis`（浏览器朗读）在 iOS 上要求**第一次必须由真实点击触发**。所以首页那个"开工"按钮不要跳过——它是解锁声音的开关。
 

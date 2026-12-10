@@ -1,0 +1,17 @@
+# 依赖（不提交）
+node_modules/
+.testenv/node_modules/
+
+# 浏览器调试产物
+.testenv/chrome-prof*/
+
+# 操作系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# 杂项
+*.log
+*.tmp

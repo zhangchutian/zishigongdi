@@ -1,0 +1,67 @@
+// 内核单测：直接 node 跑，不需要小程序环境
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const L = require('../miniprogram/utils/logic.js');
+const { CHARS, CARS, PROBE_POOL, ALL_CHARS } = require('../miniprogram/utils/data.js');
+
+let pass = 0, fail = 0;
+const check = (name, cond, extra) => {
+  if (cond) { pass++; console.log('  ok   ' + name); }
+  else { fail++; console.log('  FAIL ' + name + (extra ? '  → ' + extra : '')); }
+};
+
+console.log('\n=== 字表一致性 ===');
+check('24 个字', ALL_CHARS.length === 24, String(ALL_CHARS.length));
+check('8 辆车', CARS.length === 8, String(CARS.length));
+check('每个字都有图（emoji 或 svg）',
+  ALL_CHARS.every(c => CHARS[c].emoji || CHARS[c].svg));
+check('每个字都有读音和组词',
+  ALL_CHARS.every(c => CHARS[c].py && CHARS[c].word));
+check('字表的字都被分到车上了',
+  ALL_CHARS.every(c => CARS.some(car => car.chars.indexOf(c) >= 0)));
+check('车的字都在字表里',
+  CARS.every(car => car.chars.every(c => ALL_CHARS.indexOf(c) >= 0)));
+check('每辆车正好 3 个零件', CARS.every(car => car.chars.length === 3));
+check('没有字被两辆车重复用',
+  new Set(CARS.flatMap(c => c.chars)).size === ALL_CHARS.length);
+check('摸底字都在字表里', PROBE_POOL.every(c => ALL_CHARS.indexOf(c) >= 0));
+
+console.log('\n=== 出题 ===');
+let dupPic = 0, samePos = 0, selfMissing = 0, prev = -1;
+for (let i = 0; i < 400; i++) {
+  const target = ALL_CHARS[i % ALL_CHARS.length];
+  const opts = L.makeOptions(target);
+  if (opts.indexOf(target) < 0) selfMissing++;
+  if (opts.length !== 3) selfMissing++;
+  const keys = opts.map(L.picKey);
+  if (new Set(keys).size !== keys.length) dupPic++;
+  const pos = opts.indexOf(target);
+  if (pos === prev) samePos++;
+  prev = pos;
+}
+check('答案永远在选项里，且 3 个选项', selfMissing === 0, String(selfMissing));
+check('同一题不会出现两张一样的图', dupPic === 0, String(dupPic));
+check('答案不会连续停在同一位置', samePos === 0, String(samePos));
+
+console.log('\n=== 一轮的步骤 ===');
+const car = CARS[0];
+check('全不认：3 学 + 3 听 + 3 图 + 3 复习 = 12 步',
+  L.buildSteps(car, []).length === 12, String(L.buildSteps(car, []).length));
+check('全会：只剩 3 个"划过"步',
+  L.buildSteps(car, car.chars).length === 3);
+check('会 1 个：9 步（2×3 + 1 划过 + 2 复习）',
+  L.buildSteps(car, [car.chars[0]]).length === 9,
+  String(L.buildSteps(car, [car.chars[0]]).length));
+check('步骤里不会重复教同一个字',
+  (() => {
+    const learn = L.buildSteps(car, []).filter(s => s.t === 'learn').map(s => s.c);
+    return new Set(learn).size === learn.length;
+  })());
+
+console.log('\n=== 选车 ===');
+check('优先挑没修好的', L.nextCar(CARS, []).id === CARS[0].id);
+check('跳过已修好的', L.nextCar(CARS, [CARS[0].id, CARS[1].id]).id === CARS[2].id);
+check('全修好也有车可玩', !!L.nextCar(CARS, CARS.map(c => c.id)));
+
+console.log(`\n──────── 通过 ${pass}  失败 ${fail} ────────`);
+process.exit(fail ? 1 : 0);

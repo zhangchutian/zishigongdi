@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "识字工程队",
+    "navigationBarBackgroundColor": "#ffe9c7",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#ffe9c7",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

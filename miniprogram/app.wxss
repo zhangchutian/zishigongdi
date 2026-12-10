@@ -1,0 +1,11 @@
+page {
+  background: #ffe9c7;
+  color: #3a2817;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.wrap {
+  min-height: 100vh;
+  padding: 24rpx 28rpx 60rpx;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 0%, #fff6e2 0%, #ffe9c7 45%, #f6d3a0 100%);
+}

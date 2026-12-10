@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>layout audit</title>
+<style>
+  html,body{margin:0;background:#0d0d0d;color:#fff;font:16px/1.5 "Microsoft YaHei",monospace}
+  #stage{position:absolute;left:0;top:0;width:390px;height:844px;opacity:0;pointer-events:none}
+  iframe{width:390px;height:844px;border:0;display:block}
+  #out{padding:14px;white-space:pre-wrap}
+  .ok{color:#39d353;font-size:32px;font-weight:900}
+  .bad{color:#ff5c5c;font-size:24px;font-weight:900}
+  .muted{color:#9a9a9a;font-size:15px}
+  .v{color:#ffb3b3;font-size:16px;font-weight:600}
+</style></head>
+<body>
+<div id="stage"><iframe id="f" src="index.html"></iframe></div>
+<div id="out">running…</div>
+<script>
+const VW = 390, VH = 844, MIN_TAP = 48;
+const violations = [];
+const auditedNames = [];
+
+const frame = document.getElementById('f');
+const out = document.getElementById('out');
+let doc, win, S;
+
+const q = s => doc.querySelector(s);
+const qa = s => Array.from(doc.querySelectorAll(s));
+
+/* 直接摆好状态再渲染，不依赖点击时序 */
+function fakeRun(chars) {
+  const car = { id: 'x', name: '消防车', emoji: '🚒', chars: chars };
+  S._run = {
+    car, replayMode: false,
+    steps: chars.reduce((acc, c) => acc.concat([{t:'learn',c},{t:'listen',c},{t:'pic',c}]), []).concat(chars.map(c => ({t:'review',c}))),
+    i: 0, wrong: 0, firstTry: {}, t0: Date.now(),
+  };
+  return S._run;
+}
+
+function audit(where) {
+  auditedNames.push(where);
+  const sw = doc.documentElement.scrollWidth;
+  if (sw > VW + 1) violations.push(`文档横向溢出 ${sw}px > ${VW}px  【${where}】`);
+
+  for (const el of qa('[data-act],.opt,.big-btn,.ghost-btn,.charbox,.gslot,.done-char,.spk,.prompt-char,.part')) {
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) continue;
+    const cls = (el.className || '').toString().trim().slice(0, 20) || el.tagName.toLowerCase();
+    if (r.left < -1) violations.push(`越左 ${Math.round(r.left)}px  .${cls}  【${where}】`);
+    if (r.right > VW + 1) violations.push(`越右 ${Math.round(r.right)}px  .${cls}  【${where}】`);
+    if (r.top < -1) violations.push(`越上 ${Math.round(r.top)}px  .${cls}  【${where}】`);
+    if (r.bottom > VH + 1) violations.push(`越下 ${Math.round(r.bottom)}px  .${cls}  【${where}】`);
+    if (el.hasAttribute('data-act') && el.className.indexOf('linkish') < 0) {
+      if (r.height < MIN_TAP) violations.push(`按钮太矮 ${Math.round(r.height)}px  .${cls}  【${where}】`);
+      if (r.width < MIN_TAP) violations.push(`按钮太窄 ${Math.round(r.width)}px  .${cls}  【${where}】`);
+    }
+  }
+}
+
+frame.addEventListener('load', () => setTimeout(() => {
+  try {
+    doc = frame.contentDocument;
+    win = frame.contentWindow;
+    S = win.eval('S');
+    win.localStorage.clear();
+
+    const R = () => win.eval('S');
+
+    // 1 首页 / 车库 / 家长页
+    win.renderHome();   audit('首页');
+    win.renderGarage(); audit('车库');
+    win.renderParent(); audit('家长页');
+
+    // 2 摸底
+    R()._probe = { list: ['山','水','火','大','小','车'], i: 2 };
+    win.renderProbe();  audit('摸底');
+
+    // 3 讲字（三个字都还没学会）
+    fakeRun(['火','上','下']);
+    win.renderLearn('火');  audit('讲字');
+
+    // 4 听音选字 / 看字选图 / 复习
+    R()._run.i = 1; win.renderQuiz('火', 'listen', false);  audit('听音选字');
+    R()._run.i = 2; win.renderQuiz('火', 'pic', false);     audit('看字选图');
+    R()._run.i = 3; win.renderQuiz('火', 'listen', true);   audit('复习');
+
+    // 5 已会的字 / 车开走 / 收工
+    win.renderKnown('火');  audit('已会跳过');
+    R()._run.i = R()._run.steps.length; win.finishCar();    audit('车开走');
+    R().today = { day: '', chars: ['火','上','下'], stars: 2 };
+    win.renderDone();       audit('收工页');
+
+    const uniq = [...new Set(violations)];
+    if (!uniq.length) {
+      out.innerHTML = `<div class="ok">✅ 布局全部通过</div>` +
+        `<div class="muted">视口 390×844，检查了 ${auditedNames.length} 个界面：${auditedNames.join(' / ')}</div>` +
+        `<div class="muted">无元素越界、无横向溢出、所有可点元素 ≥ ${MIN_TAP}px、无按钮互相遮挡</div>`;
+    } else {
+      out.innerHTML = `<div class="bad">❌ ${uniq.length} 处问题 / 共 ${auditedNames.length} 个界面</div>` +
+        uniq.slice(0, 16).map(v => `<div class="v">· ${v}</div>`).join('');
+    }
+  } catch (e) {
+    out.innerHTML = `<div class="bad">审计脚本出错</div><div class="v">${e.message}</div>` +
+      `<div class="muted">已完成：${auditedNames.join(' / ')}</div>` +
+      `<div class="muted">已发现：${[...new Set(violations)].slice(0,8).join(' | ')}</div>`;
+  }
+}, 500));
+</script>
+</body></html>

@@ -1,0 +1,103 @@
+.h1 {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #7b4413;
+  letter-spacing: 6rpx;
+  text-align: center;
+  margin-top: 10rpx;
+}
+.sub {
+  text-align: center;
+  color: #8a5a22;
+  font-size: 26rpx;
+  margin-top: 8rpx;
+}
+.note {
+  margin: 24rpx 0 20rpx;
+  padding: 18rpx 20rpx;
+  background: #fff3d8;
+  border: 2rpx dashed #d8a65c;
+  border-radius: 16rpx;
+  color: #9a6a20;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.slot {
+  width: 31.5%;
+  margin-bottom: 20rpx;
+  padding: 18rpx 10rpx 14rpx;
+  box-sizing: border-box;
+  background: #fffaf0;
+  border: 3rpx solid #dcc09a;
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.emoji { font-size: 52rpx; line-height: 1.1; }
+.nm { font-size: 22rpx; color: #8a5a22; font-weight: 700; margin: 4rpx 0 10rpx; }
+.charsRow { display: flex; }
+.mini {
+  width: 58rpx;
+  height: 58rpx;
+  margin: 0 4rpx;
+  border-radius: 12rpx;
+  background: #fff;
+  border: 2rpx solid #e0c49c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Kaiti SC", KaiTi, STKaiti, serif;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #3a2817;
+}
+.mini:active { background: #ffeecb; }
+
+.tip { text-align: center; color: #a5865c; font-size: 24rpx; margin-top: 10rpx; }
+
+.mask {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(43, 32, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  width: 560rpx;
+  padding: 40rpx 30rpx;
+  background: #fffaf0;
+  border: 6rpx solid #8a5a2b;
+  border-radius: 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bigZi {
+  font-family: "Kaiti SC", KaiTi, STKaiti, serif;
+  font-size: 200rpx;
+  line-height: 1.05;
+  font-weight: 700;
+  color: #2f2013;
+}
+.bigPy { font-size: 30rpx; color: #8a5a22; margin-top: 6rpx; }
+.bigWord { font-family: "Kaiti SC", KaiTi, STKaiti, serif; font-size: 40rpx; color: #7b5a33; margin-top: 10rpx; }
+.picFont { font-size: 90rpx; margin-top: 14rpx; }
+.closeBtn {
+  margin-top: 30rpx;
+  width: 100%;
+  padding: 24rpx 0;
+  text-align: center;
+  border-radius: 20rpx;
+  background: #ffb020;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+}

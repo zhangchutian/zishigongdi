@@ -1,0 +1,14 @@
+{
+  "appid": "wx0000000000000000",
+  "projectname": "zishigongdi",
+  "compileType": "miniprogram",
+  "libVersion": "3.5.5",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": false
+  },
+  "condition": {}
+}

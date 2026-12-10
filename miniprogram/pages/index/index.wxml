@@ -1,0 +1,29 @@
+<view class="wrap">
+  <view class="h1">识 字 工 程 队</view>
+  <view class="sub">{{total}} 个字 · {{cars.length}} 辆车</view>
+
+  <view class="note">这是字表预览页：看看内容和难度对不对。完整的游戏玩法在网页版里，小程序界面下一轮移植。</view>
+
+  <view class="grid">
+    <view class="slot" wx:for="{{cars}}" wx:key="id">
+      <view class="emoji">{{item.emoji}}</view>
+      <view class="nm">{{item.name}}</view>
+      <view class="charsRow">
+        <view class="mini" wx:for="{{item.chars}}" wx:for-item="ch" wx:key="*this"
+              bindtap="onChar" data-c="{{ch}}">{{ch}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip">点任意一个字，看大字</view>
+
+  <view class="mask" wx:if="{{picked}}" bindtap="closeCard">
+    <view class="card" catchtap="noop">
+      <view class="bigZi">{{picked.c}}</view>
+      <view class="bigPy">{{picked.py}}</view>
+      <view class="bigWord">{{picked.word}}</view>
+      <view class="picFont">{{picked.pic}}</view>
+      <view class="closeBtn" bindtap="closeCard">关 掉</view>
+    </view>
+  </view>
+</view>

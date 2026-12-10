@@ -1,0 +1,46 @@
+name: 部署到 GitHub Pages
+
+# 目的：让手机在任何网络下都能用一个固定网址打开游戏，不需要办公室那台电脑。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # enablement: true —— 用它自己把 Pages 打开（OAuth 令牌没有这个权限）
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      # 只发布真正要用的文件，别把 .git / .testenv 传上去
+      - name: 准备站点目录
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r web _site/
+          echo "站点内容："
+          find _site -type f | sort
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

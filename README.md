@@ -115,6 +115,15 @@ node core.test.mjs   # 19 项：字表一致性、出题规则、每轮步数、
 node demote.test.mjs # 10 项：摸底蒙对的字会被降级重教
 ```
 
+刚克隆下来的话，先装一次测试依赖（`node_modules` 没进仓库）：
+
+```powershell
+cd zishigongdi\.testenv
+& "C:\Program Files\nodejs\npm.cmd" install jsdom --no-audit --no-fund
+```
+
+> 用 `npm.cmd` 而不是 `npm`：部分 Windows 机器的 PowerShell 执行策略会拦住 `npm.ps1`。
+
 `.testenv` 是开发脚手架（含 node_modules），可以整个删掉，不影响孩子玩。
 
 布局自检：用浏览器打开 `web/_audit.html`，它会在一个 390×844 的 iframe 里逐屏测量，

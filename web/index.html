@@ -1125,6 +1125,7 @@ function drawScreen(html, opts){
   SCREEN().innerHTML = '<div class="screen">' + html + '</div>';
   // 换页时把上一页还在飞的星星/粒子收掉，免得糊在新页面上
   const fx = document.querySelectorAll('.fx-layer'); if (fx.length) fx.forEach(l => l.replaceChildren());
+  document.querySelectorAll('.rain').forEach(n => n.remove());
   paintTopbar(opts);
 }
 function sayThenStart(text){

@@ -16,3 +16,4 @@ desktop.ini
 *.log
 *.tmp
 .testenv/shots-browser/
+.testenv/shots-live/

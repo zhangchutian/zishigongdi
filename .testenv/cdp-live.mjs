@@ -187,8 +187,27 @@ await shot('10-parent');
 // 车库
 await evalIn(`renderGarage()`);
 await wait(200);
-check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 34`));
+check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 53`));
+check('车库分三段：车队/军工/恐龙', (await evalIn(`document.querySelectorAll('.gsect').length`)) === 3);
+check('军工 3 辆、恐龙 6 辆', await evalIn(`(()=>{const s=[...document.querySelectorAll('.gsect')];const t=s.map(x=>x.textContent.trim());const sq=x=>x.split(' ').join('');return t.some(x=>sq(x).includes('军工')&&x.includes('3'))&&t.some(x=>sq(x).includes('恐龙')&&x.includes('6'))})()`));
 await shot('11-garage');
+
+// 恐龙讲字页（手绘 SVG 车图 + 新字）
+await evalIn(`S.unlocked = CARS.filter(c=>c.id!=='dino1').map(c=>c.id); save(); renderHome();`);
+await wait(150);
+await evalIn(`document.getElementById('startBtn').click()`);
+await wait(500);
+check('恐龙讲字页有车图', await evalIn(`!!document.querySelector('.car-big')`));
+check('讲的是恐龙的字', await evalIn(`S._run.car.id === 'dino1'`));
+await shot('14-dino-learn');
+
+// 坦克讲字页（SVG 军车）
+await evalIn(`S.unlocked = CARS.filter(c=>c.id!=='tank').map(c=>c.id); save(); renderHome();`);
+await wait(150);
+await evalIn(`document.getElementById('startBtn').click()`);
+await wait(500);
+check('坦克用 SVG 车图（不是 emoji 字）', await evalIn(`!!document.querySelector('.car-big svg.car-svg')`));
+await shot('15-tank-learn');
 
 // ---- 中途存档：真刷新一次，看能不能接着修 ----
 console.log('\n--- 中途存档（真刷新） ---');

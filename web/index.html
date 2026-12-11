@@ -190,7 +190,7 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 .gslot .gpic{display:flex;align-items:center;justify-content:center;width:66%;height:66%}
 .gslot .gpic svg,.gslot .gpic img{width:100%;height:100%}
 .car-svg{display:block;width:100%;height:100%}
-.car-big svg.car-svg{width:.94em;height:.94em;display:block;margin:0 auto;vertical-align:middle}
+.car-big svg.car-svg{width:1.15em;height:1.15em;display:block;margin:0 auto;vertical-align:middle}
 .gslot .nm{font-size:11px;color:#8a5a22;font-weight:700}
 .gslot.locked{filter:grayscale(1);opacity:.5}
 .gslot:active{transform:scale(.97)}
@@ -1121,7 +1121,12 @@ function paintTopbar(opts){
     (o.back ? '<button class="back" data-act="back" aria-label="返回">‹</button>' : '<span style="width:44px"></span>') +
     '<div class="stars"><span style="font-size:18px">⭐</span>' + stars + '</div>';
 }
-function drawScreen(html, opts){ SCREEN().innerHTML = '<div class="screen">' + html + '</div>'; paintTopbar(opts); }
+function drawScreen(html, opts){
+  SCREEN().innerHTML = '<div class="screen">' + html + '</div>';
+  // 换页时把上一页还在飞的星星/粒子收掉，免得糊在新页面上
+  const fx = document.querySelectorAll('.fx-layer'); if (fx.length) fx.forEach(l => l.replaceChildren());
+  paintTopbar(opts);
+}
 function sayThenStart(text){
   // 这里**绝对不能**调 TTS.warm()：首页是在页面加载时渲染的，此时还没有任何触摸，
   // iOS/Safari 会把这次 speak 静默丢掉，而 warm 一旦置位就再也不给孩子"解锁"的机会了。

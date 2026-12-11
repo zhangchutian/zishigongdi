@@ -46,8 +46,8 @@ await send('Page.enable'); await send('Runtime.enable');
 await send('Page.navigate', { url: PAGE });
 await wait(1200);
 
-// 全部解锁 + 拉高视口拍整页
-await evalIn(`S.unlocked = CARS.map(c=>c.id); save(); renderGarage();`);
+// 全部解锁 + 跳过摸底 + 拉高视口拍整页
+await evalIn(`S.probed = true; S.unlocked = CARS.map(c=>c.id); save(); renderGarage();`);
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 3100, deviceScaleFactor: 2, mobile: true });
 await wait(500);
 await shot('20-garage-all');
@@ -67,6 +67,18 @@ await shot('22-tank-learn');
 await evalIn(`document.querySelector('[data-act="learned"]') && document.querySelector('[data-act="learned"]').click()`);
 await wait(1400);
 await shot('23-tank-quiz');
+
+// 新加的三只恐龙：三角龙 / 剑龙 / 翼龙
+for (const id of ['dino7','dino8','dino9']) {
+  await evalIn(`S.unlocked = CARS.filter(c=>c.id!=='${id}').map(c=>c.id); save(); renderHome();`);
+  await wait(150);
+  await evalIn(`document.getElementById('startBtn').click()`);
+  await wait(900);
+  await shot('24-' + id + '-learn');
+  await evalIn(`document.querySelector('[data-act="learned"]') && document.querySelector('[data-act="learned"]').click()`);
+  await wait(1300);
+  await shot('25-' + id + '-quiz');
+}
 
 console.log('done');
 chrome.kill();

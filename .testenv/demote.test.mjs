@@ -1,4 +1,4 @@
-﻿// 专门测"摸底蒙对的字会被降级重教"
+// 专门测"摸底蒙对的字会被降级重教"
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -42,12 +42,12 @@ const waitReady = () => until(() => $$('.opt.ready').length > 0 && $$('.opt.wait
 
 (async () => {
   await wait(150);
-  // 直接把第一辆车的第一个字（挖）判定为"已会"，模拟摸底蒙对
-  window.eval("S.probed = true; S.known = ['挖']; S.done = []; S.unlocked = [];");
+  // 直接把第一辆车的第一个字（一）判定为"已会"，模拟摸底蒙对
+  window.eval("S.probed = true; S.known = ['一']; S.done = []; S.unlocked = [];");
   $('[data-act="start"]').click();
   await until(() => $('.charbox') || $('.opt'));
 
-  check('这一局是挖掘机', txt().includes('挖') && txt().includes('掘'), txt().slice(0, 60));
+  check('这一局是第一辆车', txt().includes('小汽车'), txt().slice(0, 60));
 
   // 一路推进到"确认"那一步
   let guard = 0;
@@ -68,29 +68,29 @@ const waitReady = () => until(() => $$('.opt.ready').length > 0 && $$('.opt.wait
   const st = getS()._run.steps[getS()._run.i];
   check('走到了"这个字你会吧"确认题', st && st.t === 'known', st ? st.t : 'undefined');
   check('确认题的界面文案对', txt().includes('这个字你会吧'), txt().slice(0, 80));
-  check('确认前 挖 还在已会里', getS().known.indexOf('挖') >= 0, JSON.stringify(getS().known));
+  check('确认前 一 还在已会里', getS().known.indexOf('一') >= 0, JSON.stringify(getS().known));
   const stepsBefore = getS()._run.steps.length;
 
   // 连点两次错的
   await waitReady();
-  const wrongs = $$('.opt').filter(o => o.dataset.val !== '挖');
+  const wrongs = $$('.opt').filter(o => o.dataset.val !== '一');
   check('有 2 个干扰项可点', wrongs.length === 2, String(wrongs.length));
   wrongs[0].click(); await wait(90);
-  check('错一次还没降级', getS().known.indexOf('挖') >= 0);
+  check('错一次还没降级', getS().known.indexOf('一') >= 0);
   wrongs[1].click(); await wait(120);
 
-  check('错两次后 挖 从已会里移除', getS().known.indexOf('挖') < 0, JSON.stringify(getS().known));
+  check('错两次后 一 从已会里移除', getS().known.indexOf('一') < 0, JSON.stringify(getS().known));
   check('补了"讲字 + 选图"两步', getS()._run.steps.length === stepsBefore + 2,
         `${stepsBefore} → ${getS()._run.steps.length}`);
   const next1 = getS()._run.steps[getS()._run.i + 1];
   const next2 = getS()._run.steps[getS()._run.i + 2];
-  check('补的步骤就是讲这个字', next1 && next1.t === 'learn' && next1.c === '挖',
+  check('补的步骤就是讲这个字', next1 && next1.t === 'learn' && next1.c === '一',
         JSON.stringify([next1, next2]));
 
-  // 答对当前题后应该进入"讲挖字"
-  $('[data-act="answer"][data-val="挖"]').click();
+  // 答对当前题后应该进入"讲这个字"
+  $('[data-act="answer"][data-val="一"]').click();
   await wait(1150);
-  check('答对后接着讲这个字', txt().includes('挖') && !!$('[data-act="learned"]'), txt().slice(0, 60));
+  check('答对后接着讲这个字', !!$('[data-act="learned"]'), txt().slice(0, 60));
 
   // 再连点两次错，不该重复补步骤
   const before2 = getS()._run.steps.length;

@@ -187,7 +187,7 @@ await shot('10-parent');
 // 车库
 await evalIn(`renderGarage()`);
 await wait(200);
-check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 8`));
+check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 34`));
 await shot('11-garage');
 
 // ---- 中途存档：真刷新一次，看能不能接着修 ----

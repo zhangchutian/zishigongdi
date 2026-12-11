@@ -409,6 +409,41 @@ function rollDay(){
   if (S.today.day !== k) { S.today = {day:k, chars:[], stars:0}; S.lastDay = k; save(); }
 }
 
+/* ---- 中途存档：修到一半关掉页面，下次打开能接着修这辆车 ----
+   只认"上一次打开页面"留下的存档（pageId 不同才算），
+   同一个页面里连点两次"开工"不会被旧存档劫持。 */
+const RUN_KEY = 'zishigongdi.run.v1';
+const PAGE_ID = Math.random().toString(36).slice(2);
+let pendingRun = null;          // 页面一打开就发现的上次没修完的车
+
+function saveRun(){
+  const R = S._run; if (!R) return;
+  try{
+    localStorage.setItem(RUN_KEY, JSON.stringify({
+      pageId: PAGE_ID, carId: R.car.id, replayMode: !!R.replayMode,
+      steps: R.steps, i: R.i, starChars: R.starChars || [], firstTry: R.firstTry || {},
+      at: Date.now()
+    }));
+  }catch(e){}
+}
+function clearRun(){ try{ localStorage.removeItem(RUN_KEY); }catch(e){} }
+function loadRun(){
+  try{
+    const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
+    if (!r || r.pageId === PAGE_ID) return;            // 本页刚开的局，不算存档
+    if (!Array.isArray(r.steps) || !(r.i >= 0) || r.i >= r.steps.length) return;
+    if (!CARS.some(c => c.id === r.carId)) return;
+    pendingRun = r;
+  }catch(e){}
+}
+function resumeRun(r){
+  const car = CARS.find(c => c.id === r.carId);
+  S._run = {car, replayMode: !!r.replayMode, steps: r.steps, i: r.i, wrong: 0,
+            starChars: r.starChars || [], firstTry: r.firstTry || {}, t0: Date.now()};
+  saveRun();                       // 换成新的 pageId 重新登记，再刷新还能接着来
+  renderStep();
+}
+
 /* ---------------- 4. 语音 ----------------
    这一版修的是"点了没声音"，根因有三条，缺一条都会静音：
    a) 原来在页面加载时（还没有任何触摸）就调用 warm() 并把 warmed 置 true，
@@ -864,23 +899,26 @@ function sayThenStart(text){
 function renderHome(){
   const next = nextLockedCar();
   const allDone = !next;
+  const rc = pendingRun ? CARS.find(c => c.id === pendingRun.carId) : null;
   drawScreen(`
     <div class="logo">🚜</div>
     <h1>识字工程队</h1>
     <p class="sub">帮小车找到它丢的字</p>
-    ${allDone
-      ? `<div class="badge">车库里 ${CARS.length} 辆车全修好啦<br>点“开工”可以再修一遍</div>`
-      : `<div class="badge">车库 ${S.unlocked.length} / ${CARS.length} 辆</div>`}
+    ${rc
+      ? `<div class="badge">${rc.emoji} ${rc.name}上次修到一半<br>接着把这几个字装上</div>`
+      : allDone
+        ? `<div class="badge">车库里 ${CARS.length} 辆车全修好啦<br>点“开工”可以再修一遍</div>`
+        : `<div class="badge">车库 ${S.unlocked.length} / ${CARS.length} 辆</div>`}
     ${TTS.ok ? '' : `<div class="badge" style="border-color:#e2685a;color:#b03b2c;background:#fff0ec">
       这个浏览器不能朗读<br>请在 Safari / Chrome 里打开（别用微信内置浏览器）</div>`}
     <div class="startwrap">
-      <button class="big-btn" id="startBtn" data-act="start">开 工</button>
+      <button class="big-btn" id="startBtn" data-act="start">${rc ? '接 着 修' : '开 工'}</button>
       <div class="taphand" id="homeHand">👆</div>
     </div>
     <button class="ghost-btn" data-act="garage">我 的 车 库</button>
     <button class="linkish" data-act="parent">家长看看</button>
   `);
-  sayThenStart('开工啦，帮小车找到它的字');
+  sayThenStart(rc ? '上次还没修完呢，接着把字装上' : '开工啦，帮小车找到它的字');
   armIdleHint();
 }
 function nextLockedCar(){
@@ -971,6 +1009,7 @@ function startRun(){
   if (!steps.length) steps.push({t:'known', c:car.chars[0]});
 
   S._run = {car, replayMode, steps, i:0, wrong:0, starChars:[], firstTry:{}, t0: Date.now()};
+  saveRun();
   renderStep();
 }
 function renderStep(){
@@ -984,7 +1023,7 @@ function renderStep(){
   if (st.t === 'review') return renderQuiz(st.c, 'listen', true);
   if (st.t === 'pic') return renderQuiz(st.c, 'pic', false);
 }
-function nextStep(){ S._run.i++; renderStep(); }
+function nextStep(){ S._run.i++; saveRun(); renderStep(); }
 
 /* --- 教一个新字 --- */
 function renderLearn(c){
@@ -1123,6 +1162,7 @@ function demote(c){
 
 /* --- 装好一辆车 --- */
 function finishCar(){
+  clearRun();                       // 这辆车修完了，中途存档作废
   const R = S._run, car = R.car;
   if (!R.replayMode && S.unlocked.indexOf(car.id) < 0){
     S.unlocked.push(car.id);
@@ -1227,6 +1267,7 @@ document.addEventListener('click', function(e){
   SFX.tap();
 
   if (act === 'start'){ TTS.warm(); rollDay(); save();
+    if (pendingRun){ const r = pendingRun; pendingRun = null; return resumeRun(r); }
     if (!S.probed){ S.probed = true; save(); return startProbe(); }
     return startRun(); }
   if (act === 'garage') return renderGarage();
@@ -1271,6 +1312,7 @@ document.addEventListener('click', function(e){
   if (act === 'learned'){
     markDone(S._run.steps[S._run.i].c);
     S._run.i++;
+    saveRun();                    // 和 nextStep 一样把进度落盘，刷新才不会退回上一个字
     return renderStep();
   }
   if (act === 'probe'){
@@ -1306,6 +1348,7 @@ document.addEventListener('click', function(e){
   if (act === 'reset'){
     if (confirm('清空所有记录？孩子认过的字和车库都会回到初始。')){
       S = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+      clearRun(); pendingRun = null;
       save(); renderHome(); toast('已清空');
     }
     return;
@@ -1323,6 +1366,7 @@ window.addEventListener('beforeunload', function(e){ save(); });
 
 /* ---------------- 启动 ---------------- */
 rollDay();
+loadRun();          // 上次没修完的车，首页会显示"接着修"
 renderHome();
 </script>
 </body>

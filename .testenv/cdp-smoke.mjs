@@ -190,6 +190,31 @@ await wait(200);
 check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 8`));
 await shot('11-garage');
 
+// ---- 中途存档：真刷新一次，看能不能接着修 ----
+console.log('\n--- 中途存档（真刷新） ---');
+await evalIn(`renderHome()`);
+await wait(200);
+await evalIn(`document.getElementById('startBtn').click()`);
+await wait(250);
+check('开了新的一局（学字页）', await evalIn(`!!document.querySelector('[data-act="learned"]')`));
+await evalIn(`document.querySelector('[data-act="learned"]').click()`);
+await wait(300);
+const iBefore = await evalIn('S._run.i');
+const carBefore = await evalIn('S._run.car.id');
+check('中途存档已写进 localStorage', !!await evalIn(`localStorage.getItem('zishigongdi.run.v1')`));
+
+await send('Page.reload');
+await wait(1300);
+check('刷新后首页提示「接着修」', await evalIn(`document.body.textContent.includes('接 着 修')`));
+check('刷新后首页点出"修到一半"', await evalIn(`document.body.textContent.includes('修到一半')`));
+await shot('12-home-resume');
+await evalIn(`document.getElementById('startBtn').click()`);
+await wait(300);
+check('点「接着修」回到原进度', (await evalIn('S._run.i')) === iBefore, `期望 ${iBefore}，实际 ${await evalIn('S._run.i')}`);
+check('恢复的是同一辆车', (await evalIn('S._run.car.id')) === carBefore, String(await evalIn('S._run.car.id')));
+check('恢复后直接是题目，不是从学字重来', await evalIn(`!!document.querySelector('.opt')`));
+await shot('13-resume-quiz');
+
 check('全程没有 JS 报错', errors.length === 0, errors.slice(0, 4).join(' | '));
 
 const bad = results.filter(r => !r.ok).length;

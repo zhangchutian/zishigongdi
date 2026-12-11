@@ -1,4 +1,4 @@
-﻿// 冒烟测试：在 jsdom 里把一整局从头点到收工，检查状态机
+// 冒烟测试：在 jsdom 里把一整局从头点到收工，检查状态机
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -128,7 +128,7 @@ async function playRunToEnd(assertPrefix) {
 
   log('\n=== 4. 收工页 ===');
   await clickAct('driveon');
-  await wait(200);
+  await waitFor('[data-act="again"]');   // 车会先开走（约 1s），收工页随后才出来
   check('收工页出现', txt().includes('收 工'));
   check('可点字回听，数量与新学一致', $$('[data-act="say"]').length === learned.length,
         `${$$('[data-act="say"]').length} vs ${learned.length}`);
@@ -165,7 +165,7 @@ async function playRunToEnd(assertPrefix) {
   log('\n=== 6. 把这一局打完 → 收工 → 回首页 ===');
   const learned2 = await playRunToEnd();
   check('第二局也走完了', txt().includes('开 走 啦'), txt().slice(-90));
-  await clickAct('driveon'); await wait(200);
+  await clickAct('driveon'); await waitFor('[data-act="again"]');
   check('第二次收工页出现', txt().includes('收 工'));
   check('车库变成 2 辆', getS().unlocked.length === 2, JSON.stringify(getS().unlocked));
 

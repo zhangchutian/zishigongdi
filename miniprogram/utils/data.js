@@ -1,6 +1,6 @@
 /* 自动生成，不要手改。来源：web/index.html
    重新生成：node tools/sync-data.mjs
-   字 102 个 / 车 34 辆 / 摸底库 24 字 */
+   字 159 个 / 车 53 辆 / 摸底库 24 字 */
 
 const CHARS = {
   /* 数字 */
@@ -107,7 +107,7 @@ const CHARS = {
   '飞': {py:'fēi',   emoji:'✈️', word:'飞机',   anim:'float'},
   '看': {py:'kàn',   emoji:'👀', word:'看见',   anim:'pulse'},
   '听': {py:'tīng',  emoji:'👂', word:'听话',   anim:'pulse'},
-  '吃': {py:'chī',   emoji:'🍽️', word:'吃饭',   anim:'pulse'},
+  '吃': {py:'chī',   emoji:'🥢', word:'吃饭',   anim:'pulse'},
   '喝': {py:'hē',    emoji:'🥛', word:'喝水',   anim:'pulse'},
   '睡': {py:'shuì',  emoji:'😴', word:'睡觉',   anim:'float'},
   /* 挖/土/石/水/火/电/灯 跟着原来的位置放在下面，保证旧车不断档 */
@@ -118,6 +118,71 @@ const CHARS = {
   '火': {py:'huǒ',  emoji:'🔥', word:'火苗',   anim:'flicker'},
   '电': {py:'diàn', emoji:'⚡', word:'闪电',   anim:'flicker'},
   '灯': {py:'dēng', emoji:'💡', word:'电灯',   anim:'pulse'},
+  /* —— 时间 / 快慢 / 前后 —— */
+  '早': {py:'zǎo',   emoji:'🌅', word:'早上',   anim:'bounce'},
+  '晚': {py:'wǎn',   emoji:'🌃', word:'晚上',   anim:'float'},
+  '快': {py:'kuài',  emoji:'🚀', word:'飞快',   anim:'bounce'},
+  '慢': {py:'màn',   emoji:'🐌', word:'慢慢',   anim:'sway'},
+  '前': {py:'qián',  emoji:'⏩', word:'前面',   anim:'swing'},
+  '后': {py:'hòu',   emoji:'⏪', word:'后面',   anim:'swing'},
+  /* —— 身上 —— */
+  '腿': {py:'tuǐ',   emoji:'🦵', word:'大腿',   anim:'pulse'},
+  '脚': {py:'jiǎo',  emoji:'👣', word:'小脚',   anim:'bounce'},
+  '脸': {py:'liǎn',  emoji:'😊', word:'脸蛋',   anim:'pulse'},
+  /* —— 心情 —— */
+  '好': {py:'hǎo',   emoji:'👍', word:'好人',   anim:'bounce'},
+  '笑': {py:'xiào',  emoji:'😄', word:'大笑',   anim:'bounce'},
+  '哭': {py:'kū',    emoji:'😭', word:'哭脸',   anim:'drop'},
+  /* —— 更多吃的 —— */
+  '面': {py:'miàn',  emoji:'🍜', word:'面条',   anim:'float'},
+  '肉': {py:'ròu',   emoji:'🍖', word:'牛肉',   anim:'pulse'},
+  '豆': {py:'dòu',   emoji:'🫘', word:'红豆',   anim:'pulse'},
+  '饼': {py:'bǐng',  emoji:'🥞', word:'大饼',   anim:'pulse'},
+  '桃': {py:'táo',   emoji:'🍑', word:'桃子',   anim:'sway'},
+  '梨': {py:'lí',    emoji:'🍐', word:'梨子',   anim:'sway'},
+  /* —— 更多自然 —— */
+  '冰': {py:'bīng',  emoji:'🧊', word:'冰块',   anim:'float'},
+  '沙': {py:'shā',   emoji:'🏖️', word:'沙子',   anim:'float'},
+  '岛': {py:'dǎo',   emoji:'🏝️', word:'小岛',   anim:'rise'},
+  '雾': {py:'wù',    emoji:'🌫️', word:'大雾',   anim:'float'},
+  '虹': {py:'hóng',  emoji:'🌈', word:'彩虹',   anim:'rise'},
+  '芽': {py:'yá',    emoji:'🌱', word:'发芽',   anim:'grow'},
+  /* —— 家里的桌椅柜子 —— */
+  '桌': {py:'zhuō',  emoji:'🍽️', word:'桌子',   anim:'pulse'},
+  '椅': {py:'yǐ',    emoji:'🪑', word:'椅子',   anim:'pulse'},
+  '柜': {py:'guì',   emoji:'🗄️', word:'柜子',   anim:'pulse'},
+  '箱': {py:'xiāng', emoji:'📦', word:'箱子',   anim:'pulse'},
+  '包': {py:'bāo',   emoji:'👜', word:'背包',   anim:'pulse'},
+  '纸': {py:'zhǐ',   emoji:'📄', word:'白纸',   anim:'float'},
+  /* —— 军工 —— */
+  '军': {py:'jūn',   emoji:'🎖️', word:'军人',   anim:'pulse'},
+  '兵': {py:'bīng',  emoji:'💂', word:'士兵',   anim:'bounce'},
+  '旗': {py:'qí',    emoji:'🚩', word:'红旗',   anim:'swing'},
+  '舰': {py:'jiàn',  emoji:'🛳️', word:'军舰',   anim:'float'},
+  '艇': {py:'tǐng',  emoji:'🚤', word:'快艇',   anim:'drive'},
+  '号': {py:'hào',   emoji:'🎺', word:'号角',   anim:'swing'},
+  '潜': {py:'qián',  emoji:'🤿', word:'潜水',   anim:'sink'},
+  '游': {py:'yóu',   emoji:'🏊', word:'游泳',   anim:'float'},
+  '深': {py:'shēn',  emoji:'🐋', word:'深海',   anim:'sink'},
+  /* —— 恐龙世界 —— */
+  '恐': {py:'kǒng',  emoji:'🦖', word:'恐龙',   anim:'shake'},
+  '龙': {py:'lóng',  emoji:'🐉', word:'龙年',   anim:'sway'},
+  '古': {py:'gǔ',    emoji:'🗿', word:'古老',   anim:'pulse'},
+  '骨': {py:'gǔ',    emoji:'🦴', word:'骨头',   anim:'pulse'},
+  '甲': {py:'jiǎ',   emoji:'🛡️', word:'甲壳',   anim:'pulse'},
+  '爪': {py:'zhuǎ',  emoji:'🐾', word:'爪子',   anim:'swing'},
+  '尾': {py:'wěi',   emoji:'🐒', word:'尾巴',   anim:'swing'},
+  '巨': {py:'jù',    emoji:'🦣', word:'巨大',   anim:'grow'},
+  '角': {py:'jiǎo',  emoji:'🐏', word:'羊角',   anim:'pulse'},
+  '吼': {py:'hǒu',   emoji:'🦁', word:'吼叫',   anim:'shake'},
+  '爬': {py:'pá',    emoji:'🦎', word:'爬行',   anim:'drive'},
+  '跳': {py:'tiào',  emoji:'🦘', word:'跳高',   anim:'bounce'},
+  '毛': {py:'máo',   emoji:'🧶', word:'毛线',   anim:'float'},
+  '皮': {py:'pí',    emoji:'🍌', word:'果皮',   anim:'pulse'},
+  '翅': {py:'chì',   emoji:'🪽', word:'翅膀',   anim:'swing'},
+  '龟': {py:'guī',   emoji:'🐢', word:'乌龟',   anim:'drive'},
+  '蛇': {py:'shé',   emoji:'🐍', word:'小蛇',   anim:'sway'},
+  '洞': {py:'dòng',  emoji:'🕳️', word:'山洞',   anim:'pulse'},
 };
 
 const CARS = [
@@ -163,6 +228,34 @@ const CARS = [
   {id:'bike',   name:'自行车',  emoji:'🚲', chars:['关','走','跑']},
   {id:'moto',   name:'摩托车',  emoji:'🏍️', chars:['飞','看','听']},
   {id:'race',   name:'赛车',    emoji:'🏎️', chars:['吃','喝','睡']},
+  /* —— 时间 / 快慢 / 前后 —— */
+  {id:'tram2',  name:'电车',    emoji:'🚎', chars:['早','晚','快']},
+  {id:'skate',  name:'滑板车',  emoji:'🛴', chars:['慢','前','后']},
+  /* —— 身上 / 心情 —— */
+  {id:'patrol', name:'巡逻车',  emoji:'🚔', chars:['腿','脚','脸']},
+  {id:'ride',   name:'网约车',  emoji:'🚖', chars:['好','笑','哭']},
+  /* —— 吃的 / 自然 —— */
+  {id:'sedan',  name:'小轿车',  emoji:'🚘', chars:['面','肉','豆']},
+  {id:'tram3',  name:'小电车',  emoji:'🚊', chars:['饼','桃','梨']},
+  {id:'offroad',name:'越野摩托',emoji:'🛵', chars:['冰','沙','岛']},
+  {id:'bullet', name:'高速列车',emoji:'🚅', chars:['雾','虹','芽']},
+  /* —— 家里的 —— */
+  {id:'metro',  name:'山地铁',  emoji:'🚞', chars:['桌','椅','柜']},
+  {id:'wagon',  name:'老车厢',  emoji:'🚃', chars:['箱','包','纸']},
+  /* —— 军工：没有现成 emoji 的三辆，手绘 SVG —— */
+  {id:'tank',   name:'坦克',    kind:'army', chars:['军','兵','旗'],
+   svg:'<svg class="car-svg" viewBox="0 30 100 58"><rect x="5" y="56" width="90" height="26" rx="9" fill="#6b8f5e"/><rect x="30" y="43" width="40" height="15" rx="6" fill="#7da36e"/><rect x="66" y="47" width="27" height="7" rx="3.5" fill="#54764a"/><circle cx="21" cy="72" r="6.5" fill="#3f5a37"/><circle cx="41" cy="72" r="6.5" fill="#3f5a37"/><circle cx="61" cy="72" r="6.5" fill="#3f5a37"/><circle cx="81" cy="72" r="6.5" fill="#3f5a37"/></svg>'},
+  {id:'warship',name:'军舰',    kind:'army', chars:['舰','艇','号'],
+   svg:'<svg class="car-svg" viewBox="0 24 100 58"><path d="M5 56h90l-9 22H15z" fill="#8b93a1"/><path d="M5 56h90v4H5z" fill="#6f7683"/><rect x="22" y="42" width="24" height="14" rx="3" fill="#a7aeb9"/><rect x="28" y="28" width="11" height="14" fill="#a7aeb9"/><rect x="52" y="47" width="28" height="6" rx="3" fill="#6f7683"/><path d="M9 63h82" stroke="#fff" stroke-width="2" opacity=".45"/></svg>'},
+  {id:'sub',    name:'潜水艇',  kind:'army', chars:['潜','游','深'],
+   svg:'<svg class="car-svg" viewBox="4 20 92 66"><ellipse cx="52" cy="58" rx="38" ry="15" fill="#e2b93b"/><rect x="36" y="37" width="18" height="13" rx="4" fill="#c9a12a"/><rect x="55" y="27" width="3" height="12" rx="1.5" fill="#8f6f12"/><circle cx="34" cy="58" r="4" fill="#b28c1f"/><circle cx="52" cy="58" r="4" fill="#b28c1f"/><circle cx="70" cy="58" r="4" fill="#b28c1f"/><path d="M14 79c6-4 12-4 18 0s12 4 18 0" stroke="#7cc4e8" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'},
+  /* —— 恐龙 —— */
+  {id:'dino1',  name:'长颈龙',  emoji:'🦕', chars:['恐','龙','古'], kind:'dino'},
+  {id:'dino2',  name:'霸王龙',  emoji:'🦖', chars:['骨','甲','爪'], kind:'dino'},
+  {id:'dino3',  name:'飞龙',    emoji:'🐉', chars:['尾','巨','角'], kind:'dino'},
+  {id:'dino4',  name:'鳄龙',    emoji:'🐊', chars:['吼','爬','跳'], kind:'dino'},
+  {id:'dino5',  name:'蜥蜴龙',  emoji:'🦎', chars:['毛','皮','翅'], kind:'dino'},
+  {id:'dino6',  name:'甲龙',    emoji:'🐢', chars:['龟','蛇','洞'], kind:'dino'},
 ];
 
 const PROBE_POOL = ['大','小','人','口','手','车','门','天','山','水','火','牛','羊','米','日','月','木','石','一','二','三','爸','妈','花'];

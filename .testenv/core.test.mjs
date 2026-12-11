@@ -11,8 +11,8 @@ const check = (name, cond, extra) => {
 };
 
 console.log('\n=== 字表一致性 ===');
-check('102 个字', ALL_CHARS.length === 102, String(ALL_CHARS.length));
-check('34 辆车', CARS.length === 34, String(CARS.length));
+check('159 个字', ALL_CHARS.length === 159, String(ALL_CHARS.length));
+check('53 辆车（含军工/恐龙）', CARS.length === 53, String(CARS.length));
 check('每个字都有图（emoji 或 svg）',
   ALL_CHARS.every(c => CHARS[c].emoji || CHARS[c].svg));
 check('每个字都有读音和组词',
@@ -28,10 +28,15 @@ check('每个字的图都不一样（防止靠图猜）',
   new Set(ALL_CHARS.map(c => CHARS[c].emoji || 'svg:' + c)).size === ALL_CHARS.length,
   ALL_CHARS.map(c => CHARS[c].emoji || 'svg:' + c).filter((p, i, a) => a.indexOf(p) !== i).join(','));
 check('每辆车的图标都不一样',
-  new Set(CARS.map(c => c.emoji)).size === CARS.length,
-  CARS.map(c => c.emoji).filter((p, i, a) => a.indexOf(p) !== i).join(','));
+  new Set(CARS.map(c => c.svg || c.emoji)).size === CARS.length,
+  CARS.map(c => c.svg || c.emoji).filter((p, i, a) => a.indexOf(p) !== i).join(','));
 check('车名不重复', new Set(CARS.map(c => c.name)).size === CARS.length);
 check('车的 id 不重复', new Set(CARS.map(c => c.id)).size === CARS.length);
+check('军工 3 辆、恐龙 6 辆都挂了分组',
+  CARS.filter(c => c.kind === 'army').length === 3 && CARS.filter(c => c.kind === 'dino').length === 6);
+check('组词里带着这个字',
+  ALL_CHARS.every(c => CHARS[c].word.indexOf(c) >= 0),
+  ALL_CHARS.filter(c => CHARS[c].word.indexOf(c) < 0).join(','));
 check('摸底字都在字表里', PROBE_POOL.every(c => ALL_CHARS.indexOf(c) >= 0));
 
 console.log('\n=== 出题 ===');

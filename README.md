@@ -121,7 +121,7 @@ python -m http.server 8080
 
 ## 改内容
 
-字表和车队都在 `web/index.html` 顶部，两个常量（现在 **102 个字 · 34 辆车**，每辆 3 个字）：
+字表和车队都在 `web/index.html` 顶部，两个常量（现在 **159 个字 · 53 辆车**，分「车队 / 军工 / 恐龙」三段，每辆 3 个字）：
 
 ```js
 const CHARS = {
@@ -169,7 +169,7 @@ cd zishigongdi\.testenv
 node smoke.mjs       # 31 项：在 jsdom 里把一整局从头点到收工
 node demote.test.mjs # 10 项：摸底蒙对的字会被降级重教
 node anim.test.mjs   # 14 项：答之前不泄漏画面、答对才揭示、错两次亮出来、点卡片重放
-node core.test.mjs   # 24 项：字表一致性（102 字 / 34 车 / 图的唯一性）、出题规则、步骤顺序、选车
+node core.test.mjs   # 26 项：字表一致性（159 字 / 53 车 / 图的唯一性 / 军工恐龙分组）、出题规则、步骤顺序、选车
 node resume.test.mjs # 18 项：修到一半关掉 → 重新打开能接着修，且不被旧存档劫持
 node cdp-smoke.mjs   # 35 项：用真 Chrome（无头）跑真页面，含真刷新恢复，抓 JS 报错 + 逐屏截图
 ```

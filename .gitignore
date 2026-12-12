@@ -18,5 +18,9 @@ desktop.ini
 .testenv/shots-browser/
 .testenv/shots-live/
 
-# ����Ԥ��ͼ
+# 本地预览图
 .testenv/shots/
+
+# 聊天附件（不提交）
+.dsh-im/
+.testenv/live.html

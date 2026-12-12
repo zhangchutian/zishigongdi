@@ -113,11 +113,14 @@ export const excavator = S('4 24 92 64', `
   <circle cx="22" cy="76" r="4" fill="#6a707a"/><circle cx="36" cy="76" r="4" fill="#6a707a"/>
   <circle cx="50" cy="76" r="4" fill="#6a707a"/>
   <rect x="34" y="56" width="34" height="12" rx="4" fill="#f2c14e"/>
-  <rect x="40" y="36" width="24" height="22" rx="5" fill="#e0a43c"/>
-  <rect x="45" y="40" width="14" height="10" rx="2" fill="#bfe3f5"/>
-  <path d="M58 44l18-14" stroke="#e0a43c" stroke-width="8" stroke-linecap="round"/>
-  <path d="M76 30l10 12" stroke="#e0a43c" stroke-width="8" stroke-linecap="round"/>
-  <path d="M86 42l8-2-2 12-9-4z" fill="#8c8f96"/>
+  <rect x="40" y="34" width="26" height="24" rx="6" fill="#e0a43c"/>
+  <rect x="45" y="39" width="16" height="12" rx="2" fill="#bfe3f5"/>
+  <line x1="53" y1="39" x2="53" y2="51" stroke="#e0a43c" stroke-width="2"/>
+  <path d="M66 52l14-13" stroke="#e0a43c" stroke-width="9" stroke-linecap="round"/>
+  <path d="M80 39l8 9" stroke="#e0a43c" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="80" cy="39" r="4" fill="#c98c2c"/>
+  <path d="M85 44l10-2-1 11-9 1z" fill="#8c8f96" stroke="#6f7379" stroke-width="1"/>
+  <path d="M87 56l1 3M91 56v3M94 54l-1 3" stroke="#8c8f96" stroke-width="2"/>
 `);
 
 export const waterTruck = S('4 26 92 62', `

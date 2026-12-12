@@ -17,3 +17,6 @@ desktop.ini
 *.tmp
 .testenv/shots-browser/
 .testenv/shots-live/
+
+# ±æµÿ‘§¿¿Õº
+.testenv/shots/

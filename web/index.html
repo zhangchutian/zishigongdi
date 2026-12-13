@@ -643,7 +643,7 @@ const PROBE_POOL = ['大','小','人','口','手','车','门','天','山','水',
 
 /* ---------------- 3. 存档 ---------------- */
 const SAVE_KEY = 'zishigongdi.save.v1';
-const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'', today:{day:'',chars:[],stars:0}};
+const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'', mem:{}, today:{day:'',chars:[],stars:0,reviewed:0}};
 let S = (function(){
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e){}
@@ -651,7 +651,13 @@ let S = (function(){
   s.known = Array.isArray(s.known) ? s.known : [];
   s.done = Array.isArray(s.done) ? s.done : [];
   s.unlocked = Array.isArray(s.unlocked) ? s.unlocked : [];
-  s.today = Object.assign({day:'', chars:[], stars:0}, s.today || {});
+  s.mem = (s.mem && typeof s.mem === 'object' && !Array.isArray(s.mem)) ? s.mem : {};
+  s.today = Object.assign({day:'', chars:[], stars:0, reviewed:0}, s.today || {});
+  // 老存档没有 mem：把已经学过的字都当成"今天就该复习"，
+  // 每局最多只问两道，不会一次涌上来。
+  s.done.forEach(c => {
+    if (CHARS[c] && !s.mem[c]) s.mem[c] = {lv:0, due: Date.now(), ok:0, bad:0};
+  });
   return s;
 })();
 function save(){
@@ -665,7 +671,54 @@ function save(){
 function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function rollDay(){
   const k = todayKey();
-  if (S.today.day !== k) { S.today = {day:k, chars:[], stars:0}; S.lastDay = k; save(); }
+  if (S.today.day !== k) { S.today = {day:k, chars:[], stars:0, reviewed:0}; S.lastDay = k; save(); }
+}
+
+/* ---------------- 3b. 记忆曲线 ----------------
+   学过的字不会自己留在脑子里。每个字记一个"熟练度"和"下次该问它的时间"：
+   开局先问两道到期的旧字，答对升一级、间隔拉长，连对 4 次算"毕业"，不再来烦。
+   答错不是惩罚，只是把间隔退回起点——所以复习不会变成"被考"。 */
+const DAY = 86400000;
+const MEM_STEPS = [1 * DAY, 2 * DAY, 5 * DAY, 12 * DAY];  // 第 1/2/3/4 次答对之后，下次隔多久
+const MEM_GRADUATE = MEM_STEPS.length;                    // 连对 4 次 → 毕业
+const REVIEW_PER_RUN = 2;                                 // 每局最多插几道复习题
+const REVIEW_WHEN_BUSY = 3;                               // 欠太多时多问一道
+const REVIEW_BUSY_AT = 8;                                 // "欠太多"的门槛
+
+function memInit(c){
+  if (!S.mem) S.mem = {};
+  if (!S.mem[c]) S.mem[c] = { lv: 0, due: Date.now() + MEM_STEPS[0], ok: 0, bad: 0 };
+  return S.mem[c];
+}
+/* 到期的字，最久没问的排最前 */
+function dueChars(n, exclude){
+  const now = Date.now();
+  const ex = exclude || [];
+  return Object.keys(S.mem || {})
+    .filter(c => CHARS[c] && ex.indexOf(c) < 0)
+    .map(c => ({ c, m: S.mem[c] }))
+    .filter(x => x.m && x.m.lv < MEM_GRADUATE && x.m.due <= now)
+    .sort((a, b) => a.m.due - b.m.due)
+    .slice(0, n)
+    .map(x => x.c);
+}
+function dueCount(){ return dueChars(9999).length; }
+function graduatedCount(){
+  return Object.keys(S.mem || {}).filter(c => S.mem[c] && S.mem[c].lv >= MEM_GRADUATE).length;
+}
+function memResult(c, firstTry){
+  const m = memInit(c);
+  if (firstTry){
+    m.lv = Math.min(MEM_GRADUATE, m.lv + 1);
+    m.ok++;
+    m.due = Date.now() + MEM_STEPS[Math.min(m.lv, MEM_STEPS.length - 1)];
+  } else {
+    m.lv = 0;
+    m.bad++;
+    m.due = Date.now() + MEM_STEPS[0];
+  }
+  S.today.reviewed = (S.today.reviewed || 0) + 1;
+  save();
 }
 
 /* ---- 中途存档：修到一半关掉页面，下次打开能接着修这辆车 ----
@@ -1292,7 +1345,11 @@ function startRun(){
   fresh.forEach(c => steps.push({t:'review', c}));   // 结尾复习，只考这一轮新学的
   if (!steps.length) steps.push({t:'known', c:car.chars[0]});
 
-  S._run = {car, replayMode, steps, i:0, wrong:0, starChars:[], firstTry:{}, t0: Date.now()};
+  // 开局先热两道到期的旧字。只挑不在这辆车上的字，免得同一个字问两遍。
+  const howMany = dueCount() > REVIEW_BUSY_AT ? REVIEW_WHEN_BUSY : REVIEW_PER_RUN;
+  const warmup = dueChars(howMany, car.chars).map(c => ({t:'rq', c}));
+
+  S._run = {car, replayMode, steps: warmup.concat(steps), i:0, wrong:0, starChars:[], firstTry:{}, t0: Date.now()};
   saveRun();
   renderStep();
 }
@@ -1305,6 +1362,7 @@ function renderStep(){
   if (st.t === 'known') return renderKnown(st.c);
   if (st.t === 'listen') return renderQuiz(st.c, 'listen', false);
   if (st.t === 'review') return renderQuiz(st.c, 'listen', true);
+  if (st.t === 'rq') return renderQuiz(st.c, 'listen', true);   // 复习旧字，和"本轮复习"长一样
   if (st.t === 'pic') return renderQuiz(st.c, 'pic', false);
 }
 function nextStep(){ S._run.i++; saveRun(); renderStep(); }
@@ -1384,6 +1442,7 @@ function answer(choice, el){
     FX.ring(el, '#5cc47c');
     FX.burst(el, {n: 10, chars: ['✨','⭐','💫'], size: 24, min: 45, max: 110});
     markDone(target);
+    if (st.t === 'rq') memResult(target, R.wrong === 0);   // 复习题：更新记忆曲线
     if (R.wrong === 0){
       R.firstTry[st.t + ':' + target] = true;
       R.hits = R.hits || {};
@@ -1411,6 +1470,7 @@ function answer(choice, el){
     if (R.wrong >= 2){
       // 两次不对就把答案的样子亮出来——这是在教，不是在罚
       if (st.t === 'known') demote(target);
+      if (st.t === 'rq') memResult(target, false);          // 复习没想起来：退回起点
       const right = $$('.opt').find(o => o.dataset.val === target);
       if (right){
         right.classList.add('hint');
@@ -1486,6 +1546,7 @@ function renderDone(){
     <div class="big-title">今 天 收 工</div>
     <div class="badge" style="text-align:center;border-style:solid">
       修好 ${S.today.chars.length} 个零件 · 用了 ${mins} 分钟 · ⭐ ${S.today.stars}
+      ${S.today.reviewed ? `<br>还复习了 ${S.today.reviewed} 个老字` : ''}
     </div>
     <div style="font-size:15px;color:#8a5a22;font-weight:800;margin-top:4px">点一下，听听今天认的字</div>
     <div class="done-chars">${charCards}</div>
@@ -1510,6 +1571,9 @@ function renderParent(){
     ['累计星星', S.stars],
     ['总共玩过', S.plays + ' 轮'],
     ['今天学了', (S.today.chars||[]).length + ' 字'],
+    ['今天复习', (S.today.reviewed||0) + ' 次'],
+    ['等着复习', dueCount() + ' 个字'],
+    ['已经记牢', graduatedCount() + ' 个字（连对 4 次，不再重复问）'],
     ['语音', TTS.ok ? (TTS.hasZh() ? '正常（中文语音已就绪）' : '可用，但没找到中文语音包') : '不支持'],
     ['当前音色', TTS.voiceName() || '（还没读到）'],
   ].map(([k,v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
@@ -1640,10 +1704,11 @@ document.addEventListener('click', function(e){
 });
 
 function markDone(c){
-  if (S.done.indexOf(c) < 0) S.done.push(c);
-  if (!S._run || !S._run.replayMode){}
-  save();
-}
+    if (S.done.indexOf(c) < 0) S.done.push(c);
+    memInit(c);                 // 第一次学会：明天再问它一次
+    if (!S._run || !S._run.replayMode){}
+    save();
+    }
 
 /* 防止误触返回键/下拉刷新把一局弄丢 */
 window.addEventListener('beforeunload', function(e){ save(); });

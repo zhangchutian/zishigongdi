@@ -1,37 +1,366 @@
-const { CHARS, CARS, ALL_CHARS } = require('../../utils/data.js');
+﻿const { CHARS, CARS, PROBE_POOL, ALL_CHARS } = require('../../utils/data.js');
+const L = require('../../utils/logic.js');
+const S = require('../../utils/session.js');
+const A = require('../../utils/audio.js');
+const PICS = require('../../utils/picmap.js');
+
+const KEY = 'zg_v1';
+const RUN_KEY = 'zg_run_v1';
+const PER_LEARN_FLIP = [[true, 1900], [false, 1150], [true, 1900], [false, 0]];
+
+function defaultStore() {
+  return { known: [], done: [], unlocked: [], stars: 0, probed: false, today: { day: '', chars: [], stars: 0 } };
+}
 
 Page({
   data: {
-    cars: [],
-    total: ALL_CHARS.length,
-    picked: null,
+    view: 'home',
+    stars: 0,
+    unlockedCount: 0,
+    carTotal: CARS.length,
+    showPic: false,
+    pendingCar: null,
+    pendingLeft: 0,
+    garage: [],
+    parentRows: [],
+    dayChars: [],
+    probeOptions: [],
+    probeIndex: 0,
+    probeTotal: 0,
+    probeDots: [],
+    learn: null,
+    quiz: null,
+    fixedCar: null,
+    doneChars: [],
+    doneStars: 0,
+    doneMins: 1,
   },
 
+  /* ---------------- 生命周期 ---------------- */
   onLoad() {
-    // emoji 直接当图用；只有"土"是 SVG，这里退化成文字说明
-    const cars = CARS.map(car => ({
-      id: car.id,
-      name: car.name,
-      emoji: car.emoji,
-      chars: car.chars.slice(),
-    }));
-    this.setData({ cars });
+    const saved = wx.getStorageSync(KEY) || {};
+    this.store = Object.assign(defaultStore(), saved);
+    if (!this.store.today) this.store.today = { day: '', chars: [], stars: 0 };
+    this.rollDay();
+    this.save();
+    this.pending = null;
+    this.goHome();
+  },
+  onUnload() { A.stop(); this.clearTimers(); },
+  onHide() { A.stop(); },
+
+  /* ---------------- 小工具 ---------------- */
+  save() { try { wx.setStorageSync(KEY, this.store); } catch (e) {} },
+  rollDay() {
+    const d = new Date();
+    const k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    if (this.store.today.day !== k) {
+      this.store.today = { day: k, chars: [], stars: 0 };
+      this.save();
+    }
+  },
+  clearTimers() { (this.timers || []).forEach(clearTimeout); this.timers = []; },
+  after(ms, fn) {
+    const t = setTimeout(fn, ms);
+    this.timers = this.timers || [];
+    this.timers.push(t);
+    return t;
   },
 
-  onChar(e) {
-    const c = e.currentTarget.dataset.c;
-    const d = CHARS[c];
-    if (!d) return;
+  /* 有的字没有 emoji（比如"土"），改用打包的图片 */
+  picOf(c) {
+    const d = CHARS[c] || {};
+    return { pic: d.emoji || '', img: d.emoji ? '' : (PICS[c] || '') };
+  },
+
+  /* 给 view 里的每个"字"补上图片信息，WXML 就不用做判断了 */
+  decorate(v) {
+    const out = Object.assign({}, v);
+    if (v.kind === 'learn') {
+      Object.assign(out, this.picOf(v.c));
+      out.learn = Object.assign({}, v, this.picOf(v.c));
+    }
+    if (v.kind === 'quiz') {
+      out.quiz = Object.assign({}, v, {
+        options: v.options.map(o => Object.assign({}, o, this.picOf(o.c))),
+      });
+    }
+    return out;
+  },
+
+  /* ---------------- effects ---------------- */
+  runEffects(effects, done) {
+    const q = (effects || []).slice();
+    const next = () => {
+      if (!q.length) { done && done(); return; }
+      const e = q.shift();
+      if (e.type === 'say') { A.play(e.clip, next); return; }
+      if (e.type === 'sfx') { A.buzz(e.name); next(); return; }
+      if (e.type === 'star') {
+        this.store.stars++; this.store.today.stars++; this.save();
+        wx.showToast({ title: '⭐ 一次就认出来了', icon: 'none', duration: 1200 });
+        next(); return;
+      }
+      if (e.type === 'demote') {
+        const k = this.store.known.indexOf(e.c);
+        if (k >= 0) this.store.known.splice(k, 1);
+        this.save();
+        wx.showToast({ title: '再学一次', icon: 'none', duration: 1200 });
+        next(); return;
+      }
+      next();
+    };
+    next();
+  },
+
+  /* ---------------- 首页 / 车库 / 家长 ---------------- */
+  goHome() {
+    this.clearTimers();
+    const p = this.loadRun();
+    this.pending = p;
+    const pc = p ? CARS.find(c => c.id === p.carId) : null;
+    const left = p ? new Set(p.steps.slice(p.i).map(s => s.c)).size : 0;
     this.setData({
-      picked: {
-        c,
-        py: d.py || '',
-        word: d.word || '',
-        pic: d.emoji || '（手绘图）',
+      view: 'home',
+      stars: this.store.stars,
+      unlockedCount: this.store.unlocked.length,
+      carTotal: CARS.length,
+      pendingCar: pc || null,
+      pendingLeft: left,
+    });
+  },
+
+  onStart() {
+    A.unlockAudio();
+    this.rollDay();
+    if (!this.store.probed) { this.startProbe(); return; }
+    const p = this.pending || this.loadRun();
+    if (p) { this.resumeRun(p); return; }
+    this.startRun();
+  },
+
+  resumeRun(data) {
+    const car = CARS.find(c => c.id === data.carId);
+    if (!car) { this.startRun(); return; }
+    const res = S.restore(car, data);
+    this.session = res.s;
+    this.renderSession(res);
+  },
+
+  onGarage() {
+    // 56 辆车一坨铺下来没法看，按 车队 / 军工 / 恐龙 分段
+    const groups = [
+      { key: 'fleet', name: '车 队', cars: CARS.filter(c => !c.kind) },
+      { key: 'army', name: '军 工', cars: CARS.filter(c => c.kind === 'army') },
+      { key: 'dino', name: '恐 龙', cars: CARS.filter(c => c.kind === 'dino') },
+    ].filter(g => g.cars.length);
+
+    const garage = groups.map(g => {
+      const cars = g.cars.map(c => ({
+        id: c.id, name: c.name, emoji: c.emoji,
+        got: this.store.unlocked.indexOf(c.id) >= 0,
+        chars: c.chars,
+      }));
+      return {
+        key: g.key, name: g.name, cars,
+        gotCount: cars.filter(c => c.got).length,
+      };
+    });
+
+    this.setData({ view: 'garage', garage });
+    A.play('ui/garage');
+  },
+
+  /* ---------------- 中途存档 ---------------- */
+  saveRun() {
+    if (!this.session) return;
+    try { wx.setStorageSync(RUN_KEY, S.serialize(this.session)); } catch (e) {}
+  },
+  clearRun() { try { wx.removeStorageSync(RUN_KEY); } catch (e) {} },
+  loadRun() {
+    let d = null;
+    try { d = wx.getStorageSync(RUN_KEY); } catch (e) {}
+    return S.canResume(d, CARS, CHARS) ? d : null;
+  },
+
+  onParent() {
+    const learned = ALL_CHARS.filter(c => this.store.done.indexOf(c) >= 0).length;
+    const rows = [
+      { k: '已认字', v: learned + ' / ' + ALL_CHARS.length },
+      { k: '摸底判定已会', v: this.store.known.length + ' 个' },
+      { k: '修好的车', v: this.store.unlocked.length + ' / ' + CARS.length },
+      { k: '累计星星', v: String(this.store.stars) },
+      { k: '今天学了', v: (this.store.today.chars || []).length + ' 字' },
+      { k: '语音', v: A.ready() ? '离线语音包（' + A.count() + ' 条）' : '没找到语音文件' },
+    ];
+    this.setData({ view: 'parent', parentRows: rows });
+  },
+
+  onReset() {
+    wx.showModal({
+      title: '清空记录',
+      content: '孩子认过的字和车库都会回到初始，确定吗？',
+      success: (r) => {
+        if (!r.confirm) return;
+        this.store = defaultStore();
+        this.save();
+        this.goHome();
+        wx.showToast({ title: '已清空', icon: 'none' });
       },
     });
   },
 
-  closeCard() { this.setData({ picked: null }); },
+  /* ---------------- 摸底 ---------------- */
+  startProbe() {
+    const list = L.shuffle(PROBE_POOL.slice()).slice(0, 6);
+    const res = S.startProbe(list);
+    this.probe = res.p;
+    this.showProbe(res);
+  },
+
+  showProbe(res) {
+    const v = res.view;
+    if (v.kind === 'probeDone') { this.startRun(); return; }
+    this.setData({
+      view: 'probe',
+      probeOptions: v.options.map(o => Object.assign({}, o, this.picOf(o.c))),
+      probeIndex: v.index,
+      probeTotal: v.total,
+      probeDots: new Array(v.total).fill(0).map((_, i) => i),
+      probeLocked: v.locked,
+    });
+    this.runEffects(res.effects, () => {
+      S.probeUnlock(this.probe);
+      this.setData({ probeLocked: false });
+    });
+  },
+
+  onProbeAnswer(e) {
+    if (!this.probe) return;
+    const r = S.probeAnswer(this.probe, e.currentTarget.dataset.c);
+    if (!r.effects.length) return;   // 锁着或者已答
+    this.setData({
+      probeOptions: r.view.options.map(o => Object.assign({}, o, this.picOf(o.c))),
+    });
+    this.runEffects(r.effects, () => {
+      if (r.correct) {
+        const k = r.effects.filter(e => e.type === 'known')[0];
+        if (k && this.store.known.indexOf(k.c) < 0) this.store.known.push(k.c);
+        this.save();
+        this.after(650, () => this.showProbe(S.probeNext(this.probe)));
+      } else {
+        this.after(1200, () => this.showProbe(S.probeNext(this.probe)));
+      }
+    });
+  },
+
+  /* ---------------- 一局 ---------------- */
+  startRun() {
+    this.pending = null;
+    this.clearRun();
+    const car = L.nextCar(CARS, this.store.unlocked);
+    const isReplay = this.store.unlocked.indexOf(car.id) >= 0;
+    const res = S.start(car, this.store.known, { isReplay });
+    this.session = res.s;
+    this.runStartedAt = Date.now();
+    this.renderSession(res);
+  },
+
+  renderSession(res) {
+    const v = res.view;
+    if (v.kind === 'fixed') { this.finishCar(v.car); return; }
+    this.saveRun();
+
+    if (v.kind === 'learn') {
+      this.setData({ view: 'learn', learn: this.decorate(v).learn, showPic: false });
+      this.startLearnFlip();
+    } else {
+      this.setData({ view: 'quiz', quiz: this.decorate(v).quiz });
+    }
+
+    this.runEffects(res.effects, () => {
+      if (v.kind === 'quiz') {
+        S.unlock(this.session);
+        this.setData({ 'quiz.locked': false });
+      }
+    });
+  },
+
+  startLearnFlip() {
+    this.clearTimers();
+    let i = 0;
+    const step = () => {
+      if (i >= PER_LEARN_FLIP.length) { this.setData({ showPic: false }); return; }
+      const pair = PER_LEARN_FLIP[i++];
+      this.setData({ showPic: pair[0] });
+      if (pair[1]) this.after(pair[1], step);
+    };
+    this.after(950, step);
+  },
+
+  onReplay() {
+    if (!this.session) return;
+    const st = S.step(this.session);
+    if (!st) return;
+    this.startLearnFlip();
+    A.play(S.clipFor(st));
+  },
+
+  onLearned() {
+    this.nextStep();
+  },
+
+  nextStep() {
+    if (!this.session) return;
+    this.clearTimers();
+    const res = S.advance(this.session);
+    this.renderSession(res);
+  },
+
+  onAnswer(e) {
+    if (!this.session) return;
+    const r = S.answer(this.session, e.currentTarget.dataset.c);
+    if (r.reason) return;                       // 还锁着 / 已经答过
+    this.setData({ quiz: this.decorate(r.view).quiz });
+    this.runEffects(r.effects, () => {
+      if (r.ok) this.after(900, () => this.nextStep());
+    });
+  },
+
+  /* ---------------- 修好 / 收工 ---------------- */
+  finishCar(car) {
+    if (this.store.unlocked.indexOf(car.id) < 0) this.store.unlocked.push(car.id);
+    const fresh = car.chars.filter(c => this.store.known.indexOf(c) < 0);
+    fresh.forEach(c => {
+      if (this.store.done.indexOf(c) < 0) this.store.done.push(c);
+      if (this.store.today.chars.indexOf(c) < 0) this.store.today.chars.push(c);
+    });
+    this.save();
+    this.clearRun();
+    this.pending = null;
+    this.setData({ view: 'fixed', fixedCar: car });
+    A.play('ui/fixed');
+  },
+
+  onDrive() {
+    const car = this.data.fixedCar;
+    const chars = (car ? car.chars : []).map(c => ({ c, py: (CHARS[c] || {}).py || '' }));
+    const mins = Math.max(1, Math.round((Date.now() - (this.runStartedAt || Date.now())) / 60000));
+    this.setData({
+      view: 'done',
+      doneChars: chars,
+      doneStars: this.store.today.stars,
+      doneMins: mins,
+    });
+    A.play('ui/done');
+  },
+
+  onSayChar(e) {
+    A.play('a/' + S.hex(e.currentTarget.dataset.c));
+  },
+
+  onAgain() { this.startRun(); },
+
+  onBack() { this.goHome(); },
   noop() {},
 });

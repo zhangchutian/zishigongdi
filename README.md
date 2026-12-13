@@ -1,4 +1,4 @@
-# 识字工程队 · 4岁版
+﻿# 识字工程队 · 4岁版
 
 给 4 岁多的孩子玩的识字游戏。主题是车和机器：**车坏了一个零件，零件上写着一个字，认出来才能装上。**
 
@@ -12,8 +12,8 @@
 zishigongdi/
 ├─ web/index.html       ← 手机浏览器直接玩的版本（单文件，零依赖，离线可用）✅ 已可玩
 ├─ web/_audit.html      ← 布局自检工具（开发用，孩子不用管）
-├─ miniprogram/         ← 微信小程序工程：字表预览页 + 已抽出的规则内核
-├─ tools/sync-data.mjs  ← 从网页版导出字表到小程序，保证只有一处真相
+├─ miniprogram/         ← 微信小程序工程：游戏本体已移植完，含离线语音包
+├─ tools/               ← 字表同步 / 语音合成 / 图片渲染
 └─ README.md
 ```
 
@@ -163,11 +163,20 @@ const CARS = [
 
 ## 小程序（体验版）
 
-见 `miniprogram/README.md`。目前是**字表预览页 + 已抽好的规则内核**，游戏界面还没移植——
-因为玩法要先在网页版上验证孩子买不买账，然后再花时间套一层壳才划算。
+游戏本体已经移植完，见 `miniprogram/README.md`。和网页版共用同一套规则，
+但语音是**预录的离线包**（178 条，1.7 MB）——小程序没有 `speechSynthesis`，
+预录不需要装插件、不需要后台配置、断网也能响。
 
-字表只有一处真相：改完 `web/index.html` 里的 `CHARS` / `CARS`，跑 `node tools/sync-data.mjs`
-自动同步到小程序。
+主包 1838 KB，贴到微信 2 MB 上限的 90%。**再加字之前先看 `session.test.mjs` 里那条体积断言**，
+超了就得把 `audio/` 拆成分包。
+
+改完字表之后要跑三条：
+
+```powershell
+node tools/sync-data.mjs    # 字表同步到小程序
+node tools/gen-audio.mjs    # 补录新字的语音（已存在的会跳过）
+node tools/gen-pics.mjs     # 重新渲染没有 emoji 的字的 PNG
+```
 
 ---
 

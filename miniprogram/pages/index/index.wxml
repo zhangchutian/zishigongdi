@@ -1,29 +1,167 @@
-<view class="wrap">
-  <view class="h1">识 字 工 程 队</view>
-  <view class="sub">{{total}} 个字 · {{cars.length}} 辆车</view>
+<!-- 识字工程队 · 小程序版
+     一个页面装下全部界面，靠 view 切换；与网页版共用 utils/session.js 里的同一套规则 -->
 
-  <view class="note">这是字表预览页：看看内容和难度对不对。完整的游戏玩法在网页版里，小程序界面下一轮移植。</view>
+<!-- ============ 首页 ============ -->
+<view class="screen" wx:if="{{view === 'home'}}">
+  <view class="starbar"><text class="starico">⭐</text><text class="starnum">{{stars}}</text></view>
+  <view class="logo">🚜</view>
+  <view class="title">识字工程队</view>
+  <view class="sub">帮小车找到它丢的字</view>
+  <view class="badge">车库 {{unlockedCount}} / {{carTotal}} 辆</view>
 
-  <view class="grid">
-    <view class="slot" wx:for="{{cars}}" wx:key="id">
-      <view class="emoji">{{item.emoji}}</view>
-      <view class="nm">{{item.name}}</view>
-      <view class="charsRow">
-        <view class="mini" wx:for="{{item.chars}}" wx:for-item="ch" wx:key="*this"
-              bindtap="onChar" data-c="{{ch}}">{{ch}}</view>
-      </view>
+  <view class="resume" wx:if="{{pendingCar}}">
+    <text class="resume-emoji">{{pendingCar.emoji}}</text>
+    <view class="resume-text">
+      <view class="resume-title">上次没修完</view>
+      <view class="resume-sub">{{pendingCar.name}} · 还差 {{pendingLeft}} 个字</view>
     </view>
   </view>
 
-  <view class="tip">点任意一个字，看大字</view>
+  <view class="btn primary" bindtap="onStart">{{pendingCar ? '接 着 修' : '开 工'}}</view>
+  <view class="btn ghost" bindtap="onGarage">我 的 车 库</view>
+  <view class="link" bindtap="onParent">家长看看</view>
+</view>
 
-  <view class="mask" wx:if="{{picked}}" bindtap="closeCard">
-    <view class="card" catchtap="noop">
-      <view class="bigZi">{{picked.c}}</view>
-      <view class="bigPy">{{picked.py}}</view>
-      <view class="bigWord">{{picked.word}}</view>
-      <view class="picFont">{{picked.pic}}</view>
-      <view class="closeBtn" bindtap="closeCard">关 掉</view>
+<!-- ============ 车库 ============ -->
+<view class="screen tall" wx:if="{{view === 'garage'}}">
+  <view class="h1">我 的 车 库</view>
+  <block wx:for="{{garage}}" wx:key="key" wx:for-item="sec">
+    <view class="secname">{{sec.name}}<text class="seccount">{{sec.gotCount}} / {{sec.cars.length}}</text></view>
+    <view class="grid">
+      <view class="slot {{item.got ? '' : 'locked'}}" wx:for="{{sec.cars}}" wx:key="id">
+        <view class="slot-emoji">{{item.got ? item.emoji : '❔'}}</view>
+        <view class="slot-name">{{item.got ? item.name : '还没修'}}</view>
+        <view class="slot-chars">
+          <text class="mini" wx:for="{{item.chars}}" wx:for-item="ch" wx:key="*this">{{ch}}</text>
+        </view>
+      </view>
     </view>
+  </block>
+  <view class="tip">收一辆车，就要先认出车上的三个字</view>
+  <view class="btn green" bindtap="onBack">回 去</view>
+</view>
+
+<!-- ============ 家长页 ============ -->
+<view class="screen" wx:if="{{view === 'parent'}}">
+  <view class="h1" style="font-size:36rpx">家 长 看 看</view>
+  <view class="card">
+    <view class="row" wx:for="{{parentRows}}" wx:key="k">
+      <text class="row-k">{{item.k}}</text>
+      <text class="row-v">{{item.v}}</text>
+    </view>
+    <view class="note">
+      这一版游戏性优先：没有进度条、没有打卡、没有分数排名。
+      防"无脑刷"的三处硬约束：①语音念完选项才能点；②每题必带两个干扰项；
+      ③只认第一次答对，答错有提示但拿不到星星。
+    </view>
+  </view>
+  <view class="row-btns">
+    <view class="btn small ghost" bindtap="onReset">清空重来</view>
+    <view class="btn small green" bindtap="onBack">返 回</view>
+  </view>
+</view>
+
+<!-- ============ 摸底 ============ -->
+<view class="screen" wx:if="{{view === 'probe'}}">
+  <view class="tag">先看看你认识哪些字</view>
+  <view class="dots">
+    <view class="dot {{index < probeIndex ? 'on' : ''}}" wx:for="{{probeDots}}" wx:key="*this"></view>
+  </view>
+  <view class="qtitle">点一下你听到的字</view>
+  <view class="qsub">听清楚再点，随便点也没关系</view>
+  <view class="opts">
+    <view class="opt {{probeLocked ? 'locked' : ''}}"
+          wx:for="{{probeOptions}}" wx:key="c"
+          data-c="{{item.c}}" bindtap="onProbeAnswer">
+      <view class="layer front">{{item.c}}</view>
+    </view>
+  </view>
+</view>
+
+<!-- ============ 讲字 ============ -->
+<view class="screen" wx:if="{{view === 'learn'}}">
+  <view class="tag">{{learn.car.name}}缺零件了</view>
+  <view class="carline">
+    <text class="caremoji">{{learn.car.emoji}}</text>
+    <view class="parts">
+      <text class="part {{item.on ? 'on' : ''}}" wx:for="{{learn.parts}}" wx:key="c">{{item.c}}</text>
+    </view>
+  </view>
+
+  <view class="bigcard {{showPic ? 'flip' : ''}}" bindtap="onReplay">
+    <view class="layer charlayer">{{learn.c}}</view>
+    <view class="layer piclayer">
+      <text wx:if="{{learn.pic}}" class="pic big anim-{{learn.anim}}">{{learn.pic}}</text>
+      <image wx:else src="{{learn.img}}" class="picimg big anim-{{learn.anim}}" mode="aspectFit"/>
+    </view>
+  </view>
+
+  <view class="wordline">{{learn.word}}</view>
+  <view class="hintline">点一下，再看看「{{learn.c}}」的样子</view>
+  <view class="btn primary" bindtap="onLearned">看 懂 了 · 装 零 件</view>
+</view>
+
+<!-- ============ 选择题 ============ -->
+<view class="screen" wx:if="{{view === 'quiz'}}">
+  <view class="tag" wx:if="{{quiz.review}}">复习</view>
+
+  <block wx:if="{{quiz.mode === 'pic'}}">
+    <view class="promptcard"><text class="promptchar">{{quiz.target}}</text></view>
+    <view class="qtitle">{{quiz.title}}</view>
+    <view class="qsub">{{quiz.sub}}</view>
+  </block>
+  <block wx:else>
+    <view class="speaker {{quiz.locked ? 'pulse' : ''}}">
+      <text class="speakerico">🔊</text>
+    </view>
+    <view class="qtitle">{{quiz.title}}</view>
+    <view class="qsub">{{quiz.sub}}</view>
+  </block>
+
+  <view class="opts">
+    <view class="opt {{quiz.locked ? 'locked' : ''}} {{item.hint ? 'hint' : ''}}"
+          wx:for="{{quiz.options}}" wx:key="c"
+          data-c="{{item.c}}" bindtap="onAnswer">
+      <block wx:if="{{quiz.mode === 'pic'}}">
+        <text wx:if="{{item.pic}}" class="pic anim-{{item.anim}}">{{item.pic}}</text>
+        <image wx:else src="{{item.img}}" class="picimg anim-{{item.anim}}" mode="aspectFit"/>
+      </block>
+      <block wx:else>
+        <view class="layer front {{item.reveal ? 'gone' : ''}}">{{item.c}}</view>
+        <view class="layer back {{item.reveal ? 'shown' : ''}}">
+          <text wx:if="{{item.pic}}" class="pic anim-{{item.anim}}">{{item.pic}}</text>
+          <image wx:else src="{{item.img}}" class="picimg anim-{{item.anim}}" mode="aspectFit"/>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>
+
+<!-- ============ 车修好了 ============ -->
+<view class="screen" wx:if="{{view === 'fixed'}}">
+  <view class="tag">修好了</view>
+  <view class="bigcar">{{fixedCar.emoji}}</view>
+  <view class="h1">{{fixedCar.name}} 开 走 啦</view>
+  <view class="parts" style="justify-content:center;margin:10rpx 0 20rpx">
+    <text class="part on" wx:for="{{fixedCar.chars}}" wx:key="*this">{{item}}</text>
+  </view>
+  <view class="btn green" bindtap="onDrive">让 它 开 走</view>
+</view>
+
+<!-- ============ 收工 ============ -->
+<view class="screen" wx:if="{{view === 'done'}}">
+  <view class="logo" style="font-size:96rpx">🏁</view>
+  <view class="h1">今 天 收 工</view>
+  <view class="badge">修好 {{doneChars.length}} 个零件 · {{doneMins}} 分钟 · ⭐ {{doneStars}}</view>
+  <view class="tip">点一下，听听今天认的字</view>
+  <view class="donechars">
+    <view class="donechar" wx:for="{{doneChars}}" wx:key="c" data-c="{{item.c}}" bindtap="onSayChar">
+      <text class="dc">{{item.c}}</text>
+      <text class="dpy">{{item.py}}</text>
+    </view>
+  </view>
+  <view class="row-btns">
+    <view class="btn small ghost" bindtap="onAgain">再修一辆</view>
+    <view class="btn small primary" bindtap="onBack">明天再来</view>
   </view>
 </view>

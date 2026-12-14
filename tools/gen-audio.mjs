@@ -72,3 +72,11 @@ try {
 } finally {
   try { fs.unlinkSync(manifest); } catch {}
 }
+
+// 网页版用的是同一批语音的副本（web/audio），Service Worker 靠这份副本才能断网发声。
+// 合成完顺手同步一次，别让两边对不上；同步失败不影响小程序那套，手工跑一次就行。
+try {
+  execFileSync(process.execPath, [path.join(ROOT, 'tools', 'sync-audio.mjs')], { stdio: 'inherit' });
+} catch (e) {
+  console.error('语音已生成，但同步到 web/audio 失败 —— 手工跑一次 node tools/sync-audio.mjs');
+}

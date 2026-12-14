@@ -18,6 +18,8 @@ desktop.ini
 .testenv/shots-browser/
 .testenv/shots-live/
 .testenv/visual-diff/
+# 权限诊断工具留下的 ACL 备份（只对本机有效）
+.testenv/acl-repair/
 
 # 本地预览图
 .testenv/shots/

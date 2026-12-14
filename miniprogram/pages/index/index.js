@@ -56,6 +56,8 @@ Page({
     haulDone: [],
     mute: false,
     pct: 0,
+    holding: false,
+    card: null,
   },
 
   /* ---------------- 生命周期 ---------------- */
@@ -86,7 +88,14 @@ Page({
       this.save();
     }
   },
-  clearTimers() { (this.timers || []).forEach(clearTimeout); this.timers = []; },
+  clearTimers() {
+    (this.timers || []).forEach(clearTimeout);
+    this.timers = [];
+    this.clearParentHold();
+  },
+  clearParentHold() {
+    if (this.parentTimer) { clearTimeout(this.parentTimer); this.parentTimer = null; }
+  },
   after(ms, fn) {
     const t = setTimeout(fn, ms);
     this.timers = this.timers || [];
@@ -305,6 +314,35 @@ Page({
     A.play('ui/garage');
   },
 
+  /* 车库点开一辆车：只给"修好的"开车；坏车给孩子一句提示，不让他对着点不动的格子使劲 */
+  onCarTap(e) {
+    const id = e.currentTarget.dataset.id;
+    const car = CARS.find(c => c.id === id);
+    if (!car) return;
+    if (this.store.unlocked.indexOf(id) < 0) {
+      wx.showToast({ title: '这辆车还没修好 · 先修首页推荐的那几辆', icon: 'none', duration: 1600 });
+      return;
+    }
+    const wd = L.wordForCar(car, (this.store.done || []).concat(this.store.known || []));
+    this.setData({
+      view: 'card',
+      card: { id: car.id, name: car.name, emoji: car.emoji, chars: car.chars, word: wd ? wd.w : '' },
+    });
+  },
+
+  onCardChar(e) {
+    const c = e.currentTarget.dataset.c;
+    if (c) A.play('a/' + S.hex(c));
+  },
+
+  onCardClose() { this.onGarage(); },
+
+  onCardReplay() {
+    const card = this.data.card;
+    if (!card) { this.onGarage(); return; }
+    this.startRun(card.id);
+  },
+
   /* ---------------- 中途存档 ---------------- */
   saveRun() {
     if (!this.session) return;
@@ -392,10 +430,11 @@ Page({
   },
 
   /* ---------------- 一局 ---------------- */
-  startRun() {
+  /* carId 给了就修那辆（车库详情卡里的"再修一遍"），不给就按顺序挑下一辆 */
+  startRun(carId) {
     this.pending = null;
     this.clearRun();
-    const car = L.nextCar(CARS, this.store.unlocked);
+    const car = (carId && CARS.find(c => c.id === carId)) || L.nextCar(CARS, this.store.unlocked);
     const isReplay = this.store.unlocked.indexOf(car.id) >= 0;
     // 开局先问几道到期的旧字：宁可少学一个新字，也让学过的字别忘了
     const warm = Review.plan(this.store, car.chars);
@@ -509,5 +548,24 @@ Page({
   onAgain() { this.startRun(); },
 
   onBack() { this.goHome(); },
+
+  /* ---------------- 家长入口：按住 0.8 秒 ---------------- */
+  onParentDown() {
+    this.clearParentHold();
+    this.setData({ holding: true });
+    this.parentTimer = setTimeout(() => {
+      this.parentTimer = null;
+      this.setData({ holding: false });
+      this.onParent();
+    }, 800);
+  },
+
+  onParentUp() {
+    if (!this.parentTimer) return;          // 已经进去了，或者这次是长按成功后的抬手
+    this.clearParentHold();
+    this.setData({ holding: false });
+    wx.showToast({ title: '按住不放，才能进家长页', icon: 'none', duration: 1500 });
+  },
+
   noop() {},
 });

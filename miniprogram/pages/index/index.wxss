@@ -78,6 +78,35 @@ page {
 .tip { font-size: 26rpx; color: #a5865c; margin: 16rpx 0; text-align: center; }
 .link { font-size: 24rpx; color: #a5865c; text-decoration: underline; margin-top: 16rpx; padding: 12rpx; }
 
+/* 家长入口：按住 0.8 秒。按住时底下那道横线慢慢长满，孩子看得懂"要等一等" */
+.holdlink {
+  position: relative;
+  margin-top: 16rpx;
+  padding: 16rpx 26rpx 20rpx;
+  font-size: 24rpx;
+  color: #a5865c;
+}
+.holdbar {
+  position: absolute;
+  left: 26rpx; right: 26rpx; bottom: 8rpx;
+  height: 6rpx;
+  background: #efdcbd;
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+.holdfill {
+  height: 100%;
+  width: 100%;
+  background: #e0a03a;
+  border-radius: 999rpx;
+  transform-origin: left center;
+  animation: holdgrow 0.8s linear forwards;
+}
+@keyframes holdgrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 /* ---------- 按钮 ---------- */
 .btn {
   width: 100%;
@@ -234,6 +263,9 @@ page {
   font-family: "Kaiti SC", KaiTi, STKaiti, serif;
   font-size: 30rpx; font-weight: 700; color: #3a2817;
 }
+
+/* 详情卡：点开一辆修好的车，看它身上三个字、还能再修一遍 */
+.cardcar { font-size: 220rpx; line-height: 1.1; }
 
 /* ---------- 家长页 ---------- */
 .card {

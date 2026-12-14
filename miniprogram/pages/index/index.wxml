@@ -24,7 +24,11 @@
   <view class="btn primary" bindtap="onStart">{{pendingCar ? '接 着 修' : '开 工'}}</view>
   <view class="btn ghost" bindtap="onGarage">我 的 车 库</view>
   <view class="btn ghost" wx:if="{{canHaul}}" bindtap="onHaul">运 货 组 词 🚚</view>
-  <view class="link" bindtap="onParent">家长看看</view>
+  <!-- 家长入口：按住 0.8 秒才进。孩子点一下只会看到提示，不会误进家长页改掉设置 -->
+  <view class="holdlink" bindtouchstart="onParentDown" bindtouchend="onParentUp" bindtouchcancel="onParentUp">
+    <text>家长看看</text>
+    <view class="holdbar" wx:if="{{holding}}"><view class="holdfill"></view></view>
+  </view>
 </view>
 
 <!-- ============ 车库 ============ -->
@@ -33,7 +37,8 @@
   <block wx:for="{{garage}}" wx:key="key" wx:for-item="sec">
     <view class="secname">{{sec.name}}<text class="seccount">{{sec.gotCount}} / {{sec.cars.length}}</text></view>
     <view class="grid">
-      <view class="slot {{item.got ? '' : 'locked'}}" wx:for="{{sec.cars}}" wx:key="id">
+      <view class="slot {{item.got ? '' : 'locked'}}" wx:for="{{sec.cars}}" wx:key="id"
+            data-id="{{item.id}}" bindtap="onCarTap">
         <view class="slot-emoji">{{item.got ? item.emoji : '❔'}}</view>
         <view class="slot-name">{{item.got ? item.name : '还没修'}}</view>
         <view class="slot-chars">
@@ -44,6 +49,21 @@
   </block>
   <view class="tip">收一辆车，就要先认出车上的三个字</view>
   <view class="btn green" bindtap="onBack">回 去</view>
+</view>
+
+<!-- ============ 车库详情卡 ============ -->
+<view class="screen" wx:if="{{view === 'card'}}">
+  <view class="cardcar">{{card.emoji}}</view>
+  <view class="h1">{{card.name}}</view>
+  <view class="parts">
+    <text class="part on" wx:for="{{card.chars}}" wx:key="*this" data-c="{{item}}" bindtap="onCardChar">{{item}}</text>
+  </view>
+  <view class="wordline" wx:if="{{card.word}}">{{card.word}}</view>
+  <view class="tip">点一下字，听一听</view>
+  <view class="row-btns">
+    <view class="btn small primary" bindtap="onCardReplay">再 修 一 遍</view>
+    <view class="btn small ghost" bindtap="onCardClose">关 上</view>
+  </view>
 </view>
 
 <!-- ============ 家长页 ============ -->

@@ -1,4 +1,4 @@
-﻿// 生成小程序用的离线语音包
+// 生成小程序用的离线语音包
 // 为什么预录：小程序没有 speechSynthesis，用它自带的同声传译插件需要你在
 // 微信公众平台里"添加插件"，而预录音频不需要任何后台配置，断网也能响。
 //
@@ -7,6 +7,8 @@
 //   如果给每题再单独录一条短音，总数会到 2.9 MB，超限，得改分包——先不折腾。
 //
 // 用法： node tools/gen-audio.mjs
+//   换声音：node tools/gen-audio.mjs --voice=zh-CN-XiaoshuangNeural --rate=+10%
+//   （语音包按文件名存在就跳过，换声音要先删掉 miniprogram/audio/ 里的旧文件）
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +47,14 @@ for (const [k, t] of Object.entries(UI)) jobs.push({ key: 'ui/' + k, text: t, no
 const OUT = path.join(ROOT, 'miniprogram/audio');
 fs.mkdirSync(OUT, { recursive: true });
 
+// --voice / --rate 透传给 gen_audio.py：想换童声就不用改代码
+const arg = (k, d) => {
+  const hit = process.argv.slice(2).find(a => a.indexOf('--' + k + '=') === 0);
+  return hit ? hit.slice(k.length + 3) : d;
+};
+const VOICE = arg('voice', 'zh-CN-XiaoxiaoNeural');
+const RATE = arg('rate', '+10%');
+
 const manifest = path.join(ROOT, 'tools', '.audio-manifest.json');
 fs.writeFileSync(manifest, JSON.stringify({ out: OUT, jobs }, null, 2), 'utf8');
 
@@ -52,7 +62,7 @@ console.log(`共 ${jobs.length} 条语音，开始合成…`);
 try {
   // stdio 用 inherit：python 往 Windows 控制台打中文是 GBK，
   // node 按 utf8 解会抛 "Command failed" 假错，之前就这么被误导过。
-  execFileSync('python', [path.join(ROOT, 'tools/gen_audio.py'), manifest], {
+  execFileSync('python', [path.join(ROOT, 'tools/gen_audio.py'), manifest, VOICE, RATE], {
     env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8', HTTPS_PROXY: '', HTTP_PROXY: '' }),
     stdio: 'inherit',
   });

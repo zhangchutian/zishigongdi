@@ -12,8 +12,13 @@ import sys
 
 import edge_tts
 
-VOICE = "zh-CN-XiaoxiaoNeural"   # 女声
-RATE = "+10%"                    # 语速略快：主包 2 MB 上限，-10% 会到 2.05 MB
+# 默认是温柔女声；想要更像小朋友的童声，换成这几个再跑（都是 edge-tts 的免费声音）：
+#   zh-CN-XiaoshuangNeural   儿童故事腔，最"小孩"
+#   zh-CN-XiaoyiNeural       温柔少女，比 Xiaoxiao 更轻
+#   zh-CN-XiaoxiaoNeural     温柔女声（默认）
+VOICE = sys.argv[2] if len(sys.argv) > 2 else "zh-CN-XiaoxiaoNeural"
+# 语速别调太快也别太慢：主包 2 MB 上限，-10% 会到 2.05 MB，装不下
+RATE = sys.argv[3] if len(sys.argv) > 3 else "+10%"
 CONCURRENCY = 6
 RETRIES = 4
 

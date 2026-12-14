@@ -1,17 +1,18 @@
-/* 离线缓存（2026-12-14，第三版）
-   这一版解决两件事：
+/* 离线缓存（2026-12-14，v6）
+   这一版解决三件事：
 
    1) 语音包搬进 web/audio/（tools/sync-audio.mjs 从 miniprogram/audio/ 同步过来）。
       Service Worker 只拦得到自己作用域（/web/）里的请求，以前语音在
       ../miniprogram/audio/，它够不着 —— 结果每念一个字都要跨境去 GitHub 取一次，
       断网还没声。现在语音在作用域里：缓存优先、断网照响、发音零延迟。
 
-   2) 页面导航从"网络优先"改成"缓存优先 + 后台更新"：先秒开缓存的界面，
-      更新在后台悄悄拉，下一次打开生效。以前是先跨境请求、失败了才回落缓存，
-      链路一慢就是白屏转圈 —— 大陆访问 GitHub Pages 的常态。
+   2) 其他静态资源：缓存优先 + 后台顺手更新。
+
+   3) 页面导航：网络优先、1.8 秒等不到就先用缓存（后台继续拉）。上一版是纯缓存优先，
+      结果孩子刷新了还看到旧版布局（改完的修正在下次打开才生效）——改版时体验更糟。
 
    发新版本时把 VERSION 改一下，旧缓存会在 activate 时清掉。 */
-const VERSION = 'zg-v5-20261214-pick';
+const VERSION = 'zg-v6-20261214-netfirst';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -92,16 +93,20 @@ self.addEventListener('fetch', e => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return;
 
-  /* 页面本身：有缓存先给缓存（秒开），同时后台拉新版存着，下次打开就是新的 */
+  /* 页面本身：网络优先（改完刷新就能看到新版）；1.8 秒还没下来才用缓存顶上，
+     网络请求在后台继续跑完、把新版写进缓存。断网时直接回缓存，离线也能开。 */
   if (req.mode === 'navigate') {
-    e.respondWith(
-      caches.match(req).then(hit => {
-        const net = fetch(req)
-          .then(res => putInCache(req, res))
-          .catch(() => hit || caches.match('./index.html'));
-        return hit || net;
-      })
-    );
+    e.respondWith((async () => {
+      const hit = await caches.match(req);
+      const net = fetch(req)
+        .then(res => putInCache(req, res))
+        .catch(() => null);
+      if (!hit) return (await net) || caches.match('./index.html');
+      return Promise.race([
+        net.then(res => res || hit),
+        new Promise(r => setTimeout(() => r(hit), 1800)),
+      ]);
+    })());
     return;
   }
 

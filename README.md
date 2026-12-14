@@ -23,6 +23,10 @@ zishigongdi/
 会去取同站点 `web/audio/` 里的语音包；联网打开过一次后 Service Worker 会把它全部缓存，之后断网也照响）。
 进度存在浏览器本地：修到一半关掉，下次打开还是「接着修」（见下面「存档与接着玩」）。
 
+收工页还有一个「拼形状」小游戏：把这辆车切成 9 块（越玩越多，12、16 块），
+从托盘里点起一块、放回它原来的位置，拼好了整辆车会亮一下再开走。故意错着放也不会僵局，
+连错两次会直接亮出正确格子；切块是随机的，每次拼的形状都不一样。
+
 ---
 
 ## 在手机上打开
@@ -289,7 +293,7 @@ node tools/gen-pics.mjs     # 重新渲染没有 emoji 的字的 PNG
 
 ```powershell
 cd zishigongdi\.testenv
-node core.test.mjs             # 37 项：字表一致性（168 字 / 56 车 / 图的唯一性 / 军工恐龙分组）、出题规则、步骤顺序、选车、组词词表与拼词步
+node core.test.mjs             # 47 项：字表一致性（168 字 / 56 车 / 图的唯一性 / 军工恐龙分组）、出题规则、步骤顺序、选车、组词词表与拼词步
 node smoke.mjs                 # 35 项：在 jsdom 里把一整局从头点到收工（含最后拼词那一步、家长入口要长按）
 node demote.test.mjs           # 10 项：摸底蒙对的字会被降级重教
 node anim.test.mjs             # 14 项：答之前不泄漏画面、答对才揭示、错两次亮出来、点卡片重放
@@ -301,6 +305,7 @@ node miniprogram-review.test.mjs # 31 项：小程序的复习机制（和网页
 node p02.test.mjs              # 40 项：选车卡 / 坏车看得见 / 答题页有车 / 答对当场亮灯 / 车库片区徽章 / 每辆车音效 / 词本 / 长按入口不吞点击 / 平板与打印样式
 node p3.test.mjs               # 29 项：首页故事与进度条 / 新手软分层 / 一键静音 / 答对抖答错晃 / 车库详情卡 / 未修提示 / 修好横幅
 node p4.test.mjs               # 30 项：运货组词入口 / 六个字里挑两个 / 装错退回 / 连错两次递提示 / 送满三件收工 / 静音也能玩 / 开走后不重复计件
+node pz.test.mjs               # 45 项：拼形状：块数（9/12/16）、方块边缘咬合无缝、托盘块不重叠、点错提示、9→12→16 逐次长块、拼好开走
 node cdp-smoke.mjs             # 35 项：用真 Chrome（无头）跑真页面，含真刷新恢复，抓 JS 报错 + 逐屏截图
 node voice-browser.mjs         # 9 项：真 Chrome 里验证离线语音包能加载、SAY 真去取 mp3、流程不被语音卡死
 node pwa-check.mjs             # 8 项：真 Chrome 下注册 Service Worker，模拟断网刷新仍能打开
@@ -315,7 +320,7 @@ node pwa-check.mjs             # 8 项：真 Chrome 下注册 Service Worker，�
 挡的是"改崩了白屏"和"按钮没人接"这类错）：
 
 ```powershell
-node static.test.mjs           # 25 项：内联脚本能编译、每个 data-act 都有处理分支、组词那屏的零件齐不齐
+node static.test.mjs           # 33 项：内联脚本能编译、每个 data-act 都有处理分支、组词/拼形状那屏的零件齐不齐
 ```
 
 `cdp-smoke.mjs` 不依赖任何第三方包（用 Node 22 自带的 WebSocket 走 CDP），会：

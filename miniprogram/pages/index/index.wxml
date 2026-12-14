@@ -1,6 +1,9 @@
 <!-- 识字工程队 · 小程序版
      一个页面装下全部界面，靠 view 切换；与网页版共用 utils/session.js 里的同一套规则 -->
 
+<!-- 一键静音：家里车多、怕吵的时候用；关掉只是不出声，界面不会卡在"等声音" -->
+<view class="mutebtn {{mute ? 'off' : ''}}" bindtap="onMute">{{mute ? '🔇' : '🔊'}}</view>
+
 <!-- ============ 首页 ============ -->
 <view class="screen" wx:if="{{view === 'home'}}">
   <view class="starbar"><text class="starico">⭐</text><text class="starnum">{{stars}}</text></view>
@@ -8,6 +11,7 @@
   <view class="title">识字工程队</view>
   <view class="sub">帮小车找到它丢的字</view>
   <view class="badge">车库 {{unlockedCount}} / {{carTotal}} 辆</view>
+  <view class="prog"><view class="progbar" style="width:{{pct}}%"></view></view>
 
   <view class="resume" wx:if="{{pendingCar}}">
     <text class="resume-emoji">{{pendingCar.emoji}}</text>
@@ -19,6 +23,7 @@
 
   <view class="btn primary" bindtap="onStart">{{pendingCar ? '接 着 修' : '开 工'}}</view>
   <view class="btn ghost" bindtap="onGarage">我 的 车 库</view>
+  <view class="btn ghost" wx:if="{{canHaul}}" bindtap="onHaul">运 货 组 词 🚚</view>
   <view class="link" bindtap="onParent">家长看看</view>
 </view>
 
@@ -160,8 +165,56 @@
       <text class="dpy">{{item.py}}</text>
     </view>
   </view>
+  <view class="btn ghost" wx:if="{{canHaul && !todayHaul}}" bindtap="onHaul">还 有 一 车 货 要 送 🚚</view>
   <view class="row-btns">
     <view class="btn small ghost" bindtap="onAgain">再修一辆</view>
     <view class="btn small primary" bindtap="onBack">明天再来</view>
+  </view>
+</view>
+
+<!-- ============ 运货组词 ============ -->
+<view class="screen tall" wx:if="{{view === 'haul'}}">
+  <view class="haul-head">
+    <view class="dots">
+      <view class="dot {{index < haulIndex ? 'on' : ''}}" wx:for="{{haulDots}}" wx:key="*this"></view>
+    </view>
+    <text class="haul-count">第 {{haulIndex + 1}} 件</text>
+  </view>
+
+  <view class="haul-bill">把这两个字装上车</view>
+  <view class="haul-word"><text class="hw">{{haul.word}}</text></view>
+
+  <view class="haul-truck">
+    <text class="truck {{haulGo ? 'go' : ''}}">🚚</text>
+    <view class="cargo {{haulBad ? 'bad' : ''}} {{haulFull ? 'full' : ''}}">
+      <text class="cslot {{item.on ? 'on' : ''}}" wx:for="{{haulSlots}}" wx:key="k">{{item.c || ' '}}</text>
+    </view>
+  </view>
+
+  <view class="tiles">
+    <view class="tile {{item.picked ? 'picked' : ''}} {{item.hint ? 'hint' : ''}}"
+          wx:for="{{haulTiles}}" wx:key="c" data-c="{{item.c}}" bindtap="onHaulTile">{{item.c}}</view>
+  </view>
+
+  <view class="row-btns">
+    <view class="btn small ghost" bindtap="onHaulSay">再 听 一 遍</view>
+    <view class="btn small ghost" bindtap="onBack">回 去</view>
+  </view>
+</view>
+
+<!-- ============ 货送到了 ============ -->
+<view class="screen" wx:if="{{view === 'hauldone'}}">
+  <view class="logo" style="font-size:96rpx">🚚</view>
+  <view class="h1">货 都 送 到 啦</view>
+  <view class="tip">点一下，听送货时拼出来的词</view>
+  <view class="donechars">
+    <view class="donechar" wx:for="{{haulDone}}" wx:key="w" data-owner="{{item.owner}}" bindtap="onHaulSayWord">
+      <text class="dc">{{item.w}}</text>
+      <text class="dpy">点一下听</text>
+    </view>
+  </view>
+  <view class="row-btns">
+    <view class="btn small ghost" wx:if="{{canHaul}}" bindtap="onHaulAgain">再 送 一 车</view>
+    <view class="btn small primary" bindtap="onBack">回 去</view>
   </view>
 </view>

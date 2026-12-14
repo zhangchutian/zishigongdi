@@ -376,11 +376,11 @@ cd zishigongdi\.testenv
 - **选车卡、坏车动画、答题页小车、车库徽章、每辆车音效、词本页、家长长按入口、平板/横屏/打印样式，
   这一批也只在网页版**（`web/index.html`）。小程序那边要同步，得改 `pages/index` 的 wxml + wxss，
   并让 `logic.js` 的 `startRun` 接受一个"指定车"参数——测试 `p02.test.mjs` 只挂在网页版上。
-- **首页故事文案、进度条、一键静音、车库详情卡、新手软分层、答对/答错的车身反应、修好横幅，
-   同样只在网页版**；小程序那边 `logic.js` 已经有 `WORDS`/`wordForCar`，缺的是模板和样式。
-- **运货组词也只在网页版**：它复用同一份 `CHARS[*].word` 词表和同一批录音（念的词照样走语音包），
-  但"六个格子里挑两个"这屏是 `web/index.html` 里的 `renderHaul()`，小程序要同步得在 `pages/index.wxml`
-  里补一屏；送货记录存在存档的 `haulLog`（只留最近 40 条）和 `today.haul`。
+- **车库详情卡、新手软分层、答对/答错的车身反应、修好横幅，目前只在网页版**；小程序那边
+  `logic.js` 已经有 `WORDS`/`wordForCar`，缺的是模板和样式。
+- **运货组词两边都有了**：网页版是 `renderHaul()`，小程序是 `miniprogram/utils/haul.js` +
+  `pages/index` 的 haul / hauldone 两屏（同一套规则：3 件货、装错只晃、连错两次亮格子）。
+  送货记录存在存档的 `haulN`、`today.haul`、`haulLog`（只留最近 40 条）。
 - **"太棒啦"是写字幕，不是新录音**：语音包里没有这句，只有 178 条预录。新台词想真念出来，
    要用 `tools/gen-audio.mjs` 重新合成（会多占主包体积，受 2 MB 限制），
    或者退回系统朗读（默认的"温柔"风格只在系统语音上生效）。

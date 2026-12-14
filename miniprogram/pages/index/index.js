@@ -4,6 +4,7 @@ const S = require('../../utils/session.js');
 const A = require('../../utils/audio.js');
 const PICS = require('../../utils/picmap.js');
 const Review = require('../../utils/review.js');
+const H = require('../../utils/haul.js');
 
 const KEY = 'zg_v1';
 const RUN_KEY = 'zg_run_v1';
@@ -13,7 +14,10 @@ function defaultStore() {
   return {
     known: [], done: [], unlocked: [], stars: 0, probed: false,
     mem: {},                                           // 记忆曲线：每个学过的字下次该问的时间
-    today: { day: '', chars: [], stars: 0, reviewed: 0 },
+    today: { day: '', chars: [], stars: 0, reviewed: 0, haul: 0 },
+    haulN: 0,                                          // 累计送出去的货
+    haulLog: [],                                       // 最近送过的词（家长页/收工页要看）
+    mute: false,                                       // 一键静音
   };
 }
 
@@ -26,6 +30,8 @@ Page({
     showPic: false,
     pendingCar: null,
     pendingLeft: 0,
+    canHaul: false,
+    todayHaul: false,
     garage: [],
     parentRows: [],
     dayChars: [],
@@ -39,13 +45,27 @@ Page({
     doneChars: [],
     doneStars: 0,
     doneMins: 1,
+    haul: null,
+    haulIndex: 0,
+    haulDots: [0, 1, 2],
+    haulTiles: [],
+    haulSlots: [],
+    haulGo: false,
+    haulBad: false,
+    haulFull: false,
+    haulDone: [],
+    mute: false,
+    pct: 0,
   },
 
   /* ---------------- 生命周期 ---------------- */
   onLoad() {
     const saved = wx.getStorageSync(KEY) || {};
     this.store = Object.assign(defaultStore(), saved);
-    if (!this.store.today) this.store.today = { day: '', chars: [], stars: 0 };
+    if (!this.store.today) this.store.today = { day: '', chars: [], stars: 0, haul: 0 };
+    if (!(this.store.haulLog instanceof Array)) this.store.haulLog = [];
+    if (typeof this.store.haulN !== 'number') this.store.haulN = 0;
+    A.setMute(!!this.store.mute);
     // 老存档没有 mem：已经学过的字登记成"今天就该复习"，和网页版一致
     Review.migrate(this.store, (this.store.done || []).concat(this.store.known || []));
     this.rollDay();
@@ -62,7 +82,7 @@ Page({
     const d = new Date();
     const k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     if (this.store.today.day !== k) {
-      this.store.today = { day: k, chars: [], stars: 0, reviewed: 0 };
+      this.store.today = { day: k, chars: [], stars: 0, reviewed: 0, haul: 0 };
       this.save();
     }
   },
@@ -134,8 +154,115 @@ Page({
       carTotal: CARS.length,
       pendingCar: pc || null,
       pendingLeft: left,
+      canHaul: H.canPlay(this.store),
+      todayHaul: (this.store.today.haul || 0) > 0,
+      mute: !!this.store.mute,
+      pct: Math.round(this.store.unlocked.length / CARS.length * 100),
     });
   },
+
+  /* 一键静音：小车开会出声，界面上不再"等声音"，关掉只是不出声 */
+  onMute() {
+    this.store.mute = !this.store.mute;
+    A.setMute(this.store.mute);
+    this.save();
+    this.setData({ mute: this.store.mute });
+    wx.showToast({ title: this.store.mute ? '声音关掉了' : '声音打开了', icon: 'none', duration: 1200 });
+  },
+
+  /* ---------------- 运货组词 ----------------
+     和修车是两条线：修车问"这个字读什么"，送货问"两个字能不能凑成词"。
+     词只用他见过（修好的车上出现过）的字，读音直接用那个字的离线录音。 */
+  onHaul() {
+    A.unlockAudio();
+    this.rollDay();
+    const r = H.newRound(this.store);
+    if (!r) { wx.showToast({ title: '再修几辆车就能送货啦', icon: 'none' }); return; }
+    this.haul = r;
+    this.renderHaul();
+  },
+
+  renderHaul() {
+    const r = this.haul;
+    if (!r) { this.goHome(); return; }
+    if (r.done) { this.showHaulDone(); return; }
+    this.setData({
+      view: 'haul',
+      haulIndex: r.i,
+      haulDots: r.words.map((_, i) => i),
+      haulTiles: r.tiles.map(c => ({ c, picked: r.pick.indexOf(c) >= 0, hint: r.hinted && (c === r.word[0] || c === r.word[1]) })),
+      haulSlots: [0, 1].map(k => ({ k, c: r.pick[k] || '' })),
+      haulGo: false,
+      haulBad: false,
+      haulFull: r.pick.length >= 2,
+    });
+    if (r.i === 0) A.play('ui/start');
+  },
+
+  onHaulTile(e) {
+    const r = this.haul;
+    if (!r) return;
+    const c = e.currentTarget.dataset.c;
+    const res = H.pick(r, c);
+    if (!res.ok) return;
+    this.setData({
+      haulTiles: r.tiles.map(x => ({ c: x, picked: r.pick.indexOf(x) >= 0, hint: r.hinted && (x === r.word[0] || x === r.word[1]) })),
+      haulSlots: [0, 1].map(k => ({ k, c: r.pick[k] || '' })),
+      haulFull: res.full,
+    });
+    if (res.full) this.after(90, () => this.haulSubmit());
+  },
+
+  haulSubmit() {
+    const r = this.haul;
+    if (!r) return;
+    const res = H.submit(r);
+    if (res.ok) {
+      this.store.haulN = (this.store.haulN || 0) + 1;
+      this.store.today.haul = (this.store.today.haul || 0) + 1;
+      this.store.haulLog.push({ w: res.word, owner: res.owner, at: Date.now() });
+      if (this.store.haulLog.length > 40) this.store.haulLog = this.store.haulLog.slice(-40);
+      this.save();
+      this.setData({ haulGo: true, haulBad: false });
+      A.buzz('good');
+      A.play(res.clip, () => this.after(500, () => {
+        H.advance(this.haul);
+        this.renderHaul();
+      }));
+      return;
+    }
+    /* 装错：车厢晃一下、货退回来，不扣分 */
+    A.buzz('bad');
+    this.setData({ haulBad: true });
+    this.after(460, () => {
+      H.clearPick(this.haul);
+      this.renderHaul();
+    });
+  },
+
+  onHaulSay() {
+    const r = this.haul;
+    if (!r || !r.word) return;
+    const w = H.current(r);
+    A.play('a/' + H.hex(w.a));
+  },
+
+  showHaulDone() {
+    const r = this.haul;
+    this.setData({
+      view: 'hauldone',
+      haulDone: (r ? r.words : []).map(w => ({ w: w.w, owner: w.owner })),
+      canHaul: H.canPlay(this.store),
+    });
+    A.play('ui/done');
+  },
+
+  onHaulSayWord(e) {
+    const owner = e.currentTarget.dataset.owner;
+    if (owner) A.play('a/' + H.hex(owner));
+  },
+
+  onHaulAgain() { this.onHaul(); },
 
   onStart() {
     A.unlockAudio();
@@ -200,6 +327,7 @@ Page({
       { k: '今天学了', v: (this.store.today.chars || []).length + ' 字' },
       { k: '今天复习', v: (this.store.today.reviewed || 0) + ' 次' },
       { k: '等着复习', v: Review.dueCount(this.store) + ' 个字' },
+      { k: '运货组词', v: (this.store.haulN || 0) + ' 件货送出去（今天 ' + (this.store.today.haul || 0) + ' 件）' },
       { k: '语音', v: A.ready() ? '离线语音包（' + A.count() + ' 条）' : '没找到语音文件' },
     ];
     this.setData({ view: 'parent', parentRows: rows });
@@ -368,6 +496,8 @@ Page({
       doneChars: chars,
       doneStars: this.store.today.stars,
       doneMins: mins,
+      canHaul: H.canPlay(this.store),
+      todayHaul: (this.store.today.haul || 0) > 0,
     });
     A.play('ui/done');
   },

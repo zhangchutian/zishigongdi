@@ -73,6 +73,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3dcb8;
   padding:12px 18px;min-height:44px;display:inline-grid;place-items:center;opacity:.8}
 /* 家长页：第一行别再贴住返回按钮（原来只隔 4px，像被压住） */
 .parent-screen{padding-top:66px}
+.voicerow{display:flex;gap:8px;margin:10px 0 0}
+.vbtn{flex:1;min-height:44px;padding:10px 0;border-radius:12px;border:2px solid #e6d3b3;background:#fff;
+  font-family:inherit;font-size:15px;color:#6b4a2a;position:relative;z-index:10;-webkit-tap-highlight-color:transparent}
+.vbtn.on{border-color:#f0a13c;background:#fff3dd;font-weight:800}
 .ver{font-size:12px;color:#a5865c;opacity:.75;margin:14px 0 0}
 
 /* 首页 */
@@ -651,8 +655,8 @@ const PROBE_POOL = ['大','小','人','口','手','车','门','天','山','水',
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-1';
-const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'', mem:{}, today:{day:'',chars:[],stars:0,reviewed:0}};
+const APP_VERSION = 'v20261214-2';
+const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'', mem:{}, voice:'auto', today:{day:'',chars:[],stars:0,reviewed:0}};
 let S = (function(){
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e){}
@@ -661,6 +665,7 @@ let S = (function(){
   s.done = Array.isArray(s.done) ? s.done : [];
   s.unlocked = Array.isArray(s.unlocked) ? s.unlocked : [];
   s.mem = (s.mem && typeof s.mem === 'object' && !Array.isArray(s.mem)) ? s.mem : {};
+  if (['auto','sys','pack'].indexOf(s.voice) < 0) s.voice = 'auto';
   s.today = Object.assign({day:'', chars:[], stars:0, reviewed:0}, s.today || {});
   // 老存档没有 mem：把已经学过的字都当成"今天就该复习"，
   // 每局最多只问两道，不会一次涌上来。
@@ -855,6 +860,107 @@ const TTS = (function(){
   return {ok, say, stop, warm, resume, hasZh: () => !!zhVoice,
           voiceName: () => (zhVoice && zhVoice.name) || ''};
 })();
+
+/* ---------------- 4b. 语音引擎：系统语音 or 离线语音包 ----------------
+   系统语音零延迟、免流量，但安卓不少机型根本没装中文语音包：
+   这时候孩子点半天一点声都没有，比"念得难听"糟得多。
+   兜底是播预录 mp3——和小程序用的是同一批文件，就放在 miniprogram/audio/，
+   网页直接引用（GitHub Pages 的根就是仓库根），不复制、不多占体积。 */
+const AUDIO_BASE = '../miniprogram/audio/';
+const uhex = c => c.codePointAt(0).toString(16).padStart(4, '0');
+const VOICE = (function(){
+  let packOK = null;          // null=还没探测 / true=有 / false=没有
+  let player = null;
+
+  function forced(){ return (S && S.voice) || 'auto'; }
+
+  /* 语音包在不在：解码一段最短的 ui/again 试试。解码不需要手势，加载时就能探 */
+  function probe(cb){
+    if (packOK !== null){ cb && cb(packOK); return; }
+    let a;
+    try { a = new Audio(); } catch(e){ packOK = false; cb && cb(false); return; }
+    const fin = ok => { if (packOK === null){ packOK = ok; cb && cb(ok); } };
+    a.addEventListener('canplaythrough', () => fin(true), { once: true });
+    a.addEventListener('error', () => fin(false), { once: true });
+    a.src = AUDIO_BASE + 'ui/again.mp3';
+    setTimeout(() => fin(false), 4000);
+  }
+
+  function play(clip, cb){
+    stop();
+    let done = false;
+    const fin = () => { if (done) return; done = true; cb && cb(); };
+    if (!clip){ fin(); return; }
+    let a;
+    try { a = new Audio(AUDIO_BASE + clip + '.mp3'); } catch(e){ fin(); return; }
+    player = a;
+    a.addEventListener('ended', fin, { once: true });
+    a.addEventListener('error', () => { packOK = false; fin(); }, { once: true });
+    try {
+      const p = a.play();
+      // 没有用户手势时浏览器会拒绝播放：不能报错，也不能把流程卡住
+      if (p && p.catch) p.catch(() => fin());
+    } catch(e){ fin(); }
+    setTimeout(fin, 8000);      // 兜底：音频出事也不能锁死界面
+  }
+  function stop(){
+    if (!player) return;
+    try { player.pause(); player.currentTime = 0; } catch(e){}
+    player = null;
+  }
+
+  /* 走哪条路。auto：有中文系统语音就走系统，没有就用语音包；两边都没有也别静默 */
+  function engine(){
+    const f = forced();
+    if (f === 'sys') return 'sys';
+    if (f === 'pack') return packOK === false && TTS.ok ? 'sys' : 'pack';
+    if (!TTS.ok) return packOK === false ? 'sys' : 'pack';
+    if (TTS.hasZh()) return 'sys';
+    return packOK === false ? 'sys' : 'pack';
+  }
+  function engineName(){
+    const f = forced();
+    if (f === 'sys') return '系统语音';
+    if (f === 'pack') return '离线语音包';
+    return '自动（' + (engine() === 'sys' ? '系统语音' : '离线语音包') + '）';
+  }
+  return { probe, play, stop, engine, engineName, forced,
+           packState: () => packOK,
+           packLabel: () => packOK === true ? '可用（178 条预录）' : packOK === false ? '没找到文件' : '检测中…' };
+})();
+
+/* 把一句话换成语音包文件名。换成就播，换不出来返回 null——宁可不响，也不放错的音 */
+function clipOf(text){
+  if (!text) return null;
+  if (CHARS[text]) return 'a/' + uhex(text);                        // 单个字
+  let m = /^点一下，(.+)$/.exec(text);
+  if (m && CHARS[m[1]]) return 'a/' + uhex(m[1]);                   // 摸底：点一下，土
+  m = /^(.)，.+的\1$/.exec(text);
+  if (m && CHARS[m[1]]) return 'a/' + uhex(m[1]);                   // 讲字：土，泥土的土
+  if (/^开工啦/.test(text) || /^上次还没修完/.test(text)) return 'ui/start';
+  if (/^这是我的车库/.test(text)) return 'ui/garage';
+  if (/^点一下你听到的字/.test(text)) return 'ui/listen';
+  if (/^这个字是什么/.test(text)) return 'ui/pic';
+  if (/^还记得吗/.test(text)) return 'ui/review';
+  if (/^再听一次/.test(text) || /^看这里，这个是/.test(text)) return 'ui/again';
+  if (/^今天收工啦/.test(text)) return 'ui/done';
+  if (text.indexOf('修好了') >= 0) return 'ui/fixed';
+  return null;
+}
+
+/* 统一的"说话"入口：所有游戏流程都走这里，系统语音失败就自动换语音包 */
+function SAY(text, cb, clip){
+  VOICE.probe();
+  const clipId = clip || clipOf(text);
+  if (VOICE.engine() === 'pack'){
+    if (!clipId){ VOICE.stop(); cb && cb(); return; }   // 语音包没这句：安静跳过，别去请求一个叫 null 的文件
+    VOICE.play(clipId, cb);
+    return;
+  }
+  if (!TTS.ok){ cb && cb(); return; }   // 浏览器不支持朗读：别让界面等 600ms
+  VOICE.stop();
+  TTS.say(text, cb);
+}
 
 /* ---------------- 5. 音效（WebAudio，无素材） ----------------
    注意：AudioContext 必须在真实触摸里创建/恢复，否则手机浏览器会一直挂起 → 全程静音。 */
@@ -1135,7 +1241,7 @@ function stopIdleHint(){
     TTS.warm();              // 手势里同步念一个几乎听不见的音节 = 解锁
     // 首页那句"开工啦"在加载时被浏览器挡掉了，这里补一遍
     setTimeout(function(){
-      if (document.getElementById('startBtn')) TTS.say('开工啦，帮小车找到它的字');
+      if (document.getElementById('startBtn')) SAY('开工啦，帮小车找到它的字');
     }, 340);
   }
   ['pointerdown','touchstart','mousedown','keydown'].forEach(function(ev){
@@ -1225,7 +1331,7 @@ function sayThenStart(text){
   // 这里**绝对不能**调 TTS.warm()：首页是在页面加载时渲染的，此时还没有任何触摸，
   // iOS/Safari 会把这次 speak 静默丢掉，而 warm 一旦置位就再也不给孩子"解锁"的机会了。
   // 真正的解锁放在 primeAudio()——第一个真实触摸里同步做。
-  TTS.say(text);
+  SAY(text);
 }
 
 /* ---------------- 9. 首页 ---------------- */
@@ -1248,8 +1354,8 @@ function renderHome(){
       : allDone
         ? `<div class="badge">车库里 ${CARS.length} 辆车全修好啦<br>点“开工”可以再修一遍</div>`
         : `<div class="badge">车库 ${S.unlocked.length} / ${CARS.length} 辆</div>`}
-    ${TTS.ok ? '' : `<div class="badge" style="border-color:#e2685a;color:#b03b2c;background:#fff0ec">
-      这个浏览器不能朗读<br>请在 Safari / Chrome 里打开（别用微信内置浏览器）</div>`}
+    ${TTS.ok ? '' : `<div class="badge" style="border-color:#e2a93c;color:#8a5a12;background:#fff7e2">
+      这个浏览器不能朗读，已改用离线语音包<br>第一次点按钮后才会出声</div>`}
     <div class="startwrap">
       <button class="big-btn" id="startBtn" data-act="start">${rc ? '接 着 修' : '开 工'}</button>
       <div class="taphand" id="homeHand">👆</div>
@@ -1284,7 +1390,7 @@ function renderGarage(){
     <div class="badge" style="text-align:center">收一辆车，就要先认出车上的三个字</div>
     <button class="big-btn green" data-act="home">回 去</button>
   `, {back:true});
-  TTS.warm(); TTS.say('这是我的车库，修好的车都在这里');
+  TTS.warm(); SAY('这是我的车库，修好的车都在这里');
 }
 
 /* ---------------- 11. 摸底 ---------------- */
@@ -1323,7 +1429,7 @@ let armTimer = null;
 function armPrompt(text){
   clearTimeout(armTimer);
   TTS.warm();
-  TTS.say(text, () => {
+  SAY(text, () => {
     clearTimeout(armTimer);
     setTimeout(unlockOptions, 450);
   });
@@ -1396,8 +1502,8 @@ function renderLearn(c){
   playMorphLoop($('#learnMorph'));
   FX.ring($('#learnMorph'));
   TTS.warm();
-  TTS.say(c + '，' + d.word + '的' + c, () => {
-    setTimeout(() => TTS.say(d.word), 240);
+  SAY(c + '，' + d.word + '的' + c, () => {
+    setTimeout(() => SAY(d.word), 240);
   });
 }
 
@@ -1431,10 +1537,10 @@ function renderQuiz(c, mode, isReview, kind){
   const spoken = isEmoji ? '点出它的样子' : (isReview ? '还记得吗，' + c : c);
   const t0 = Date.now();
   TTS.warm();
-  TTS.say(spoken, () => {
+  SAY(spoken, () => {
     const wait = Math.max(0, 450 - (Date.now()-t0));
     setTimeout(() => { clearTimeout(armTimer); unlockOptions(); }, wait);
-  });
+  }, isEmoji ? 'ui/pic' : 'a/' + uhex(c));
   clearTimeout(armTimer);
   armTimer = setTimeout(unlockOptions, 7000);
 }
@@ -1487,9 +1593,9 @@ function answer(choice, el){
         FX.ring(right, '#e2a93c');
         FX.burst(right, {n: 5, chars: ['👀'], size: 20});
       }
-      TTS.say('看这里，这个是' + target + '，' + CHARS[target].word);
+      SAY('看这里，这个是' + target + '，' + CHARS[target].word, null, 'a/' + uhex(target));
     } else {
-      TTS.say('再听一次');
+      SAY('再听一次');
     }
   }
 }
@@ -1539,7 +1645,7 @@ function finishCar(){
   FX.burst(dc, {n: 14, chars: ['🎉','✨','⭐','🎊'], size: 26, max: 130});
   FX.ring(dc, '#5cc47c');
   TTS.warm();
-  TTS.say(car.name + '修好了，' + car.chars.join('、') + '，都装上了');
+  SAY(car.name + '修好了，' + car.chars.join('、') + '，都装上了');
 }
 
 /* ---------------- 13. 收工 ---------------- */
@@ -1565,7 +1671,7 @@ function renderDone(){
     </div>
   `);
   TTS.warm();
-  TTS.say('今天收工啦，你修好了' + S.today.chars.length + '个字' + (fresh.length ? '，' + fresh.join('、') : ''));
+  SAY('今天收工啦，你修好了' + S.today.chars.length + '个字' + (fresh.length ? '，' + fresh.join('、') : ''));
   FX.rain(16);
   if (S.today.stars > 0) SFX.star();
 }
@@ -1583,13 +1689,24 @@ function renderParent(){
     ['今天复习', (S.today.reviewed||0) + ' 次'],
     ['等着复习', dueCount() + ' 个字'],
     ['已经记牢', graduatedCount() + ' 个字（连对 4 次，不再重复问）'],
-    ['语音', TTS.ok ? (TTS.hasZh() ? '正常（中文语音已就绪）' : '可用，但没找到中文语音包') : '不支持'],
-    ['当前音色', TTS.voiceName() || '（还没读到）'],
+    ['语音引擎', VOICE.engineName() + (S.voice === 'auto' ? '' : '（手动）') + '，现在用' + (VOICE.engine() === 'sys' ? '系统语音' : '离线语音包')],
+    ['系统语音', TTS.ok ? (TTS.hasZh() ? '有中文：' + (TTS.voiceName() || '已就绪') : '能用，但没找到中文语音包') : '这个浏览器不支持'],
+    ['离线语音包', VOICE.packLabel()],
   ].map(([k,v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
+  // 第一次进家长页会顺手探一下语音包，探完把状态刷出来
+  if (VOICE.packState() === null) VOICE.probe(() => { if ($('.parent-screen')) renderParent(); });
   drawScreen(`
     <div class="big-title" style="font-size:24px">家长看看</div>
     <div class="parent">${rows}
       <button class="ghost-btn" style="margin-top:12px" data-act="soundtest">🔊 点这里试一下声音</button>
+      <div class="voicerow">
+        <button class="vbtn ${S.voice === 'auto' ? 'on' : ''}" data-act="voice" data-val="auto">自动</button>
+        <button class="vbtn ${S.voice === 'sys' ? 'on' : ''}" data-act="voice" data-val="sys">系统语音</button>
+        <button class="vbtn ${S.voice === 'pack' ? 'on' : ''}" data-act="voice" data-val="pack">离线语音包</button>
+      </div>
+      <p style="font-size:12px;color:#8a7350;margin:6px 0 0;line-height:1.6">
+        默认「自动」：手机有中文系统语音就用系统语音，没有就自动播离线语音包。<br>
+        系统语音念得比较"机器味"，但和界面是同一句话；离线语音包语调自然，只念字和短句。</p>
       <p style="font-size:13px;color:#8a7350;margin:10px 0 0;line-height:1.7">
         <b>孩子说"没声音"时，请先按顺序查三件事：</b><br>
         ① iPhone 侧边那颗<b>静音拨片</b>——很多网页音频会被它直接掐掉；<br>
@@ -1639,19 +1756,31 @@ document.addEventListener('click', function(e){
     setTimeout(() => el.classList.remove('poked'), 520);
     SFX.clank();
     FX.burst(el, {n: 6, chars: ['🔧','✨'], size: 20, max: 70});
-    if (c) { TTS.say(c.name + '，' + c.chars.join('、')); toast(c.name + '：' + c.chars.join(' ')); }
+    if (c) { SAY(c.name + '，' + c.chars.join('、'), null, 'a/' + uhex(c.chars[0])); toast(c.name + '：' + c.chars.join(' ')); }
     return;
   }
   if (act === 'soundtest'){
     // 家长用的自检：先响一个"叮"，再念一句，两路都能听见才算真好
     SFX.good();
-    TTS.say('一二三，声音没问题', function(){
-      toast(TTS.hasZh() ? '声音正常' : '能响，但没找到中文语音包（会听不到中文）');
-    });
+    SAY('开工啦，帮小车找到它的字', function(){
+      toast(VOICE.engine() === 'sys'
+        ? (TTS.hasZh() ? '声音正常（系统语音：' + (TTS.voiceName() || '中文') + '）' : '能用系统语音，但没找到中文语音包')
+        : '声音正常（离线语音包：刚才念的是「再听一次」）');
+    }, 'ui/again');
     renderParent();   // 顺手刷新"当前音色"（有些浏览器语音包是晚一步才读到的）
     return;
   }
-  if (act === 'replay'){ TTS.say(val); return; }
+  if (act === 'replay'){ SAY(val); return; }
+  if (act === 'voice'){
+    S.voice = (['auto','sys','pack'].indexOf(val) >= 0) ? val : 'auto';
+    save();
+    VOICE.probe();
+    TTS.warm();
+    if (VOICE.engine() === 'pack') VOICE.play('ui/again'); else TTS.say('声音没问题');
+    toast('已切换：' + VOICE.engineName());
+    renderParent();
+    return;
+  }
   if (act === 'relearn'){
     // 孩子想看几遍就点几遍：重放"字 ↔ 样子"，再把这个词念一遍
     const c = S._run && S._run.steps[S._run.i] && S._run.steps[S._run.i].c;
@@ -1664,7 +1793,7 @@ document.addEventListener('click', function(e){
       FX.burst(box, {n: 7, chars: ['✨','🌟'], size: 22, max: 90});
       SFX.pop();
     }
-    if (c) { TTS.say(c + '，' + CHARS[c].word + '的' + c); }
+    if (c) { SAY(c + '，' + CHARS[c].word + '的' + c); }
     return;
   }
   if (act === 'learned'){
@@ -1684,7 +1813,7 @@ document.addEventListener('click', function(e){
       const right = $$('.opt').find(o => o.dataset.val === target);
       if (right) right.classList.add('hint');
       setTimeout(() => el.classList.remove('wrong'), 400);
-      TTS.say('这个是' + target);
+      SAY('这个是' + target, null, 'a/' + uhex(target));
       setTimeout(() => { S._probe.i++; renderProbe(); }, 1400);
     }
     return;
@@ -1702,7 +1831,7 @@ document.addEventListener('click', function(e){
     return renderDone();
   }
   if (act === 'again'){ return startRun(); }
-  if (act === 'say'){ TTS.warm(); TTS.say(val + '，' + CHARS[val].word); return; }
+  if (act === 'say'){ TTS.warm(); SAY(val + '，' + CHARS[val].word, null, 'a/' + uhex(val)); return; }
   if (act === 'reset'){
     if (confirm('清空所有记录？孩子认过的字和车库都会回到初始。')){
       S = JSON.parse(JSON.stringify(DEFAULT_SAVE));

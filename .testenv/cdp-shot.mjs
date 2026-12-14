@@ -55,6 +55,13 @@ await shot('20-garage-all');
 
 // 恐龙讲字页：把除 dino1 外的车全解锁，下一辆就是它
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+
+// 家长页整页（看语音引擎三按钮和说明）
+await evalIn(`renderParent(); const ps = document.querySelector('.parent-screen'); if (ps) ps.scrollTop = 0;`);
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1500, deviceScaleFactor: 2, mobile: true });
+await wait(400);
+await shot('26-parent-voice');
+
 await evalIn(`S.unlocked = CARS.filter(c=>c.id!=='dino1').map(c=>c.id); save(); startRun();`);
 await wait(1000);
 await shot('21-dino-learn');

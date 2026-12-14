@@ -920,7 +920,7 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-11';
+const APP_VERSION = 'v20261214-12';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
                       mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
                       haulN:0, haulLog:[],
@@ -2339,6 +2339,9 @@ function pzWin(){
   SAY('拼好啦，' + P.car.name + '整整齐齐了');
   const board = $('#pzBoard');
   if (board){
+    /* 全拼上了：托盘空了就别留一个空框子在那儿，藏起来但占着位，按钮不跳 */
+    const tray = $('#pzTray');
+    if (tray) tray.style.visibility = 'hidden';
     const full = document.createElement('div');
     full.className = 'pz-win-car';
     full.innerHTML = pzArt(P.car, P.b);

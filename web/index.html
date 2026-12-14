@@ -505,7 +505,7 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
   border:4px solid #d8b98a;border-radius:24px;overflow:hidden;
   background:radial-gradient(circle at 50% 46%,#fffdf6,#f7ead2 72%);
   box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 6px 0 rgba(160,100,40,.14)}
-.pz-ghost{position:absolute;inset:0;opacity:.16;filter:saturate(.55);pointer-events:none}
+.pz-ghost{position:absolute;inset:0;opacity:.24;filter:saturate(.55);pointer-events:none}
 .pz-ghost > svg{display:block;width:100%;height:100%}
 .pz-slot{position:absolute;padding:0;border:2px dashed rgba(160,120,70,.34);border-radius:7px;
   background:transparent;z-index:3;touch-action:manipulation}
@@ -516,8 +516,16 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
   filter:drop-shadow(0 3px 3px rgba(80,50,20,.22));transition:transform .16s ease,filter .16s ease}
 .pz-piece > svg{display:block;width:100%;height:100%}
 .pz-tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
-  width:100%;min-height:86px;padding:9px 7px;border:3px dashed #d8b98a;border-radius:20px;
+  width:100%;min-height:86px;padding:9px 7px 12px;border:3px dashed #d8b98a;border-radius:20px;
   background:rgba(255,252,240,.78);flex:none}
+/* 拼形状：标题固定在顶上，棋盘+托盘在中间自己滚，按钮常驻底部——
+   小屏（SE/Safari 带工具栏）也一眼看得到拼块和按钮，不用先猜着往下滑 */
+/* 矮屏（手机浏览器带工具栏时可见高度就这么点）把抬头那一行藏掉，给棋盘腾地方 */
+@media (max-height:700px){
+  .pz-screen .tag{display:none}
+  /* 再看一下整车是"扶着走"的辅助，矮屏上先让位给棋盘和拼块 */
+  .pz-screen .ghost-btn{display:none}
+}
 .pz-tray .pz-piece{width:64px;height:64px;flex:none;box-sizing:border-box;
   background:rgba(255,253,246,.92);border:2px solid #ead7b4;border-radius:12px;
   box-shadow:0 2px 0 rgba(160,100,40,.10)}
@@ -920,7 +928,7 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-13';
+const APP_VERSION = 'v20261214-14';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
                       mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
                       haulN:0, haulLog:[],
@@ -2233,12 +2241,12 @@ function pzStart(){
 function pzPieceHTML(P, i){
   const q = P.geo.pieces[i];
   /* 块数多了就把托盘块缩一点，16 块才放得下 3 行（内联样式，覆盖 CSS 的 64px） */
-  const ts = P.pieces >= 16 ? 50 : P.pieces >= 12 ? 56 : 64;
+  const ts = P.pieces >= 16 ? 50 : P.pieces >= 12 ? 54 : 56;
   return `<button class="pz-piece" data-act="pzpick" data-val="${i}" style="width:${ts}px;height:${ts}px">
     <svg viewBox="${q.bx} ${q.by} ${q.bw} ${q.bh}" preserveAspectRatio="xMidYMid meet">
       <defs><clipPath id="pzcl${i}"><path d="${q.d}"/></clipPath></defs>
       <g clip-path="url(#pzcl${i})">${pzInner(P.car)}</g>
-      <path d="${q.d}" fill="none" stroke="rgba(200,160,105,.55)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+      <path d="${q.d}" fill="none" stroke="rgba(168,118,62,.7)" stroke-width="2" vector-effect="non-scaling-stroke"/>
     </svg></button>`;
 }
 
@@ -2256,7 +2264,9 @@ function renderPuzzle(){
     <div class="big-title" style="font-size:26px">拼 形 状</div>
     <div class="badge" style="text-align:center;border-style:solid">
       点一块拿起来，再点它原来的位置 · 一共 ${P.pieces} 块</div>
-    <div class="pz-board" id="pzBoard" style="aspect-ratio:${b.w}/${b.h};width:${P.pieces >= 12 ? 'min(74vw,290px)' : 'min(80vw,320px)'}">
+    <div class="pz-board" id="pzBoard" style="aspect-ratio:${b.w}/${b.h};width:${P.pieces >= 12
+        ? (window.innerHeight < 640 ? 'min(56vw,200px)' : 'min(60vw,230px)')
+        : (window.innerHeight < 640 ? 'min(64vw,225px)' : 'min(70vw,250px)')}">
       <div class="pz-ghost">${pzArt(P.car, b)}</div>
       ${cells}
     </div>

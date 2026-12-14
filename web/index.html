@@ -476,6 +476,30 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 .chip:active{transform:translateY(3px)}
 .gslot.locked .gpic{filter:grayscale(1);opacity:.3}
 
+/* ---- 运货组词：把两个字装上车，车才开得走 ---- */
+.haulstage{display:flex;align-items:center;justify-content:center;gap:16px;width:100%}
+.haulcar{font-size:min(20vw,76px);line-height:1;transition:transform 1s ease-in,opacity 1s ease-in}
+.haulcar.go{transform:translateX(150vw) rotate(-2deg);opacity:0}
+.cargo{display:flex;gap:8px;align-items:center;padding:10px 12px;border:4px solid #d8b98a;border-radius:18px;
+  background:var(--paper);box-shadow:0 4px 0 rgba(160,100,40,.14);min-height:70px}
+.cargo.bad{animation:wobble .42s ease}
+.cargo.full{border-color:#5cc47c;background:#eefaef}
+.cslot{width:48px;height:54px;border-radius:12px;border:3px dashed #d8b98a;display:flex;align-items:center;
+  justify-content:center;font-family:var(--kai);font-size:36px;font-weight:700;color:#2f2013}
+.cslot.on{border-style:solid;border-color:#5cc47c;background:#fff}
+.hauldots{display:flex;gap:8px;justify-content:center}
+.hauldots i{width:11px;height:11px;border-radius:50%;background:#e3cba4;display:block}
+.hauldots i.on{background:#f0a93c}
+.tilegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.tile{aspect-ratio:1/1;border-radius:20px;border:4px solid #d8b98a;background:var(--paper);
+  font-family:var(--kai);font-size:min(11vw,40px);font-weight:700;color:#2f2013;
+  box-shadow:0 4px 0 rgba(160,100,40,.14)}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #c8944d}
+.tile.picked{background:#eefaef;border-color:#5cc47c;color:#2f7838}
+.tile.shake{animation:wobble .42s ease}
+/* 连错两次：两个该装的字轻轻亮一下，算是递把手，不代劳 */
+.tile.hint{border-color:#f0a93c;box-shadow:0 0 0 4px #ffe2b0 inset;animation:pulse 1.1s ease-in-out infinite}
+
 /* ---- 平板 / 横屏：别把内容挤成一条 ---- */
 @media (min-width:700px){
   .screen{max-width:660px;padding-top:56px;gap:14px}
@@ -853,10 +877,11 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-7';
+const APP_VERSION = 'v20261214-8';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
                       mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
-                      today:{day:'',chars:[],stars:0,reviewed:0}};
+                      haulN:0, haulLog:[],
+                      today:{day:'',chars:[],stars:0,reviewed:0,haul:0}};
 let S = (function(){
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e){}
@@ -870,7 +895,10 @@ let S = (function(){
   if (['soft','fun','natural'].indexOf(s.tone) < 0) s.tone = 'soft';
   s.mute = !!s.mute;
   s.openAll = !!s.openAll;
-  s.today = Object.assign({day:'', chars:[], stars:0, reviewed:0}, s.today || {});
+  s.today = Object.assign({day:'', chars:[], stars:0, reviewed:0, haul:0}, s.today || {});
+  // 送货小游戏：只留最近 40 次，老存档没有就当没送过
+  s.haulLog = Array.isArray(s.haulLog) ? s.haulLog.filter(x => x && typeof x.w === 'string').slice(-40) : [];
+  if (typeof s.haulN !== 'number') s.haulN = 0;
   // 老存档没有 mem：把已经学过的字都当成"今天就该复习"，
   // 每局最多只问两道，不会一次涌上来。
   s.done.forEach(c => {
@@ -889,7 +917,7 @@ function save(){
 function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function rollDay(){
   const k = todayKey();
-  if (S.today.day !== k) { S.today = {day:k, chars:[], stars:0, reviewed:0}; S.lastDay = k; save(); }
+  if (S.today.day !== k) { S.today = {day:k, chars:[], stars:0, reviewed:0, haul:0}; S.lastDay = k; save(); }
 }
 
 /* ---------------- 3b. 记忆曲线 ----------------
@@ -1101,9 +1129,12 @@ const TTS = (function(){
 /* ---------------- 4b. 语音引擎：系统语音 or 离线语音包 ----------------
    系统语音零延迟、免流量，但安卓不少机型根本没装中文语音包：
    这时候孩子点半天一点声都没有，比"念得难听"糟得多。
-   兜底是播预录 mp3——和小程序用的是同一批文件，就放在 miniprogram/audio/，
-   网页直接引用（GitHub Pages 的根就是仓库根），不复制、不多占体积。 */
-const AUDIO_BASE = '../miniprogram/audio/';
+   兜底是播预录 mp3——和小程序用的是同一批文件，副本在 web/audio/（tools/sync-audio.mjs
+   从 miniprogram/audio/ 同步过来，两边永远一致）。
+   为什么非得复制一份进 web/：Service Worker 只拦得到自己作用域里的请求，以前语音在
+   ../miniprogram/audio/，它够不着 —— 每念一个字都要跨境去 GitHub 取一次，断网还没声。
+   现在语音在 web/ 里，装好后缓存优先，发音零延迟、断网照响。 */
+const AUDIO_BASE = './audio/';
 const uhex = c => c.codePointAt(0).toString(16).padStart(4, '0');
 const VOICE = (function(){
   let packOK = null;          // null=还没探测 / true=有 / false=没有
@@ -1660,6 +1691,7 @@ function renderHome(){
     </div>` : ''}
     ${hasWords ? `<button class="ghost-btn" data-act="words">我 的 词 本${wordN ? ' · ' + wordN : ''}</button>` : ''}
     <button class="ghost-btn" data-act="garage">我 的 车 库</button>
+    ${haulReady() ? '<button class="ghost-btn" data-act="haul">运 货 组 词 🚚</button>' : ''}
     <button class="linkish holdbtn" data-hold="parent" data-act="parenthint">家长看看<small>长按</small></button>
   `);
   sayThenStart(rc ? '上次还没修完呢，接着把字装上' : '开工啦，帮小车找到它的字');
@@ -1759,7 +1791,10 @@ function renderCarCard(id){
 /* ---------------- 10b. 词本：拼过的词攒成一页 ---------------- */
 function renderWords(){
   const list = CARS.filter(c => S.words && S.words[c.id]);
-  if (!list.length){
+  /* 送货送出来的词也算孩子的词（可能没挂在某一辆车上） */
+  const haulList = (S.haulLog || []).map(x => x && x.w).filter(Boolean)
+    .filter((w, i, a) => a.indexOf(w) === i);
+  if (!list.length && !haulList.length){
     drawScreen(`
       <div class="big-title">还 没 有 词</div>
       <div class="badge" style="text-align:center">每修好一辆车，就用两个零件拼出一个词<br>拼过的词都会收到这里</div>
@@ -1775,6 +1810,10 @@ function renderWords(){
     <div class="wordgrid">${list.map(c => `
       <button class="wcardtag" data-act="say" data-val="${S.words[c.id]}">${S.words[c.id]}
         <small>${c.name}</small></button>`).join('')}</div>
+    ${haulList.length ? `<div class="badge" style="text-align:center;border-style:solid;width:100%">
+      送货送出来的词</div>
+      <div class="wordgrid">${haulList.map(w => `
+        <button class="wcardtag" data-act="say" data-val="${w}">${w}<small>送货</small></button>`).join('')}</div>` : ''}
     <button class="ghost-btn" data-act="print">打 印 出 来</button>
     <button class="big-btn green" data-act="home">回 去</button>
   `, {back:true});
@@ -1782,6 +1821,169 @@ function renderWords(){
 }
 
 /* ---------------- 11. 摸底 ---------------- */
+
+/* ---------------- 11b. 运货组词 ----------------
+   和"修车"轮换着玩：修车是"这个字读什么"，送货是"这两个字能不能凑成一个词"。
+   只用孩子见过的字（修好的车上出现过的字），不突然冒出没见过的零件。 */
+function metChars(){
+  const m = {};
+  CARS.forEach(c => {
+    if (S.unlocked.indexOf(c.id) >= 0) c.chars.forEach(ch => { if (CHARS[ch]) m[ch] = 1; });
+  });
+  return m;
+}
+function haulWords(){
+  const met = metChars(), seen = {}, out = [];
+  Object.keys(CHARS).forEach(a => {
+    const w = CHARS[a].word || '';
+    if (w.length !== 2 || seen[w] || w[0] === w[1]) return;
+    if (!CHARS[w[0]] || !CHARS[w[1]]) return;
+    if (!met[w[0]] || !met[w[1]]) return;      // 两个字都得在修好的车上见过
+    seen[w] = 1;
+    out.push({ w: w, a: w[0], b: w[1] });
+  });
+  return out;
+}
+function haulReady(){ return haulWords().length >= 2; }
+
+function startHaul(){
+  const all = haulWords();
+  if (all.length < 2){ toast('先多修两辆车，才有货要送'); return renderHome(); }
+  S._haul = { list: shuffle(all).slice(0, 3), i: 0, pick: [], miss: 0, got: [], tiles: null, locked: false };
+  renderHaul();
+}
+
+/* 六个格子：两个是答案，另外四个从"见过的字"里挑，混一个没见过的也不碍事 */
+function haulTiles(wd){
+  const met = Object.keys(metChars()).filter(ch => ch !== wd.a && ch !== wd.b);
+  const rest = ALL_CHARS.filter(ch => ch !== wd.a && ch !== wd.b && met.indexOf(ch) < 0);
+  const tiles = [wd.a, wd.b];
+  shuffle(met).forEach(ch => { if (tiles.length < 6 && tiles.indexOf(ch) < 0) tiles.push(ch); });
+  shuffle(rest).forEach(ch => { if (tiles.length < 6 && tiles.indexOf(ch) < 0) tiles.push(ch); });
+  return shuffle(tiles);
+}
+
+function renderHaul(){
+  const H = S._haul;
+  if (!H) return renderHome();
+  if (H.i >= H.list.length) return renderHaulDone();
+  const wd = H.list[H.i];
+  if (!H.tiles) H.tiles = haulTiles(wd);
+  const p = H.pick;
+  drawScreen(`
+    <div class="big-title">运 货 组 词</div>
+    <div class="badge" style="text-align:center;border-style:solid;width:100%">
+      货单：<b style="font-family:var(--kai);font-size:28px;color:#2f2013">${wd.w}</b>
+      · 把这两个字装上车，它才开得走</div>
+    <div class="haulstage">
+      <div class="haulcar" id="haulCar">🚚</div>
+      <div class="cargo" id="cargo">
+        <div class="cslot ${p[0] ? 'on' : ''}">${p[0] || ''}</div>
+        <div class="cslot ${p[1] ? 'on' : ''}">${p[1] || ''}</div>
+      </div>
+    </div>
+    <div class="hauldots">${H.list.map((x, n) => `<i class="${n < H.i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="tilegrid">${H.tiles.map(ch => `
+      <button class="tile ${p.indexOf(ch) >= 0 ? 'picked' : ''}${H.miss >= 2 && (ch === wd.a || ch === wd.b) ? ' hint' : ''}"
+              data-act="tile" data-val="${ch}">${ch}</button>`).join('')}</div>
+    <button class="ghost-btn" data-act="haulsay">再 听 一 遍</button>
+  `, {back:true});
+  TTS.warm();
+  SAY(wd.w);        // 先把这个词念出来：听着拼，比看着拼值钱
+}
+
+/* 只更新槽位和格子的样子，不整屏重画——整屏重画会把门口那句念一半掐断 */
+function haulPaint(){
+  const H = S._haul;
+  if (!H) return;
+  const slots = $$('.cargo .cslot');
+  slots.forEach((s, k) => {
+    s.textContent = H.pick[k] || '';
+    s.classList.toggle('on', !!H.pick[k]);
+  });
+  $$('.tile').forEach(t => t.classList.toggle('picked', H.pick.indexOf(t.dataset.val) >= 0));
+}
+
+function haulPick(ch){
+  const H = S._haul;
+  if (!H || H.i >= H.list.length) return;
+  if (H.locked) return;                        // 车已经开走了，这一单结了，别重复计件
+  if (H.pick.length >= 2) return;
+  if (H.pick.indexOf(ch) >= 0) return;        // 同一个字点两次不算（会被当成"两次都在拼"）
+  H.pick.push(ch);
+  SFX.clank();
+  haulPaint();
+  if (H.pick.length >= 2) setTimeout(haulCheck, 180);
+}
+
+function haulCheck(){
+  const H = S._haul;
+  if (!H || H.i >= H.list.length || H.pick.length !== 2) return;
+  const wd = H.list[H.i];
+  const got = H.pick.slice().sort().join('');
+  const want = [wd.a, wd.b].sort().join('');
+  const cargo = $('#cargo'), car = $('#haulCar');
+
+  if (got === want){
+    H.locked = true;      // 从这一下开始到下一单渲染完，都不许再动
+    /* 对了：车厢亮起来，车开走，这个词落进词本 */
+    if (cargo) cargo.classList.add('full');
+    SFX.good();
+    setTimeout(() => SFX.drive(), 120);
+    if (car) car.classList.add('go');
+    FX.burst(cargo, {n: 10, chars: ['✨','⭐','💫'], size: 22, max: 90});
+    FX.burst(car, {n: 6, chars: ['💨'], size: 20, max: 80, up: true});
+    SAY(wd.w);
+    H.got.push(wd.w);
+    S.haulN = (S.haulN || 0) + 1;
+    S.today.haul = (S.today.haul || 0) + 1;
+    S.haulLog.push({ w: wd.w, d: todayKey() });
+    if (S.haulLog.length > 40) S.haulLog = S.haulLog.slice(-40);
+    save();
+    setTimeout(() => {
+      if (S._haul !== H) return;
+      H.i++; H.pick = []; H.miss = 0; H.tiles = null; H.locked = false;
+      renderHaul();
+    }, 1150);
+    return;
+  }
+
+  /* 装错了：车晃一下，货退回来。不扣分，第三次就把词写给他看 */
+  H.miss++;
+  SFX.bad();
+  if (cargo){ cargo.classList.remove('bad'); void cargo.offsetWidth; cargo.classList.add('bad'); }
+  $$('.tile.picked').forEach(t => {
+    t.classList.remove('picked');
+    t.classList.add('shake');
+    setTimeout(() => t.classList.remove('shake'), 420);
+  });
+  setTimeout(() => {
+    if (S._haul !== H) return;
+    if (H.miss >= 2){ H.pick = []; renderHaul(); return; }   // 重画一次，把该装的字亮出来
+    H.pick = [];
+    haulPaint();
+    if (cargo) cargo.classList.remove('bad');
+  }, 460);
+}
+
+function renderHaulDone(){
+  const H = S._haul || { got: [] };
+  const got = (H.got || []).filter(Boolean);
+  drawScreen(`
+    <div class="logo" style="font-size:60px">🚚</div>
+    <div class="big-title">货 都 送 到 啦</div>
+    <div class="badge" style="text-align:center;border-style:solid;width:100%">
+      送出 ${got.length} 件货，小车都开走了 · 点一下还能再听</div>
+    <div class="wordgrid">${got.map(w => `<button class="wcardtag" data-act="say" data-val="${w}">${w}</button>`).join('')}</div>
+    <button class="big-btn" data-act="haulagain">再 送 一 车</button>
+    <button class="ghost-btn" data-act="home">回 去</button>
+  `, {back:true});
+  TTS.warm();
+  SFX.star();
+  FX.rain(12);
+}
+
+/* ---------------- 11c. 摸底 ---------------- */
 function startProbe(){
   const list = shuffle(PROBE_POOL.slice()).slice(0, 6);
   S._probe = {list, i:0};
@@ -2195,6 +2397,7 @@ function renderDone(){
       <button class="ghost-btn" data-act="again">再修一辆</button>
       <button class="big-btn" style="font-size:22px;padding:16px" data-act="home">明天再来</button>
     </div>
+    ${haulReady() && !(S.today.haul > 0) ? '<button class="ghost-btn" data-act="haul">还 有 一 车 货 要 送 🚚</button>' : ''}
   `);
   TTS.warm();
   SAY('今天收工啦，你修好了' + S.today.chars.length + '个字' + (fresh.length ? '，' + fresh.join('、') : ''));
@@ -2215,6 +2418,7 @@ function renderParent(){
     ['今天复习', (S.today.reviewed||0) + ' 次'],
     ['等着复习', dueCount() + ' 个字'],
     ['已经记牢', graduatedCount() + ' 个字（连对 4 次，不再重复问）'],
+    ['运货组词', (S.haulN || 0) + ' 件货送出去（今天 ' + (S.today.haul || 0) + ' 件）'],
     ['语音引擎', VOICE.engineName() + (S.voice === 'auto' ? '' : '（手动）') + '，现在用' + (VOICE.engine() === 'sys' ? '系统语音' : '离线语音包')],
     ['系统语音', TTS.ok ? (TTS.hasZh() ? '有中文：' + (TTS.voiceName() || '已就绪') : '能用，但没找到中文语音包') : '这个浏览器不支持'],
     ['离线语音包', VOICE.packLabel()],
@@ -2318,6 +2522,11 @@ document.addEventListener('click', function(e){
     return setTimeout(() => startRun(c.id), 260);
   }
   if (act === 'words') return renderWords();
+  /* 运货组词：不清 RUN_KEY，孩子要是修车修一半跑来送货，回去还能接着修 */
+  if (act === 'haul'){ S._run = null; S._haul = null; return startHaul(); }
+  if (act === 'haulagain'){ S._haul = null; return startHaul(); }
+  if (act === 'tile'){ if (el.classList.contains('picked')) return; return haulPick(val); }
+  if (act === 'haulsay'){ const H = S._haul; if (H && H.list[H.i]){ TTS.warm(); SAY(H.list[H.i].w); } return; }
   if (act === 'print'){ try { window.print(); } catch(e){} return; }
   /* 孩子点到家长入口：给个说明，不给门。家长看到"长按"就会按住。 */
   if (act === 'parenthint'){
@@ -2489,7 +2698,12 @@ renderHome();
 /* 装到手机桌面后能离线玩：只有 http(s) 才注册 Service Worker，
    双击文件用 file:// 打开时没有 SW，自动跳过。 */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  navigator.serviceWorker.register('sw.js').catch(function(){});
+  /* 注册后让 SW 顺手补一次语音预热：上次预热可能被关页面/切后台打断了 */
+  navigator.serviceWorker.register('sw.js').then(function(){
+    navigator.serviceWorker.ready.then(function(r){
+      if (r.active) r.active.postMessage('warm');
+    }).catch(function(){});
+  }).catch(function(){});
 }
 </script>
 </body>

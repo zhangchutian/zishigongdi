@@ -1,4 +1,4 @@
-/* 离线缓存（2026-12-14，v6）
+﻿/* 离线缓存（2026-12-14，v6）
    这一版解决三件事：
 
    1) 语音包搬进 web/audio/（tools/sync-audio.mjs 从 miniprogram/audio/ 同步过来）。
@@ -12,7 +12,7 @@
       结果孩子刷新了还看到旧版布局（改完的修正在下次打开才生效）——改版时体验更糟。
 
    发新版本时把 VERSION 改一下，旧缓存会在 activate 时清掉。 */
-const VERSION = 'zg-v6-20261214-netfirst';
+const VERSION = 'zg-v7-20261214-scene';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',

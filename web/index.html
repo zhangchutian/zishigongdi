@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -926,7 +926,7 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-14';
+const APP_VERSION = 'v20261214-15';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
                       mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
                       haulN:0, haulLog:[],
@@ -2141,9 +2141,10 @@ function pzInner(car){
 }
 function pzBounds(car, b){
   /* emoji 没有自己的 viewBox，统一放进 300×300 的方框里，字放大到差不多填满 */
-  if (!car.svg) return { x: 0, y: 0, w: 300, h: 300 };
+  if (!car.svg) return { x: -10, y: -8, w: 320, h: 316 };
   /* 先量清楚画占了多大：手绘 SVG 用 getBBox，emoji 也走同一条路（量字形框）。
-     画布裁到正好，拼图的边上才不会全是空白。 */
+     画布裁到正好，再往外放一圈"空地"：拼图四边要能露出天空和地面，
+     不然四周的块就是一块空白卡，孩子认不出往哪放。 */
   try {
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:-2000px;top:0;width:300px;height:300px;visibility:hidden';
@@ -2153,13 +2154,47 @@ function pzBounds(car, b){
     d.remove();
     if (box && box.width > 4 && box.height > 4){
       const pad = Math.max(box.width, box.height) * 0.03;
-      return { x: box.x - pad, y: box.y - pad, w: box.width + pad * 2, h: box.height + pad * 2 };
+      const t = { x: box.x - pad, y: box.y - pad, w: box.width + pad * 2, h: box.height + pad * 2 };
+      /* 车占画面 ~68%：四周留出天空/地面，九块都切得到东西 */
+      const m = 0.20;
+      return { x: t.x - t.w * m, y: t.y - t.h * m, w: t.w * (1 + m * 2), h: t.h * (1 + m * 2) };
     }
   } catch (e) {}
   return b || { x: 0, y: 0, w: 300, h: 300 };
 }
+/* 整幅画面：天空、地面、云、太阳、草丛、路锥 + 车。
+   拼块从这块画面上切，所以每一块都有图案，没有"空白卡"。 */
+function pzScene(car, b){
+  const X = b.x, Y = b.y, W = b.w, H = b.h;
+  const skyH = H * 0.72;
+  const cx = u => X + W * u, cy = v => Y + H * v;
+  return `<defs>
+      <linearGradient id="pzSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d9edf9"/><stop offset="1" stop-color="#fbf0d9"/></linearGradient>
+      <linearGradient id="pzGnd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#eed9a8"/><stop offset="1" stop-color="#e0c187"/></linearGradient>
+    </defs>
+    <rect x="${X}" y="${Y}" width="${W}" height="${skyH}" fill="url(#pzSky)"/>
+    <rect x="${X}" y="${Y + skyH}" width="${W}" height="${H - skyH}" fill="url(#pzGnd)"/>
+    <circle cx="${cx(.88)}" cy="${cy(.14)}" r="${H * .075}" fill="#ffd66b"/>
+    <g fill="#ffffff" opacity=".92">
+      <ellipse cx="${cx(.18)}" cy="${cy(.16)}" rx="${W * .10}" ry="${H * .052}"/>
+      <ellipse cx="${cx(.26)}" cy="${cy(.135)}" rx="${W * .075}" ry="${H * .045}"/>
+      <ellipse cx="${cx(.62)}" cy="${cy(.09)}" rx="${W * .08}" ry="${H * .04}"/>
+    </g>
+    <g stroke="#d9bd8b" stroke-width="${H * .012}" stroke-linecap="round" opacity=".85">
+      <path d="M${cx(.06)} ${cy(.86)}h${W * .10}M${cx(.20)} ${cy(.92)}h${W * .07}"/>
+      <path d="M${cx(.60)} ${cy(.88)}h${W * .08}M${cx(.78)} ${cy(.94)}h${W * .09}"/>
+    </g>
+    <g fill="#8fbf6a">
+      <ellipse cx="${cx(.07)}" cy="${cy(.79)}" rx="${W * .05}" ry="${H * .05}"/>
+      <ellipse cx="${cx(.93)}" cy="${cy(.81)}" rx="${W * .045}" ry="${H * .045}"/>
+    </g>
+    <path d="M${cx(.90)} ${cy(.72)}l${W * .045} 0l-${W * .0225} -${H * .09}z" fill="#f08a3c" opacity=".85"/>
+    ${pzInner(car)}`;
+}
 function pzArt(car, b){
-  return `<svg viewBox="${b.x} ${b.y} ${b.w} ${b.h}" preserveAspectRatio="none">${pzInner(car)}</svg>`;
+  return `<svg viewBox="${b.x} ${b.y} ${b.w} ${b.h}" preserveAspectRatio="none">${pzScene(car, b)}</svg>`;
 }
 
 /* 切块：内部边随机长一个"舌头"，相邻两块共用同一条曲线，拼回去才严丝合缝。
@@ -2243,7 +2278,7 @@ function pzPieceHTML(P, i){
   return `<button class="pz-piece" data-act="pzpick" data-val="${i}" style="width:${ts}px;height:${ts}px">
     <svg viewBox="${q.bx} ${q.by} ${q.bw} ${q.bh}" preserveAspectRatio="xMidYMid meet">
       <defs><clipPath id="pzcl${i}"><path d="${q.d}"/></clipPath></defs>
-      <g clip-path="url(#pzcl${i})">${pzInner(P.car)}</g>
+      <g clip-path="url(#pzcl${i})">${pzScene(P.car, P.b)}</g>
       <path d="${q.d}" fill="none" stroke="rgba(168,118,62,.7)" stroke-width="2" vector-effect="non-scaling-stroke"/>
     </svg></button>`;
 }

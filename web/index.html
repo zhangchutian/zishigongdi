@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -877,7 +877,7 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-8';
+const APP_VERSION = 'v20261214-9';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
                       mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
                       haulN:0, haulLog:[],
@@ -1698,7 +1698,33 @@ function renderHome(){
   armIdleHint();
 }
 function nextLockedCar(){
-  return CARS.find(c => S.unlocked.indexOf(c.id) < 0);
+  return orderOf().find(c => S.unlocked.indexOf(c.id) < 0);
+}
+
+/* 难度穿插（和 miniprogram/utils/logic.js 的 carOrder 一模一样，有测试比对两边）：
+   CARS 是按"数字 → 身体 → 家人 → 自然 → 动物 → 食物 → 物品 → 动作/形容 → 工程/军事 → 恐龙"排的，
+   下标就是难度的粗略刻度。切成 4 档再按 WAVE 交错：前 3 辆最简单，第 4 辆起掺"水雨雪""红黄蓝"。 */
+const WAVE = [0, 0, 0, 1, 0, 1, 2, 1, 2, 3];
+let ORDER = null;
+function orderOf(){ return ORDER || (ORDER = carOrder(CARS)); }
+function carOrder(cars){
+  const n = cars.length, size = Math.ceil(n / 4);
+  const tiers = [], ptr = [0, 0, 0, 0];
+  for (let t = 0; t < 4; t++) tiers.push(cars.slice(t * size, (t + 1) * size));
+  const out = [], seen = {};
+  let guard = 0;
+  while (out.length < n && guard++ < n * 12){
+    const t0 = WAVE[out.length % WAVE.length];
+    for (let k = 0; k < 4; k++){
+      const t = (t0 + k) % 4;
+      if (ptr[t] < tiers[t].length){
+        const c = tiers[t][ptr[t]++];
+        if (!seen[c.id]){ seen[c.id] = 1; out.push(c); }
+        break;
+      }
+    }
+  }
+  return out;
 }
 
 /* 新手 5 辆：车上的字最简单（一二三…人口手），先修这几辆最容易尝到甜头。
@@ -1716,7 +1742,7 @@ function noviceMode(){
 function pickCandidates(){
   // 固定取还没修的车（每天看到的是同一组，孩子认得），但优先挑"最后能拼出一个词"的：
   // 拼词是每局最值钱的一步，别让孩子挑的第一辆刚好跳过它。
-  const left = CARS.filter(c => S.unlocked.indexOf(c.id) < 0);
+  const left = orderOf().filter(c => S.unlocked.indexOf(c.id) < 0);
   let pool = left;
   if (noviceMode()){
     const st = left.filter(c => STARTER_IDS.indexOf(c.id) >= 0);
@@ -1730,7 +1756,7 @@ function pickCandidates(){
   /* 新手期快修完时池子只剩一两辆：从其它车补满 3 张，
      否则 3 列的车卡行会缺角，看着像页面坏了 */
   if (out.length < 3){
-    CARS.filter(c => S.unlocked.indexOf(c.id) < 0 && out.indexOf(c) < 0)
+    orderOf().filter(c => S.unlocked.indexOf(c.id) < 0 && out.indexOf(c) < 0)
         .forEach(c => { if (out.length < 3) out.push(c); });
   }
   return out.slice(0, 3);

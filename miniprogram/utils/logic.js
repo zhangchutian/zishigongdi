@@ -99,9 +99,37 @@ function wordForCar(car, known) {
 }
 
 /* 下一辆还没修好的车；全修好了就随机挑一辆复习 */
-function nextCar(cars, unlocked) {
-  return cars.find(c => unlocked.indexOf(c.id) < 0) || cars[Math.floor(Math.random() * cars.length)];
+/* 难度穿插：`CARS` 里作者是按"数字 → 身体 → 家人 → 自然 → 动物 → 食物 → 物品 → 动作/形容 → 工程/军事 → 恐龙"
+   排的，下标本身就是难度的粗略刻度（笔画和词义都随主题变重）。把这 56 辆车切成 4 档，
+   再按 WAVE 的节奏交错着推：前 3 辆最简单，第 4 辆起就开始掺"水 雨 雪""红 黄 蓝"这类有形状的词。
+   原来是一路按数组顺序走，孩子头 20 辆车全在啃"一二三 人口手"，最后一辆"翼龙"跳得太狠。 */
+const WAVE = [0, 0, 0, 1, 0, 1, 2, 1, 2, 3];
+function carOrder(cars) {
+  const n = cars.length;
+  const size = Math.ceil(n / 4);
+  const tiers = [];
+  const ptr = [];
+  for (let t = 0; t < 4; t++) { tiers.push(cars.slice(t * size, (t + 1) * size)); ptr.push(0); }
+  const out = [];
+  const seen = {};
+  let guard = 0;
+  while (out.length < n && guard++ < n * 12) {
+    const t0 = WAVE[(out.length) % WAVE.length];
+    for (let k = 0; k < 4; k++) {
+      const t = (t0 + k) % 4;
+      if (ptr[t] < tiers[t].length) {
+        const c = tiers[t][ptr[t]++];
+        if (!seen[c.id]) { seen[c.id] = 1; out.push(c); }
+        break;
+      }
+    }
+  }
+  return out;
 }
 
-module.exports = { shuffle, makeOptions, buildSteps, nextCar, picKey, resetLast,
+function nextCar(cars, unlocked) {
+  return carOrder(cars).find(c => unlocked.indexOf(c.id) < 0) || cars[Math.floor(Math.random() * cars.length)];
+}
+
+module.exports = { shuffle, makeOptions, buildSteps, nextCar, carOrder, picKey, resetLast,
                    WORDS, wordForCar };

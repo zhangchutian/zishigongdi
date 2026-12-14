@@ -118,5 +118,21 @@ check('优先挑没修好的', L.nextCar(CARS, []).id === CARS[0].id);
 check('跳过已修好的', L.nextCar(CARS, [CARS[0].id, CARS[1].id]).id === CARS[2].id);
 check('全修好也有车可玩', !!L.nextCar(CARS, CARS.map(c => c.id)));
 
+console.log('\n=== 难度穿插 ===');
+const order = L.carOrder(CARS);
+const ids = order.map(c => c.id);
+check('56 辆车一辆不少、不重复', order.length === CARS.length && new Set(ids).size === CARS.length);
+check('不是原来的顺序（否则等于没做）',
+  ids.slice(0, 8).join(',') !== CARS.slice(0, 8).map(c => c.id).join(','));
+/* 前 10 辆要"简单为主、但已经掺进几辆难的"：太均匀了孩子吃力，全简单又没挑战 */
+const tierOf = c => Math.floor(CARS.indexOf(c) / Math.ceil(CARS.length / 4));
+const first10 = order.slice(0, 10).map(tierOf);
+const easyN = first10.filter(t => t === 0).length;
+const hardN = order.slice(0, 10).filter(c => tierOf(c) >= 2).length;
+check('前 10 辆里简单的仍占多数（不是一上来就难）', easyN >= 4, `简单 ${easyN} / 10`);
+check('前 10 辆里已经掺进 2 辆以上的难车', hardN >= 2, `难 ${hardN} / 10`);
+check('整体难度是往上走的：后半程难车明显更多',
+  order.slice(28).filter(c => tierOf(c) >= 2).length > order.slice(0, 28).filter(c => tierOf(c) >= 2).length);
+
 console.log(`\n──────── 通过 ${pass}  失败 ${fail} ────────`);
 process.exit(fail ? 1 : 0);

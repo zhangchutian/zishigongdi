@@ -55,7 +55,18 @@ check('收工页会露出这个词', /R\.word \? `/.test(html) || /\$\{R\.word \
 check('车库把每辆车拼出来的词挂上了', /S\.words\[car\.id\] = R\.word/.test(html) &&
   /S\.words\[c\.id\]/.test(html));
 check('接着玩的局也记得这局的词', /word: wStep \? wStep\.w : ''/.test(html));
-check('版本号动过了（防缓存）', /APP_VERSION = 'v20261214-8'/.test(html));
+check('版本号动过了（防缓存）', /APP_VERSION = 'v20261214-9'/.test(html));
+
+console.log('\n=== 难度穿插：两份实现得一样 ===');
+const logicSrc = fs.readFileSync(path.join(here, '..', 'miniprogram', 'utils', 'logic.js'), 'utf8');
+const waveOf = src => {
+  const m = /const WAVE = \[([^\]]+)\]/.exec(src);
+  return m ? m[1].replace(/\s/g, '') : '';
+};
+check('两边的 WAVE 节奏完全一致（改一边忘了另一边就会被这里抓住）',
+  waveOf(html) === waveOf(logicSrc) && waveOf(html) !== '', waveOf(html) + ' vs ' + waveOf(logicSrc));
+check('网页版选车走的是穿插顺序', /return orderOf\(\)\.find\(/.test(html));
+check('小程序选车走的是穿插顺序', /return carOrder\(cars\)\.find\(/.test(logicSrc));
 
 console.log(`\n──────── 通过 ${pass}  失败 ${fail} ────────`);
 process.exit(fail ? 1 : 0);

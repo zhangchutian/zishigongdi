@@ -55,6 +55,21 @@ async function clickAct(act, val) {
   el.click();
   return el;
 }
+/* 家长入口改成"长按 0.8 秒"才进：这里用 pointerdown + 等 900ms 模拟按住。
+   孩子点一下应该进不去（见下面 parenthint 的断言）。 */
+async function holdAct(name, ms = 900) {
+  const el = $(`[data-hold="${name}"]`);
+  if (!el) throw new Error(`找不到元素 [data-hold="${name}"]，当前画面：${txt().slice(0, 160)}`);
+  el.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
+  await wait(ms);
+  el.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true }));
+  // 真浏览器在 pointerup 之后会补一个 click；游戏靠吞掉这一下来防误触，
+  // 所以测试也要把它放出来，否则后面第一下正常点击会被吞。
+  // 注意：长按成功后页面已经换掉了，那一下 click 落在"新页面"上，所以要点 body。
+  el.ownerDocument.body.click();
+  await wait(30);
+  return el;
+}
 async function waitFor(sel, ms = 4000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) { if ($(sel)) return true; await wait(30); }
@@ -69,6 +84,7 @@ async function waitReady(ms = 4000) {
   return false;
 }
 // 把当前这一局一路点完，直到出现「车开走」画面
+let sawWord = '';          // 这一局最后拼出来的词（给断言用）
 async function playRunToEnd(assertPrefix) {
   const learned = [];
   let guard = 0;
@@ -85,6 +101,15 @@ async function playRunToEnd(assertPrefix) {
       const target = getS()._run.steps[getS()._run.i].c;
       await clickAct('answer', target);
       await wait(1150);
+      continue;
+    }
+    if ($('.wcard')) {                       // 组词：点两块零件，再点「装 上 了」
+      sawWord = getS()._run.steps[getS()._run.i].w || '';
+      const first = $$('.wcard')[0];
+      if (first) { await clickAct('wcard', first.dataset.val); await wait(300); }
+      const rest = $$('.wcard:not(.gone)');
+      if (rest[0]) { await clickAct('wcard', rest[0].dataset.val); await wait(450); }
+      if ($('[data-act="wgo"]')) { await clickAct('wgo'); await wait(900); }
       continue;
     }
     await wait(60);
@@ -122,6 +147,10 @@ async function playRunToEnd(assertPrefix) {
   check('走到「车开走」', txt().includes('开 走 啦'), txt().slice(-90));
   check('只学车里"不会"的字', learned.length === 3 - knownInCar.length,
         `车=${carChars.join('')} 已会=${knownInCar.join('') || '无'} 学了=${learned.join('')}`);
+  check('最后拼了一个词，词里沾着车上的字',
+        sawWord.length === 2 && (carChars.indexOf(sawWord[0]) >= 0 || carChars.indexOf(sawWord[1]) >= 0),
+        `词=${sawWord || '无'} 车=${carChars.join('')}`);
+  check('车开走那页上看得到这个词', !!sawWord && txt().includes(sawWord), txt().slice(-80));
   check('车库解锁 1 辆', getS().unlocked.length === 1, JSON.stringify(getS().unlocked));
   check('今天记录 = 本轮新学', getS().today.chars.length === learned.length,
         JSON.stringify(getS().today.chars));
@@ -171,7 +200,12 @@ async function playRunToEnd(assertPrefix) {
 
   log('\n=== 7. 家长页 / 车库 ===');
   await clickAct('home'); await wait(150);
-  await clickAct('parent'); await wait(150);
+  check('孩子点一下进不了家长页（要长按）', !txt().includes('已认字'), txt().slice(0, 40));
+  await clickAct('parenthint'); await wait(120);
+  check('点一下只给提示，不进门', !txt().includes('已认字'), txt().slice(0, 40));
+  await holdAct('parent');
+  // 长按松手会补一个 click，游戏会吞掉它（防误触），所以这里多等一会儿再点"来"
+  await wait(420);
   check('家长页有统计', txt().includes('已认字'), txt().slice(0, 60));
   await clickAct('back'); await wait(150);
   await clickAct('garage'); await wait(150);

@@ -74,6 +74,45 @@ check('顺序必须是 讲字 → 看字选图 → 听音选字（由易到难�
   L.buildSteps(car, []).slice(0, 3).map(s => s.t).join('>') === 'learn>pic>listen',
   L.buildSteps(car, []).slice(0, 3).map(s => s.t).join('>'));
 
+console.log('\n=== 组词 ===');
+check('词表的两个字都在字表里',
+  L.WORDS.every(x => ALL_CHARS.indexOf(x.a) >= 0 && ALL_CHARS.indexOf(x.b) >= 0),
+  L.WORDS.filter(x => ALL_CHARS.indexOf(x.a) < 0 || ALL_CHARS.indexOf(x.b) < 0).map(x => x.w).join(','));
+check('没有叠词（两张一模一样的卡片会让 4 岁以为自己点错了）',
+  L.WORDS.every(x => x.a !== x.b),
+  L.WORDS.filter(x => x.a === x.b).map(x => x.w).join(','));
+check('词表够用（这 168 个字能拼出 40 个以上的词）', L.WORDS.length >= 40, String(L.WORDS.length));
+check('每个词都念得出来（录音的主人念的就是这个词）',
+  L.WORDS.every(x => !!CHARS[x.owner] && (CHARS[x.owner].word || '') === x.w),
+  L.WORDS.filter(x => !CHARS[x.owner] || CHARS[x.owner].word !== x.w)
+          .map(x => x.w + '←' + x.owner).join(','));
+const wordless = CARS.filter(c => !L.wordForCar(c, []));
+check('绝大多数的车都能配到词（数字车、衣帽车、桌椅车没有）',
+  CARS.length - wordless.length >= 45,
+  '没有词的车 ' + wordless.length + ' 辆：' +
+  wordless.map(c => c.name + '[' + c.chars.join('') + ']').join(' '));
+check('配到的词一定沾着车上的字', CARS.filter(c => !wordless.includes(c)).every(c => {
+  const w = L.wordForCar(c, []);
+  return !!w && (c.chars.indexOf(w.a) >= 0 || c.chars.indexOf(w.b) >= 0);
+}));
+const bothCar = CARS.find(c => L.WORDS.some(w =>
+  c.chars.indexOf(w.a) >= 0 && c.chars.indexOf(w.b) >= 0));
+check('两个都在本车的，优先拼那个词',
+  !!bothCar && (() => { const w = L.wordForCar(bothCar, []);
+    return !!w && bothCar.chars.indexOf(w.a) >= 0 && bothCar.chars.indexOf(w.b) >= 0; })(),
+  bothCar ? bothCar.name + ' → ' + (L.wordForCar(bothCar, []) || {}).w : '没有这种车');
+check('小程序默认不带组词步（页面还只认 learn/quiz）',
+  L.buildSteps(car, []).every(s => s.t !== 'word'));
+const wordSteps = L.buildSteps(car, [], {word: true});
+check('打开组词：正好多一步，且排在最后',
+  wordSteps.length === 13 && wordSteps[12].t === 'word',
+  wordSteps.map(s => s.t).join('>'));
+check('组词步带齐 w/a/b（中途存档要原样存下来）',
+  wordSteps[12].w === wordSteps[12].a + wordSteps[12].b && wordSteps[12].w.length === 2,
+  JSON.stringify(wordSteps[12]));
+check('全会的那辆车也有一个词可以拼（复玩不空转）',
+  L.buildSteps(car, car.chars, {word: true}).some(s => s.t === 'word'));
+
 console.log('\n=== 选车 ===');
 check('优先挑没修好的', L.nextCar(CARS, []).id === CARS[0].id);
 check('跳过已修好的', L.nextCar(CARS, [CARS[0].id, CARS[1].id]).id === CARS[2].id);

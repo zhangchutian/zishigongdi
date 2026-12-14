@@ -1,4 +1,4 @@
-﻿// 记忆曲线（复习机制）的测试
+// 记忆曲线（复习机制）的测试
 // 规则：学过的字到期后会在下一局开头出现；答对升一级、间隔拉长；连对 4 次毕业。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,7 +70,8 @@ async function startRun() {
   resetStore();
   let steps = await startRun();
   check('开局没有 rq 步骤', !steps.some(s => s.startsWith('rq:')), steps.slice(0, 4).join(' '));
-  check('还是原来那 12 步（3×(讲+图+听) + 3 复习）', steps.length === 12, String(steps.length));
+  check('12 步照旧 + 最后拼一个词（3×(讲+图+听) + 3 复习 + 1 拼词）',
+        steps.length === 13, String(steps.length));
 
   console.log('\n=== 到期的字会插到开局最前面 ===');
   resetStore();

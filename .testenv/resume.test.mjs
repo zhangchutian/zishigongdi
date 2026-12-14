@@ -133,6 +133,14 @@ function makePage(inject) {
       await wait(1150);
       continue;
     }
+    if (B.$('.wcard')) {                       // 最后拼词：两块都点上，再点「装 上 了」
+      const c1 = B.$$('.wcard')[0];
+      if (c1) { B.click('wcard', c1.dataset.val); await wait(300); }
+      const c2 = B.$$('.wcard:not(.gone)')[0];
+      if (c2) { B.click('wcard', c2.dataset.val); await wait(450); }
+      if (B.$('[data-act="wgo"]')) { B.click('wgo'); await wait(900); }
+      continue;
+    }
     await wait(50);
   }
   check('这辆车修好了', B.txt().includes('开 走 啦'), B.txt().slice(0, 90));

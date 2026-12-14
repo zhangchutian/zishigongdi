@@ -219,6 +219,7 @@ node review.test.mjs           # 19 项：记忆曲线（到期才问、答对�
 node session.test.mjs          # 54 项：小程序状态机 + 语音/图片包完整性 + 主包体积
 node miniprogram-review.test.mjs # 31 项：小程序的复习机制（和网页版同一套规则）
 node cdp-smoke.mjs             # 35 项：用真 Chrome（无头）跑真页面，含真刷新恢复，抓 JS 报错 + 逐屏截图
+node pwa-check.mjs             # 8 项：真 Chrome 下注册 Service Worker，模拟断网刷新仍能打开
 ```
 
 `cdp-smoke.mjs` 不依赖任何第三方包（用 Node 22 自带的 WebSocket 走 CDP），会：

@@ -168,9 +168,13 @@ await wait(100);
 check('有半局时首页不显示选车卡（免得把上一辆丢了）', $$('.pickcard').length === 0, String($$('.pickcard').length));
 ev('renderGarage()');
 await wait(100);
-$('.gslot[data-act="carpick"]').click();
+$('.gslot[data-act="card"]').click();
+await wait(150);
+check('点开车库里的车：先看它的三个字，不直接开跑', !!$('.chip') && !getS()._run, txt().slice(0, 60));
+check('详情卡上有三个字和拼音', $$('.chip').length === 3 && $$('.chip small').length === 3);
+$('[data-act="carpick"]').click();
 await wait(700);
-check('从车库点已修好的车：开的就是这辆车', getS()._run && getS()._run.car.id === ev('CARS[1].id'),
+check('从车库详情卡点"再修一遍"：开的就是这辆车', getS()._run && getS()._run.car.id === ev('CARS[1].id'),
   getS()._run && getS()._run.car.id);
 check('旧半局的"接着修"提示被清掉（不会和孩子刚点的车打架）', ev('pendingRun') === null);
 check('重玩老车：零件从头亮，看得出自己在修',

@@ -433,6 +433,49 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 .holdbtn.holding::after{width:100%}
 .holdbtn small{font-size:11px;color:#a5865c;margin-left:6px;opacity:.8}
 
+/* ---- 首页故事 ---- */
+.story{font-size:15px;line-height:1.55;color:#8a6a3c;text-align:center;margin:-2px 0 0;font-weight:700}
+.story b{color:#c8761a}
+
+/* ---- 顶栏一键静音：幼儿园/家里不想一直有声音，点一下全安静 ---- */
+.mutebtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:2px solid #e0be86;
+  background:#fff8e6cc;font-size:19px;line-height:1;display:grid;place-items:center;padding:0;color:#a2650f}
+.mutebtn:active{transform:scale(.94)}
+.mutebtn.off{opacity:.6;background:#eee2cd}
+
+/* ---- 进度条：比纯数字更能让 4 岁看见"我走到哪儿了" ---- */
+.pbar{position:relative;width:100%;height:22px;border-radius:999px;background:#f3e3c8;
+  border:2px solid #e5c79a;overflow:hidden;margin:6px 0 2px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(#ffc24d,#f0952a);transition:width .45s ease}
+@media (prefers-reduced-motion:reduce){ .pbar i{transition:none} }
+
+/* ---- 小车对答题的反应：答对抖一抖，答错轻轻晃（不是罚） ---- */
+@keyframes cheer{0%,100%{transform:none}30%{transform:translateY(-5px) rotate(-2.5deg)}
+  60%{transform:translateY(0) rotate(2deg)}85%{transform:translateY(-2px)}}
+@keyframes wobble{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-1.8deg)}
+  60%{transform:translateX(5px) rotate(1.2deg)}}
+.carmini.cheer{animation:cheer .55s ease}
+.carmini.wobble{animation:wobble .45s ease}
+
+/* ---- 修好了：大字横幅（不靠新录音也能让 4 岁看懂"我成功了"） ---- */
+.bigcheer{font-size:32px;font-weight:900;color:#2f7838;letter-spacing:3px;margin:0;
+  animation:cheer .6s ease}
+
+/* ---- 车库详情卡：点开车看字、听词 ---- */
+.cardwrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.cardcar{font-size:min(26vw,96px);line-height:1}
+/* 内联 SVG 没尺寸，不锁宽度会按 300×150 默认尺寸把卡片撑高、被屏幕裁掉 */
+.cardcar svg{width:min(26vw,96px);height:auto;display:block;margin:0 auto}
+.charrows{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chip{display:flex;flex-direction:column;align-items:center;gap:1px;border:3px solid #d8b98a;
+  border-radius:18px;background:var(--paper);padding:10px 16px;min-width:78px;
+  box-shadow:0 4px 0 rgba(160,100,40,.10)}
+.chip b{font-family:var(--kai);font-size:40px;line-height:1.05;color:#2f2013}
+.chip small{font-size:12px;color:#8a7350;font-weight:800;letter-spacing:0}
+.chip:active{transform:translateY(3px)}
+.gslot.locked .gpic{filter:grayscale(1);opacity:.3}
+
 /* ---- 平板 / 横屏：别把内容挤成一条 ---- */
 @media (min-width:700px){
   .screen{max-width:660px;padding-top:56px;gap:14px}
@@ -457,6 +500,9 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
   .logo{font-size:64px}
   h1{font-size:31px;letter-spacing:3px}
   .sub{font-size:14px;margin:-2px 0 2px}
+  .story{font-size:13px;line-height:1.4}
+  .badge{font-size:13px;padding:4px 10px}
+  .pbar{height:16px;margin:4px 0 0}
   .pickcard{min-height:94px;padding:8px 4px 6px}
   .pickcard .pp{font-size:min(9vw,34px)}
   .rcard-pic{font-size:min(26vw,104px)}
@@ -807,9 +853,9 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-5';
+const APP_VERSION = 'v20261214-7';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
-                      mem:{}, words:{}, voice:'auto', tone:'soft',
+                      mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
                       today:{day:'',chars:[],stars:0,reviewed:0}};
 let S = (function(){
   let raw = null;
@@ -822,6 +868,8 @@ let S = (function(){
   s.words = (s.words && typeof s.words === 'object' && !Array.isArray(s.words)) ? s.words : {};
   if (['auto','sys','pack'].indexOf(s.voice) < 0) s.voice = 'auto';
   if (['soft','fun','natural'].indexOf(s.tone) < 0) s.tone = 'soft';
+  s.mute = !!s.mute;
+  s.openAll = !!s.openAll;
   s.today = Object.assign({day:'', chars:[], stars:0, reviewed:0}, s.today || {});
   // 老存档没有 mem：把已经学过的字都当成"今天就该复习"，
   // 每局最多只问两道，不会一次涌上来。
@@ -1011,6 +1059,8 @@ const TTS = (function(){
   /* 念一段话；念完（或失败/超时）调用 cb。 */
   let guard = null;
   function say(text, cb){
+    // 顶栏静音：孩子那边全安静，别偷偷漏一句话出来
+    if (S && S.mute){ cb && cb(); return; }
     const my = ++seq;
     let fin = false;
     const done = () => { if(fin || my !== seq) return; fin = true; clearTimeout(guard); cb && cb(); };
@@ -1078,6 +1128,7 @@ const VOICE = (function(){
     let done = false;
     const fin = () => { if (done) return; done = true; cb && cb(); };
     if (!clip){ fin(); return; }
+    if (S && S.mute){ fin(); return; }
     let a;
     try { a = new Audio(AUDIO_BASE + clip + '.mp3'); } catch(e){ fin(); return; }
     player = a;
@@ -1145,6 +1196,7 @@ function clipOf(text){
 /* 统一的"说话"入口：所有游戏流程都走这里，系统语音失败就自动换语音包 */
 function SAY(text, cb, clip){
   VOICE.probe();
+  if (S && S.mute){ VOICE.stop(); cb && cb(); return; }
   const clipId = clip || clipOf(text);
   if (VOICE.engine() === 'pack'){
     if (!clipId){
@@ -1193,6 +1245,7 @@ const SFX = (function(){
     return c.state === 'running';
   }
   function tone(freq, dur, type, vol, delay, slideTo){
+    if (S && S.mute) return;
     try{
       const c = ctx(); if(!c) return;
       const t0 = c.currentTime + (delay || 0);
@@ -1209,6 +1262,7 @@ const SFX = (function(){
   }
   /* 一小撮噪声：金属"咔哒"、车轮扬土都靠它 */
   function noise(dur, vol, freq, delay, q){
+    if (S && S.mute) return;
     try{
       const c = ctx(); if(!c) return;
       if(!noiseBuf){
@@ -1542,7 +1596,10 @@ function paintTopbar(opts){
   const stars = S.stars;
   TOPBAR().innerHTML =
     (o.back ? '<button class="back" data-act="back" aria-label="返回">‹</button>' : '<span style="width:44px"></span>') +
-    '<div class="stars"><span style="font-size:18px">⭐</span>' + stars + '</div>';
+    '<div class="stars"><span style="font-size:18px">⭐</span>' + stars + '</div>' +
+    /* 一键静音：家里/幼儿园不想一直有声音，点一下全安静，再点回来 */
+    '<button class="mutebtn' + (S.mute ? ' off' : '') + '" data-act="mute" aria-label="声音开关">' +
+      (S.mute ? '🔇' : '🔊') + '</button>';
 }
 function drawScreen(html, opts){
   SCREEN().innerHTML = '<div class="screen' + (opts && opts.cls ? ' ' + opts.cls : '') + '">' + html + '</div>';
@@ -1570,10 +1627,12 @@ function renderHome(){
   const picks = rc ? [] : pickCandidates();
   const wordN = Object.keys(S.words || {}).length;
   const hasWords = wordN > 0;
+  const pct = Math.round(S.unlocked.length / CARS.length * 100);
+  const novice = noviceMode();
   drawScreen(`
     <div class="logo">🚜</div>
     <h1>识字工程队</h1>
-    <p class="sub">帮小车找到它丢的字</p>
+    <p class="story">工地上的小车把汉字零件弄丢啦<br><b>你来当小工程师</b>，帮它把字装回去 🔧</p>
     ${rc
       ? `<div class="rcard">
            <div class="rcard-pic">${carPic(rc)}</div>
@@ -1581,15 +1640,17 @@ function renderHome(){
          </div>`
       : allDone
         ? `<div class="badge">车库里 ${CARS.length} 辆车全修好啦<br>点“开工”可以再修一遍</div>`
-        : `<div class="badge">车库 ${S.unlocked.length} / ${CARS.length} 辆</div>`}
+        : `<div class="badge" style="width:100%">车库 ${S.unlocked.length} / ${CARS.length} 辆
+             <div class="pbar"><i style="width:${pct}%"></i></div></div>`}
+    ${S.mute ? '<div class="badge" style="border-color:#d8b98a;color:#8a7350">声音关着 · 点右上角的小喇叭可以打开</div>' : ''}
     ${TTS.ok ? '' : `<div class="badge" style="border-color:#e2a93c;color:#8a5a12;background:#fff7e2">
       这个浏览器不能朗读，已改用离线语音包<br>第一次点按钮后才会出声</div>`}
     <div class="startwrap">
-      <button class="big-btn" id="startBtn" data-act="start">${rc ? '接 着 修' : '开 工'}</button>
+      <button class="big-btn" id="startBtn" data-act="start">${rc ? '接 着 修' : '开 工 ！ 去 修 车'}</button>
       <div class="taphand" id="homeHand">👆</div>
     </div>
     ${picks.length ? `<div class="pickwrap">
-      <div class="pickhead">或者，挑一辆你想修的车</div>
+      <div class="pickhead">${novice ? '新手工地 · 这几辆最好修' : '或者，挑一辆你想修的车'}</div>
       <div class="pickrow">${picks.map(c => `
         <button class="pickcard ${next && c.id === next.id ? 'next' : ''}" data-act="carpick" data-val="${c.id}">
           <span class="pp">${carPic(c)}</span>
@@ -1608,14 +1669,38 @@ function nextLockedCar(){
   return CARS.find(c => S.unlocked.indexOf(c.id) < 0);
 }
 
+/* 新手 5 辆：车上的字最简单（一二三…人口手），先修这几辆最容易尝到甜头。
+   这**不是锁**——修满 OPEN_AFTER 辆就全放开，家长页还能一键全开放。 */
+const STARTER_IDS = ['num1','num2','num3','bus','rocket'];
+const OPEN_AFTER = 5;
+function noviceMode(){
+  if (S.openAll) return false;
+  if (S.unlocked.length >= OPEN_AFTER) return false;
+  return CARS.some(c => S.unlocked.indexOf(c.id) < 0 && STARTER_IDS.indexOf(c.id) >= 0);
+}
+
 /* 首页给三张车卡：孩子自己决定修哪辆。有"接着修"的局时不显示，
    免得他一点就把上一辆修到一半的车丢了。 */
 function pickCandidates(){
   // 固定取还没修的车（每天看到的是同一组，孩子认得），但优先挑"最后能拼出一个词"的：
   // 拼词是每局最值钱的一步，别让孩子挑的第一辆刚好跳过它。
   const left = CARS.filter(c => S.unlocked.indexOf(c.id) < 0);
-  const out = left.filter(c => wordForCar(c)).slice(0, 3);
-  left.forEach(c => { if (out.length < 3 && out.indexOf(c) < 0) out.push(c); });
+  let pool = left;
+  if (noviceMode()){
+    const st = left.filter(c => STARTER_IDS.indexOf(c.id) >= 0);
+    if (st.length) pool = st;          // 新手期只推荐简单的几辆，别一上来就点到"飞龙"
+  }
+  const next = nextLockedCar();
+  const out = [];
+  if (next && pool.indexOf(next) >= 0) out.push(next);
+  pool.filter(c => wordForCar(c)).forEach(c => { if (out.length < 3 && out.indexOf(c) < 0) out.push(c); });
+  pool.forEach(c => { if (out.length < 3 && out.indexOf(c) < 0) out.push(c); });
+  /* 新手期快修完时池子只剩一两辆：从其它车补满 3 张，
+     否则 3 列的车卡行会缺角，看着像页面坏了 */
+  if (out.length < 3){
+    CARS.filter(c => S.unlocked.indexOf(c.id) < 0 && out.indexOf(c) < 0)
+        .forEach(c => { if (out.length < 3) out.push(c); });
+  }
   return out.slice(0, 3);
 }
 
@@ -1625,8 +1710,8 @@ function renderGarage(){
     const got = S.unlocked.indexOf(c.id) >= 0;
     /* 修好的车下面挂它拼出来的词：车库不只是一排"过关了"，还是一本孩子自己的词本 */
     const wd = got ? (S.words[c.id] || '') : '';
-    return `<div class="gslot ${got?'':'locked'}" data-act="${got?'carpick':'nothing'}" data-val="${c.id}">
-      <div class="gpic">${got?carPic(c):'❔'}</div><div class="nm">${got?c.name:'还没修'}</div>
+    return `<div class="gslot ${got?'':'locked'}" data-act="${got?'card':'lockhint'}" data-val="${c.id}">
+      <div class="gpic">${carPic(c)}</div><div class="nm">${got?c.name:'还没修'}</div>
       ${wd ? `<div class="gw">${wd}</div>` : ''}</div>`;
   };
   const sections = KIND_ORDER.map(k => {
@@ -1640,12 +1725,35 @@ function renderGarage(){
   }).join('');
   drawScreen(`
     <div class="big-title">我 的 车 库</div>
+    <div class="badge" style="width:100%">${S.unlocked.length} / ${CARS.length} 辆修好了
+      <div class="pbar"><i style="width:${Math.round(S.unlocked.length / CARS.length * 100)}%"></i></div></div>
     ${sections}
     <div class="badge" style="text-align:center">收一辆车，就要先认出车上的三个字</div>
     ${Object.keys(S.words || {}).length ? '<button class="ghost-btn" data-act="words">看 看 我 的 词 本</button>' : ''}
     <button class="big-btn green" data-act="home">回 去</button>
   `, {back:true});
   TTS.warm(); SAY('这是我的车库，修好的车都在这里');
+}
+
+/* ---- 车库详情卡：点开一辆修好的车，能看见它身上的三个字、拼音、拼出来的词 ---- */
+function renderCarCard(id){
+  const c = CARS.find(x => x.id === id);
+  if (!c) return renderGarage();
+  const wd = S.words[c.id] || '';
+  drawScreen(`
+    <div class="tag">${c.name}的零件</div>
+    <div class="cardwrap">
+      <div class="cardcar">${carPic(c)}</div>
+      <div class="charrows">
+        ${c.chars.map(x => `<button class="chip" data-act="say" data-val="${x}">
+          <b>${x}</b><small>${CHARS[x].py}</small></button>`).join('')}
+      </div>
+      ${wd ? `<button class="done-char" style="width:auto;padding:0 18px;font-size:30px" data-act="say" data-val="${wd}">${wd}</button>` : ''}
+      <button class="big-btn" data-act="carpick" data-val="${c.id}">再 修 一 遍</button>
+      <button class="big-btn green" data-act="garage">回 车 库</button>
+    </div>
+  `, {back:true, cls:'cardscreen'});
+  TTS.warm();
 }
 
 /* ---------------- 10b. 词本：拼过的词攒成一页 ---------------- */
@@ -1958,6 +2066,15 @@ function answer(choice, el){
     }
     FX.ring(el, '#5cc47c');
     FX.burst(el, {n: 10, chars: ['✨','⭐','💫'], size: 24, min: 45, max: 110});
+    /* 车自己也高兴：抖一抖、扬起一点土。孩子盯的是车，不是选项 */
+    const cheerMini = $('.carmini');
+    if (cheerMini){
+      cheerMini.classList.remove('cheer'); void cheerMini.offsetWidth;
+      cheerMini.classList.add('cheer');
+      FX.burst(cheerMini, {n: 4, chars: ['✨','💨'], size: 16, min: 18, max: 44});
+      /* 一句看得见的"好棒"：不用录音、不抢下一句语音的时间，四岁也读得懂 */
+      FX.burst(cheerMini, {n: 1, chars: ['好 棒 ！'], size: 26, up: true, min: 30, max: 60});
+    }
     markDone(target);
     if (st.t === 'rq') memResult(target, R.wrong === 0);   // 复习题：更新记忆曲线
     if (R.wrong === 0){
@@ -1984,6 +2101,9 @@ function answer(choice, el){
     el.classList.add('wrong');
     SFX.bad();
     setTimeout(() => el.classList.remove('wrong'), 400);
+    /* 答错不是罚：车轻轻晃一下就行，别红叉、别扣分 */
+    const wob = $('.carmini');
+    if (wob){ wob.classList.remove('wobble'); void wob.offsetWidth; wob.classList.add('wobble'); }
     if (R.wrong >= 2){
       // 两次不对就把答案的样子亮出来——这是在教，不是在罚
       if (st.t === 'known') demote(target);
@@ -2036,7 +2156,7 @@ function finishCar(){
   SFX.clank();
   SFX.car(car.id);                 // 这辆车自己的声音（每辆都不一样）
   drawScreen(`
-    <div class="tag">修好了</div>
+    <div class="bigcheer">太 棒 啦 ！</div>
     <div class="car-stage" id="carStage" style="position:relative">
       <div class="car-big" id="doneCar">${carPic(car)}</div>
     </div>
@@ -2047,9 +2167,11 @@ function finishCar(){
   `);
   const dc = $('#doneCar');
   FX.burst(dc, {n: 14, chars: ['🎉','✨','⭐','🎊'], size: 26, max: 130});
+  FX.burst(dc, {n: 8, chars: ['🔧','💨'], size: 22, max: 90, up: true});
   FX.ring(dc, '#5cc47c');
   TTS.warm();
-  SAY(car.name + '修好了，' + car.chars.join('、') + '，都装上了');
+  /* 语音包那边"修好了"就对应 ui/fixed（这是录好的那句）；系统语音这边顺带说句"太棒啦" */
+  SAY('太棒啦，' + car.name + '修好了，' + car.chars.join('、') + '，都装上了');
 }
 
 /* ---------------- 13. 收工 ---------------- */
@@ -2097,6 +2219,8 @@ function renderParent(){
     ['系统语音', TTS.ok ? (TTS.hasZh() ? '有中文：' + (TTS.voiceName() || '已就绪') : '能用，但没找到中文语音包') : '这个浏览器不支持'],
     ['离线语音包', VOICE.packLabel()],
     ['声音风格', toneCfg().name + (S.tone === 'soft' ? '（温柔，最适合四岁）' : '')],
+    ['一键静音', S.mute ? '关着（孩子那边全安静）' : '开着（右上角小喇叭也管这个）'],
+    ['选车范围', S.openAll ? '全部 ' + CARS.length + ' 辆' : (noviceMode() ? '新手工地 5 辆（修满 ' + OPEN_AFTER + ' 辆自动全开）' : '全部开放')],
   ].map(([k,v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
   // 第一次进家长页会顺手探一下语音包，探完把状态刷出来
   if (VOICE.packState() === null) VOICE.probe(() => { if ($('.parent-screen')) renderParent(); });
@@ -2114,6 +2238,7 @@ function renderParent(){
         <button class="vbtn ${S.tone === 'fun' ? 'on' : ''}" data-act="tone" data-val="fun">活泼</button>
         <button class="vbtn ${S.tone === 'natural' ? 'on' : ''}" data-act="tone" data-val="natural">自然</button>
       </div>
+      <button class="ghost-btn" style="margin-top:8px" data-act="openall">选车范围：${S.openAll ? '全部开放 ✓（点回按进度推荐）' : '按进度推荐（点成全开放）'}</button>
       <p style="font-size:12px;color:#8a7350;margin:6px 0 0;line-height:1.6">
         默认「自动」：本机声音是自然的年轻女声（晓晓、晓伊、婷婷这类）就直接用；
         只剩"机器嗓"（慧慧、康康那批老合成音）时，自动改播离线语音包——温柔女声，断网也能放。<br>
@@ -2126,7 +2251,7 @@ function renderParent(){
         ③ 是不是在<b>微信里打开</b>的——微信内置浏览器不支持朗读，请用"在浏览器中打开"或直接访问网页地址。<br>
         另外 iOS 要求"第一次必须真的用手指点过屏幕"才允许出声，所以孩子<b>必须点一下</b>，光等是不会响的。</p>
       <p style="font-size:13px;color:#8a7350;margin:10px 0 0;line-height:1.7">
-      这一版的设计取向：<b>游戏性优先</b>。所以没有进度条、没有打卡、没有分数排名——
+      这一版的设计取向：<b>游戏性优先</b>。所以没有打卡、没有分数排名，只有一条安静的车库进度条——
       那些会把孩子的注意力从“字”挪到“分”上。<br>
       防“无脑刷”的三处硬约束：①语音念完选项才可点；②每题必带像样的干扰项；
       ③只认第一次答对，答错还有提示但拿不到星星。</p>
@@ -2159,9 +2284,26 @@ document.addEventListener('click', function(e){
     return startRun(); }
   if (act === 'garage') return renderGarage();
   if (act === 'home')   return renderHome();
+  /* 车库点开一辆修好的车：先看清它身上的字，再决定要不要再修一遍 */
+  if (act === 'card'){ TTS.warm(); return renderCarCard(val); }
+  /* 一键静音：孩子那边全安静（连下次说话的 cb 也立刻回来，不会卡流程） */
+  if (act === 'mute'){
+    S.mute = !S.mute; save();
+    el.textContent = S.mute ? '🔇' : '🔊';
+    el.classList.toggle('off', S.mute);
+    /* 系统语音也要掐：只停语音包的话，正在念的那句会自己念完 */
+    if (S.mute){ TTS.stop(); VOICE.stop(); }
+    toast(S.mute ? '声音关掉了 · 点小喇叭再打开' : '声音打开了');
+    return;
+  }
   /* 返回首页 = 主动离开这一局：内存里的局要清掉，否则挂着的 nextStep(1 秒后)
      还会把 i++ 再 renderStep，把孩子从首页拉回答题页。存档还在，重开页面能接着修。 */
-  if (act === 'back'){ S._run = null; return renderHome(); }
+  if (act === 'back'){
+    if ($('.cardscreen')) return renderGarage();   // 车库详情卡的 ‹ 应该回车库，不是回首页
+    S._run = null; return renderHome();
+  }
+  /* 点了还没修的车：告诉他怎么才能修它，别让孩子对着一个点不动的格子反复点 */
+  if (act === 'lockhint'){ toast('这辆车还没修好 · 先修首页推荐的那几辆'); return; }
   if (act === 'nothing') return;
   if (act === 'carpick'){
     const c = CARS.find(x => x.id === val);
@@ -2183,6 +2325,8 @@ document.addEventListener('click', function(e){
     toast('按住不放，才能进家长页'); return;
   }
   if (act === 'soundtest'){
+    // 静音状态下试听什么都听不见，别让家长以为语音坏了
+    if (S.mute){ toast('现在是静音 · 先点右上角小喇叭打开声音'); return; }
     // 家长用的自检：先响一个"叮"，再念一句，两路都能听见才算真好
     SFX.good();
     SAY('开工啦，帮小车找到它的字', function(){
@@ -2212,6 +2356,13 @@ document.addEventListener('click', function(e){
     VOICE.stop();
     SAY('开工啦，帮小车找到它的字');
     toast('声音现在是：' + toneCfg().name);
+    return;
+  }
+  /* 家长觉得孩子够熟了，就别再按"新手 5 辆"推荐 */
+  if (act === 'openall'){
+    S.openAll = !S.openAll; save();
+    renderParent();
+    toast(S.openAll ? '选车范围：全部开放' : '选车范围：按进度推荐');
     return;
   }
   if (act === 'relearn'){

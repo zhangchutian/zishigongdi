@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+import { findChrome } from './chrome-path.mjs';
+const CHROME = findChrome();
 const PAGE = 'https://zhangchutian.github.io/zishigongdi/web/index.html';
 const OUT = path.resolve('shots-live');
 fs.mkdirSync(OUT, { recursive: true });

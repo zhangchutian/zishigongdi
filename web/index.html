@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffe9c7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- 标签页图标：内联 SVG，省一个文件也省一次 404 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffe9c7'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E%F0%9F%9A%9C%3C/text%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -67,7 +70,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3dcb8;
   padding:14px;width:100%;font-size:19px;font-weight:800;font-family:inherit}
 .ghost-btn:active{transform:scale(.985)}
 .linkish{background:none;border:none;font-family:inherit;font-size:14px;color:#a5865c;text-decoration:underline;
-  padding:8px;opacity:.8}
+  padding:12px 18px;min-height:44px;display:inline-grid;place-items:center;opacity:.8}
+/* 家长页：第一行别再贴住返回按钮（原来只隔 4px，像被压住） */
+.parent-screen{padding-top:66px}
+.ver{font-size:12px;color:#a5865c;opacity:.75;margin:14px 0 0}
 
 /* 首页 */
 .logo{font-size:96px;line-height:1;filter:drop-shadow(0 8px 0 rgba(160,100,40,.18))}
@@ -643,6 +649,9 @@ const PROBE_POOL = ['大','小','人','口','手','车','门','天','山','水',
 
 /* ---------------- 3. 存档 ---------------- */
 const SAVE_KEY = 'zishigongdi.save.v1';
+/* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
+   用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
+const APP_VERSION = 'v20261214-1';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'', mem:{}, today:{day:'',chars:[],stars:0,reviewed:0}};
 let S = (function(){
   let raw = null;
@@ -1206,7 +1215,7 @@ function paintTopbar(opts){
     '<div class="stars"><span style="font-size:18px">⭐</span>' + stars + '</div>';
 }
 function drawScreen(html, opts){
-  SCREEN().innerHTML = '<div class="screen">' + html + '</div>';
+  SCREEN().innerHTML = '<div class="screen' + (opts && opts.cls ? ' ' + opts.cls : '') + '">' + html + '</div>';
   // 换页时把上一页还在飞的星星/粒子收掉，免得糊在新页面上
   const fx = document.querySelectorAll('.fx-layer'); if (fx.length) fx.forEach(l => l.replaceChildren());
   document.querySelectorAll('.rain').forEach(n => n.remove());
@@ -1592,12 +1601,13 @@ function renderParent(){
       那些会把孩子的注意力从“字”挪到“分”上。<br>
       防“无脑刷”的三处硬约束：①语音念完选项才可点；②每题必带像样的干扰项；
       ③只认第一次答对，答错还有提示但拿不到星星。</p>
+      <p class="ver">识字工程队 ${APP_VERSION} · 进度只存在这台设备上，不上传服务器</p>
     </div>
     <div class="row">
       <button class="ghost-btn" data-act="reset">清空重来</button>
       <button class="big-btn green" style="font-size:22px" data-act="home">返回</button>
     </div>
-  `, {back:true});
+  `, {back:true, cls:'parent-screen'});
 }
 
 /* ---------------- 15. 事件 ---------------- */
@@ -1717,6 +1727,11 @@ window.addEventListener('beforeunload', function(e){ save(); });
 rollDay();
 loadRun();          // 上次没修完的车，首页会显示"接着修"
 renderHome();
+/* 装到手机桌面后能离线玩：只有 http(s) 才注册 Service Worker，
+   双击文件用 file:// 打开时没有 SW，自动跳过。 */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>

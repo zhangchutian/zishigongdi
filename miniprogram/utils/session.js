@@ -1,4 +1,4 @@
-﻿/* 一局游戏的状态机。故意不碰 wx.* —— 这样可以在 node 里直接测。
+/* 一局游戏的状态机。故意不碰 wx.* —— 这样可以在 node 里直接测。
    页面只做三件事：把 view 渲染出来、把点击翻译成 action、把 effects 执行掉。
 
    effects 是副作用清单：
@@ -29,7 +29,8 @@ function create(car, known, opts) {
   const o = opts || {};
   return {
     car,
-    steps: L.buildSteps(car, known),
+    // opts.warm：开局先问的到期旧字（{t:'rq'}），由 review.plan() 算出来
+    steps: (o.warm || []).concat(L.buildSteps(car, known)),
     i: 0,
     wrong: 0,
     hits: {},
@@ -86,11 +87,11 @@ function view(s) {
     kind: 'quiz',
     mode: isPic ? 'pic' : 'listen',
     confirm: st.t === 'known',
-    review: st.t === 'review',
+    review: st.t === 'review' || st.t === 'rq',
     target: st.c,
     title: isPic ? '这个字是什么？'
          : st.t === 'known' ? '这个字你会吧'
-         : st.t === 'review' ? '还 记 得 吗'
+         : (st.t === 'review' || st.t === 'rq') ? '还 记 得 吗'
          : '点一下你听到的字',
     sub: isPic ? '点出它的样子' : '听清楚再点，慢慢来',
     options: opts,

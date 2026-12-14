@@ -1,15 +1,20 @@
-﻿const { CHARS, CARS, PROBE_POOL, ALL_CHARS } = require('../../utils/data.js');
+const { CHARS, CARS, PROBE_POOL, ALL_CHARS } = require('../../utils/data.js');
 const L = require('../../utils/logic.js');
 const S = require('../../utils/session.js');
 const A = require('../../utils/audio.js');
 const PICS = require('../../utils/picmap.js');
+const Review = require('../../utils/review.js');
 
 const KEY = 'zg_v1';
 const RUN_KEY = 'zg_run_v1';
 const PER_LEARN_FLIP = [[true, 1900], [false, 1150], [true, 1900], [false, 0]];
 
 function defaultStore() {
-  return { known: [], done: [], unlocked: [], stars: 0, probed: false, today: { day: '', chars: [], stars: 0 } };
+  return {
+    known: [], done: [], unlocked: [], stars: 0, probed: false,
+    mem: {},                                           // 记忆曲线：每个学过的字下次该问的时间
+    today: { day: '', chars: [], stars: 0, reviewed: 0 },
+  };
 }
 
 Page({
@@ -41,6 +46,8 @@ Page({
     const saved = wx.getStorageSync(KEY) || {};
     this.store = Object.assign(defaultStore(), saved);
     if (!this.store.today) this.store.today = { day: '', chars: [], stars: 0 };
+    // 老存档没有 mem：已经学过的字登记成"今天就该复习"，和网页版一致
+    Review.migrate(this.store, (this.store.done || []).concat(this.store.known || []));
     this.rollDay();
     this.save();
     this.pending = null;
@@ -55,7 +62,7 @@ Page({
     const d = new Date();
     const k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     if (this.store.today.day !== k) {
-      this.store.today = { day: k, chars: [], stars: 0 };
+      this.store.today = { day: k, chars: [], stars: 0, reviewed: 0 };
       this.save();
     }
   },
@@ -191,6 +198,8 @@ Page({
       { k: '修好的车', v: this.store.unlocked.length + ' / ' + CARS.length },
       { k: '累计星星', v: String(this.store.stars) },
       { k: '今天学了', v: (this.store.today.chars || []).length + ' 字' },
+      { k: '今天复习', v: (this.store.today.reviewed || 0) + ' 次' },
+      { k: '等着复习', v: Review.dueCount(this.store) + ' 个字' },
       { k: '语音', v: A.ready() ? '离线语音包（' + A.count() + ' 条）' : '没找到语音文件' },
     ];
     this.setData({ view: 'parent', parentRows: rows });
@@ -260,7 +269,9 @@ Page({
     this.clearRun();
     const car = L.nextCar(CARS, this.store.unlocked);
     const isReplay = this.store.unlocked.indexOf(car.id) >= 0;
-    const res = S.start(car, this.store.known, { isReplay });
+    // 开局先问几道到期的旧字：宁可少学一个新字，也让学过的字别忘了
+    const warm = Review.plan(this.store, car.chars);
+    const res = S.start(car, this.store.known, { isReplay, warm });
     this.session = res.s;
     this.runStartedAt = Date.now();
     this.renderSession(res);
@@ -319,11 +330,16 @@ Page({
 
   onAnswer(e) {
     if (!this.session) return;
+    const st = S.step(this.session);
+    const firstTry = this.session.wrong === 0;
     const r = S.answer(this.session, e.currentTarget.dataset.c);
     if (r.reason) return;                       // 还锁着 / 已经答过
     this.setData({ quiz: this.decorate(r.view).quiz });
     this.runEffects(r.effects, () => {
-      if (r.ok) this.after(900, () => this.nextStep());
+      if (!r.ok) return;
+      // 复习题答完，更新记忆曲线（答错不惩罚，只是把间隔退回去）
+      if (st && st.t === 'rq') { Review.burst(this.store, st.c, firstTry); this.save(); }
+      this.after(900, () => this.nextStep());
     });
   },
 
@@ -334,6 +350,7 @@ Page({
     fresh.forEach(c => {
       if (this.store.done.indexOf(c) < 0) this.store.done.push(c);
       if (this.store.today.chars.indexOf(c) < 0) this.store.today.chars.push(c);
+      Review.init(this.store, c);   // 第一次学会：明天再问它一次
     });
     this.save();
     this.clearRun();

@@ -210,18 +210,31 @@ node tools/gen-pics.mjs     # 重新渲染没有 emoji 的字的 PNG
 
 ```powershell
 cd zishigongdi\.testenv
-node smoke.mjs       # 31 项：在 jsdom 里把一整局从头点到收工
-node demote.test.mjs # 10 项：摸底蒙对的字会被降级重教
-node anim.test.mjs   # 14 项：答之前不泄漏画面、答对才揭示、错两次亮出来、点卡片重放
-node core.test.mjs   # 26 项：字表一致性（168 字 / 56 车 / 图的唯一性 / 军工恐龙分组）、出题规则、步骤顺序、选车
-node resume.test.mjs # 18 项：修到一半关掉 → 重新打开能接着修，且不被旧存档劫持
-node cdp-smoke.mjs   # 35 项：用真 Chrome（无头）跑真页面，含真刷新恢复，抓 JS 报错 + 逐屏截图
+node core.test.mjs             # 26 项：字表一致性（168 字 / 56 车 / 图的唯一性 / 军工恐龙分组）、出题规则、步骤顺序、选车
+node smoke.mjs                 # 31 项：在 jsdom 里把一整局从头点到收工
+node demote.test.mjs           # 10 项：摸底蒙对的字会被降级重教
+node anim.test.mjs             # 14 项：答之前不泄漏画面、答对才揭示、错两次亮出来、点卡片重放
+node resume.test.mjs           # 18 项：修到一半关掉 → 重新打开能接着修，且不被旧存档劫持
+node review.test.mjs           # 19 项：记忆曲线（到期才问、答对拉长间隔、连对 4 次毕业、答错退回起点）
+node session.test.mjs          # 54 项：小程序状态机 + 语音/图片包完整性 + 主包体积
+node miniprogram-review.test.mjs # 31 项：小程序的复习机制（和网页版同一套规则）
+node cdp-smoke.mjs             # 35 项：用真 Chrome（无头）跑真页面，含真刷新恢复，抓 JS 报错 + 逐屏截图
 ```
 
 `cdp-smoke.mjs` 不依赖任何第三方包（用 Node 22 自带的 WebSocket 走 CDP），会：
 真的打开页面 → 检查首页手指提示/背景尘土 → 点开工 → 点卡片看粒子 → 答对看打勾和飞星
 → 让车开走 → 收工页星星雨 → 家长页能滚到底 → 断言全程零 JS 报错。
 截图落在 `.testenv/shots-browser/`（已 gitignore），改完动效可以直接翻图看效果。
+
+改样式前后想确认"没把别的屏弄坏"，还有两个工具：
+
+```powershell
+node audit.mjs     # 11 个界面：越界、被返回键压住、点击区 < 44px、按钮跑到屏幕外
+node visual.mjs    # 9 个场景逐像素对比基线（.testenv/visual-baseline/）；改样式后先 --update，再人工看 diff
+```
+
+`audit.mjs` 会自动在 390×844 里逐屏量尺寸；`visual.mjs` 会把截图存在
+`.testenv/visual-diff/`，百分比超过 0.2% 就算失败，适合改完 CSS 快速回看。
 
 > 四个 jsdom 测试和 `cdp-smoke.mjs` 都要求 **Node 20+**（jsdom 31 的硬要求）。
 > 如果 `node -v` 还是 16，用 `nvm use 22` 或者直接指定 `...\v22.23.2\node.exe`。
@@ -238,7 +251,7 @@ cd zishigongdi\.testenv
 `.testenv` 是开发脚手架（含 node_modules），可以整个删掉，不影响孩子玩。
 
 布局自检：用浏览器打开 `web/_audit.html`，它会在一个 390×844 的 iframe 里逐屏测量，
-报告有没有元素越界、按钮是否都 ≥48px。
+报告有没有元素越界、被返回键压住、按钮是否都 ≥44px。`audit.mjs` 就是驱动它的无头版。
 
 ---
 
@@ -262,4 +275,11 @@ cd zishigongdi\.testenv
 - 语音依赖系统中文语音包。安卓部分机型没有，会退化（不出声，题目变慢），家长页能看到语音状态。
 - 存档在 `localStorage`。同一个浏览器里刷新、关机都不丢，修到一半也能接着来；但换浏览器、清缓存就没了。
 - 没有账号、没有云同步、没有后端 —— 这是刻意的，孩子的东西不该上传。
-- 插图是 emoji。一致性不如手绘，但零素材依赖。玩法验证过之后换成手绘 SVG 是纯收益的升级（"土"已经先换成了手绘小土堆）。
+- 插图大部分是 emoji，少数土和工程车是手绘 SVG（12 辆车、9 只恐龙、5 张字卡）：
+  恐龙、挖掘机、洒水车这些 emoji 不贴切的才单独画，其余继续用 emoji——一致性差一点，
+  但零素材依赖、页面只有 80 KB。想全部换成手绘，改 `CARS`/`CHARS` 里的条目即可。
+- 网页版可以"添加到主屏幕"（`manifest.webmanifest` + `sw.js`）。装上之后断网也能打开，
+  导航请求仍然网络优先，所以有网时刷新永远是最新版。图标是 `tools/gen-icons.py` 画的，
+  改完跑一次就能重新生成 192/512/maskable/apple-touch 四张。
+- 小程序的复习机制和网页版是两套实现（`miniprogram/utils/review.js` 对 `web/index.html`
+  里的同名逻辑），规则一样但代码各写一份 —— 改了一边记得改另一边，两边的测试各管一边。

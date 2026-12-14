@@ -11,6 +11,7 @@
 | `utils/data.js` | 168 个字 / 56 辆车，从网页版**自动生成**，别手改 |
 | `utils/logic.js` | 出题、排步骤、选车（纯逻辑） |
 | `utils/session.js` | 一局的状态机 + 中途存档（**故意不碰 wx.\***，所以能在 node 里测） |
+| `utils/review.js` | 记忆曲线：哪些字到期该复习、答对/答错后隔多久再问（纯函数） |
 | `utils/audio.js` | 播放离线语音、震动反馈 |
 | `utils/audiomap.js` | 语音清单（自动生成） |
 | `utils/picmap.js` | 6 个没有 emoji 的字（土桌炮舰尾皮）对应的 PNG |
@@ -19,7 +20,7 @@
 | `images/pic/` | 手绘 SVG 字渲染出来的 PNG |
 
 **为什么状态机要单独一个文件**：我没法在真机上跑小程序，把规则抽成不依赖 `wx.*` 的纯模块后，
-就能用 node 直接跑完整局、断言每一步（见 `.testenv/session.test.mjs`，50+ 项）。
+就能用 node 直接跑完整局、断言每一步（见 `.testenv/session.test.mjs`，54 项）。
 
 ---
 
@@ -88,8 +89,9 @@ node tools/gen-pics.mjs      # 重新渲染没有 emoji 的字的 PNG
 
 ```powershell
 cd zishigongdi\.testenv
-node session.test.mjs   # 小程序的规则 + 语音包完整性 + 中途存档
-node core.test.mjs      # 字表一致性、出题规则、步骤顺序
+node session.test.mjs            # 小程序的规则 + 语音包完整性 + 中途存档
+node miniprogram-review.test.mjs # 复习机制：到期才问、答对拉长间隔、连对 4 次毕业
+node core.test.mjs               # 字表一致性、出题规则、步骤顺序
 ```
 
 `session.test.mjs` 会真的去磁盘上核对：**每个字、每一道题引用的语音文件是否存在、是不是空文件**。
@@ -99,8 +101,10 @@ node core.test.mjs      # 字表一致性、出题规则、步骤顺序
 
 ## 和网页版还差什么
 
-- **复习机制还没移植**：网页版已经按记忆曲线在每局开头插 2 道旧字，小程序这边还是"学完就毕业"。
-  逻辑在网页版的 `3b. 记忆曲线` 那一段，移植到 `utils/session.js` 是下一步
 - 网页版有"星星雨"开花动效，小程序只有基础动画（WXSS 支持 transform 动画，但不支持网页那套粒子）
 - 网页版的车库有分段、有进度条式徽章；小程序按 车队/军工/恐龙 分了三段
 - 网页版的家长页数据更全
+
+> 复习机制已经补上：`utils/review.js` 是网页版 `3b. 记忆曲线` 的移植，
+> 学到字时登记、每局开头插 2~3 道到期旧字、连对 4 次毕业。两边规则一样、代码各一份，
+> 改了一边记得改另一边（`miniprogram-review.test.mjs` 管这边，`review.test.mjs` 管网页）。

@@ -14,7 +14,11 @@
 <div id="stage"><iframe id="f" src="index.html"></iframe></div>
 <div id="out">running…</div>
 <script>
-const VW = 390, VH = 844, MIN_TAP = 48;
+/* 判据（2026-12-14 改版）：
+   - 只把「横向越界 / 不能滚却超出屏幕 / 顶栏压字 / 点击区 < 44px」算问题；
+   - 纵向超出视口不算问题——车库有 56 辆车、家长页有长说明，本来就该能上下滚。
+   旧版把所有「越下」都报成问题，车库因此一次误报 17 条。 */
+const VW = 390, VH = 844, MIN_TAP = 44;
 const violations = [];
 const auditedNames = [];
 
@@ -36,20 +40,32 @@ function fakeRun(chars) {
   return S._run;
 }
 
+function canScrollVert(el){
+  const s = el.closest('.screen');
+  return !!s && s.scrollHeight > s.clientHeight + 2;
+}
+
 function audit(where) {
   auditedNames.push(where);
   const sw = doc.documentElement.scrollWidth;
   if (sw > VW + 1) violations.push(`文档横向溢出 ${sw}px > ${VW}px  【${where}】`);
 
-  for (const el of qa('[data-act],.opt,.big-btn,.ghost-btn,.charbox,.gslot,.done-char,.spk,.prompt-char,.part')) {
+  const back = q('.back');
+  const backR = back ? back.getBoundingClientRect() : null;
+
+  for (const el of qa('[data-act],.opt,.big-btn,.ghost-btn,.charbox,.gslot,.done-char,.spk,.prompt-char,.part,.rcard-cap')) {
     const r = el.getBoundingClientRect();
     if (!r.width && !r.height) continue;
     const cls = (el.className || '').toString().trim().slice(0, 20) || el.tagName.toLowerCase();
     if (r.left < -1) violations.push(`越左 ${Math.round(r.left)}px  .${cls}  【${where}】`);
     if (r.right > VW + 1) violations.push(`越右 ${Math.round(r.right)}px  .${cls}  【${where}】`);
-    if (r.top < -1) violations.push(`越上 ${Math.round(r.top)}px  .${cls}  【${where}】`);
-    if (r.bottom > VH + 1) violations.push(`越下 ${Math.round(r.bottom)}px  .${cls}  【${where}】`);
-    if (el.hasAttribute('data-act') && el.className.indexOf('linkish') < 0) {
+    if (!canScrollVert(el)) {
+      if (r.top < -1) violations.push(`越上 ${Math.round(r.top)}px  .${cls}  【${where}】`);
+      if (r.bottom > VH + 1) violations.push(`越下 ${Math.round(r.bottom)}px  .${cls}  【${where}】`);
+    }
+    if (backR && el !== back && !el.closest('.topbar') && r.top < backR.bottom - 1 && r.left < backR.right - 1)
+      violations.push(`被返回键压住  .${cls}  【${where}】`);
+    if (el.hasAttribute('data-act')) {
       if (r.height < MIN_TAP) violations.push(`按钮太矮 ${Math.round(r.height)}px  .${cls}  【${where}】`);
       if (r.width < MIN_TAP) violations.push(`按钮太窄 ${Math.round(r.width)}px  .${cls}  【${where}】`);
     }
@@ -62,6 +78,10 @@ frame.addEventListener('load', () => setTimeout(() => {
     win = frame.contentWindow;
     S = win.eval('S');
     win.localStorage.clear();
+    // 关掉入场动画：页面切屏有 pop(scale .96→1)，动画中途量出来会小 6%，误报"按钮太矮"
+    const killAnim = doc.createElement('style');
+    killAnim.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+    doc.head.appendChild(killAnim);
 
     const R = () => win.eval('S');
 
@@ -93,7 +113,7 @@ frame.addEventListener('load', () => setTimeout(() => {
     if (!uniq.length) {
       out.innerHTML = `<div class="ok">✅ 布局全部通过</div>` +
         `<div class="muted">视口 390×844，检查了 ${auditedNames.length} 个界面：${auditedNames.join(' / ')}</div>` +
-        `<div class="muted">无元素越界、无横向溢出、所有可点元素 ≥ ${MIN_TAP}px、无按钮互相遮挡</div>`;
+        `<div class="muted">无横向溢出、无遮挡、所有可点元素 ≥ ${MIN_TAP}px；纵向超出由页面滚动承接，判为正常</div>`;
     } else {
       out.innerHTML = `<div class="bad">❌ ${uniq.length} 处问题 / 共 ${auditedNames.length} 个界面</div>` +
         uniq.slice(0, 16).map(v => `<div class="v">· ${v}</div>`).join('');

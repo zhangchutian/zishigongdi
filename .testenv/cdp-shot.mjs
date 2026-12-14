@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+import { findChrome } from './chrome-path.mjs';
+const CHROME = findChrome();
 const PAGE = 'file:///' + path.resolve('../web/index.html').replace(/\\/g, '/');
 const OUT = path.resolve('shots-browser');
 fs.mkdirSync(OUT, { recursive: true });

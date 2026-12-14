@@ -55,7 +55,7 @@ check('收工页会露出这个词', /R\.word \? `/.test(html) || /\$\{R\.word \
 check('车库把每辆车拼出来的词挂上了', /S\.words\[car\.id\] = R\.word/.test(html) &&
   /S\.words\[c\.id\]/.test(html));
 check('接着玩的局也记得这局的词', /word: wStep \? wStep\.w : ''/.test(html));
-check('版本号动过了（防缓存）', /APP_VERSION = 'v20261214-12'/.test(html));
+check('版本号动过了（防缓存）', /APP_VERSION = 'v20261214-13'/.test(html));
 
 console.log('\n=== 难度穿插：两份实现得一样 ===');
 const logicSrc = fs.readFileSync(path.join(here, '..', 'miniprogram', 'utils', 'logic.js'), 'utf8');

@@ -1,4 +1,4 @@
-﻿/* 游戏规则内核（纯逻辑，不碰任何 UI）。
+/* 游戏规则内核（纯逻辑，不碰任何 UI）。
    网页版里是同名的两份函数；这里是给小程序用的可 require 版本，
    两边改动要一起改 —— tools/sync-data.mjs 只同步字表，不同步这个文件。 */
 
@@ -41,7 +41,8 @@ function makeOptions(target) {
 }
 
 /* 一局 = 一辆车。已会的字只快速划过，不重学。 */
-function buildSteps(car, known) {
+function buildSteps(car, known, opts) {
+  const o = opts || {};
   const fresh = car.chars.filter(c => known.indexOf(c) < 0);
   const knownOnes = car.chars.filter(c => known.indexOf(c) >= 0);
 
@@ -54,7 +55,47 @@ function buildSteps(car, known) {
   knownOnes.forEach(c => steps.push({ t: 'known', c }));
   fresh.forEach(c => steps.push({ t: 'review', c }));
   if (!steps.length) steps.push({ t: 'known', c: car.chars[0] });
+
+  /* 组词放在最后：字都认完了，再拼一个词把车开走。
+     网页版已经接上了（web/index.html 的 renderWord）；小程序的页面还只会渲染
+     learn / quiz，所以默认不打开——等 index.wxml 跟上了再给小程序的 start() 传 {word:true}。 */
+  if (o.word) {
+    const wd = wordForCar(car, known);
+    if (wd) steps.push({ t: 'word', w: wd.w, a: wd.a, b: wd.b });
+  }
   return steps;
+}
+
+/* ---- 组词 ----
+   只收"两个字都在字表里"的词：离线语音包只录了这 168 个字的声音，词里冒出一个
+   表外的字，它就没声音、没图、也不会进复习。叠词（爸爸/妈妈/星星）也不收——
+   两张一模一样的卡片，4 岁会以为自己点错了。 */
+const WORD_SKIP = { '二月': 1, '冲刺': 1, '凶猛': 1, '飞快': 1, '巨大': 1 };
+const WORDS = (function () {
+  const out = [], seen = {};
+  for (const c of ALL_CHARS) {
+    const w = (CHARS[c] && CHARS[c].word) || '';
+    if (w.length !== 2 || w[0] === w[1]) continue;
+    if (!CHARS[w[0]] || !CHARS[w[1]]) continue;
+    if (WORD_SKIP[w] || seen[w]) continue;
+    seen[w] = 1;
+    out.push({ w: w, a: w[0], b: w[1], owner: c });
+  }
+  return out;
+})();
+
+/* 这辆车能拼哪个词：词里至少有一个字是车上的零件。
+   优先"两个都在本车上"，其次"另一个字已经认过"，都没有就随便沾一个。
+   固定挑第一个、不随机——同一辆车每次拼同一个词，重复本身就是复习。 */
+function wordForCar(car, known) {
+  const learnt = known || [];
+  const inCar = (c) => car.chars.indexOf(c) >= 0;
+  const has = (c) => learnt.indexOf(c) >= 0;
+  const hit = WORDS.filter((x) => inCar(x.a) || inCar(x.b));
+  if (!hit.length) return null;
+  const both = hit.filter((x) => inCar(x.a) && inCar(x.b));
+  const near = hit.filter((x) => has(inCar(x.a) ? x.b : x.a));
+  return both[0] || near[0] || hit[0];
 }
 
 /* 下一辆还没修好的车；全修好了就随机挑一辆复习 */
@@ -62,4 +103,5 @@ function nextCar(cars, unlocked) {
   return cars.find(c => unlocked.indexOf(c.id) < 0) || cars[Math.floor(Math.random() * cars.length)];
 }
 
-module.exports = { shuffle, makeOptions, buildSteps, nextCar, picKey, resetLast };
+module.exports = { shuffle, makeOptions, buildSteps, nextCar, picKey, resetLast,
+                   WORDS, wordForCar };

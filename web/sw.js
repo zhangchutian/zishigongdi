@@ -5,7 +5,7 @@
      不会出现"改了图但手机上还是旧的"；
    - 静态资源（图标、清单）：缓存优先，后台顺手更新。
    改版时把 VERSION 改一下，旧缓存会在 activate 时清掉。 */
-const VERSION = 'zg-v1-20261214';
+const VERSION = 'zg-v2-20261214-p02';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -761,6 +761,16 @@ const CHARS = {
 };
 const ALL_CHARS = Object.keys(CHARS);
 
+/* ---- 字的难易（笔画粗分三档）----
+   只用来排"一局里的三个字谁先谁后"：一局按 易 → 难 → 中 走。
+   和 miniprogram/utils/data.js 里那份必须一样，static.test.mjs 会比对。 */
+const DIFF1 = '一二三五七六八九十大小人口手牙心上下土水火日月天云风山木牛马车门书勺开飞爪巨凶毛';
+const DIFF3 = '眼鼻家高挖雪星海草猪猫鸭蛋糖菜窗笔帽鞋球碗钟路桥船黄蓝黑跑看喝睡晚滑慢腿脚脸笑哭面饼桃梨雾虹桌椅箱炮铁舰旗锚潜艇恐骨跳蛇洞猛剑背翼翔落';
+for (const c of ALL_CHARS) {
+  if (!CHARS[c]) continue;
+  CHARS[c].d = DIFF1.indexOf(c) >= 0 ? 1 : (DIFF3.indexOf(c) >= 0 ? 3 : 2);
+}
+
 /* ---------------- 2. 车队：一辆车 = 三个零件 = 三个字 ---------------- */
 const CARS = [
   /* —— 数字 —— */
@@ -877,7 +887,7 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-9';
+const APP_VERSION = 'v20261214-10';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
                       mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
                       haulN:0, haulLog:[],
@@ -2067,13 +2077,25 @@ function carFixed(R, x){
   return S.done.indexOf(x) >= 0;
 }
 
+/* 一局里三个字的顺序：按 易 → 难 → 中 排。开头给一个一眼认得的（拿住），
+   中间夹一个难的（有意思），最后收一个中等的。三个一样难就保持原顺序。
+   和小程序 logic.js 的 orderChars 同一套规则。 */
+function orderChars(chars){
+  const list = chars.map((c, i) => ({ c, i, d: (CHARS[c] && CHARS[c].d) || 2 }));
+  if (list.length < 2) return chars.slice();
+  const asc = list.slice().sort((a, b) => a.d - b.d || a.i - b.i);
+  if (asc[0].d === asc[asc.length - 1].d) return chars.slice();
+  if (asc.length === 2) return [asc[0].c, asc[1].c];
+  return [asc[0].c, asc[asc.length - 1].c].concat(asc.slice(1, -1).map(x => x.c));
+}
+
 function startRun(pickId){
   // 孩子自己挑的车优先：点了哪辆就修哪辆，不按系统顺序来
   const picked = pickId ? CARS.find(c => c.id === pickId) : null;
   const car = picked || nextLockedCar() || CARS[Math.floor(Math.random()*CARS.length)];
   pendingRun = null;      // 开始新的一局：首页那条"接着修"的旧提示作废（存档马上被这局覆盖）
   const replayMode = S.unlocked.indexOf(car.id) >= 0;
-  const fresh = car.chars.filter(c => S.known.indexOf(c) < 0);
+  const fresh = orderChars(car.chars.filter(c => S.known.indexOf(c) < 0));
   const knownOnes = car.chars.filter(c => S.known.indexOf(c) >= 0);
 
   const steps = [];

@@ -11,7 +11,7 @@
       链路一慢就是白屏转圈 —— 大陆访问 GitHub Pages 的常态。
 
    发新版本时把 VERSION 改一下，旧缓存会在 activate 时清掉。 */
-const VERSION = 'zg-v4-20261214-mix';
+const VERSION = 'zg-v5-20261214-pick';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',

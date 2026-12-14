@@ -40,10 +40,22 @@ function makeOptions(target) {
   return picks;
 }
 
+/* 一局里的三个字不按字表的书写顺序走，按 易 → 难 → 中 排：
+   开头一个一眼认得出来的（拿住），中间夹一个难的（有意思），最后收一个中等的（收得住）。
+   三个一样难就保持原顺序，别为了"排"而排。 */
+function orderChars(chars) {
+  const list = chars.map((c, i) => ({ c, i, d: (CHARS[c] && CHARS[c].d) || 2 }));
+  if (list.length < 2) return chars.slice();
+  const asc = list.slice().sort((a, b) => a.d - b.d || a.i - b.i);
+  if (asc[0].d === asc[asc.length - 1].d) return chars.slice();
+  if (asc.length === 2) return [asc[0].c, asc[1].c];
+  return [asc[0].c, asc[asc.length - 1].c].concat(asc.slice(1, -1).map(x => x.c));
+}
+
 /* 一局 = 一辆车。已会的字只快速划过，不重学。 */
 function buildSteps(car, known, opts) {
   const o = opts || {};
-  const fresh = car.chars.filter(c => known.indexOf(c) < 0);
+  const fresh = orderChars(car.chars.filter(c => known.indexOf(c) < 0));
   const knownOnes = car.chars.filter(c => known.indexOf(c) >= 0);
 
   const steps = [];
@@ -131,5 +143,5 @@ function nextCar(cars, unlocked) {
   return carOrder(cars).find(c => unlocked.indexOf(c.id) < 0) || cars[Math.floor(Math.random() * cars.length)];
 }
 
-module.exports = { shuffle, makeOptions, buildSteps, nextCar, carOrder, picKey, resetLast,
+module.exports = { shuffle, makeOptions, buildSteps, nextCar, carOrder, orderChars, picKey, resetLast,
                    WORDS, wordForCar };

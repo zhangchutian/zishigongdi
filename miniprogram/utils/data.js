@@ -283,4 +283,15 @@ const PROBE_POOL = ['大','小','人','口','手','车','门','天','山','水',
 
 const ALL_CHARS = Object.keys(CHARS);
 
+/* ---- 字的难易（笔画粗分三档）----
+   只用来排"一局里的三个字谁先谁后"：一局按 易 → 难 → 中 走，孩子不会连着啃三个一样重的字。
+   值是按笔画粗分（1 = ≤4 画，2 = 5–8 画，3 = ≥9 画）的手写近似值，差一画不影响排序。
+   和 web/index.html 里那份要一致，static.test.mjs 会比对。 */
+const DIFF1 = '一二三五七六八九十大小人口手牙心上下土水火日月天云风山木牛马车门书勺开飞爪巨凶毛';
+const DIFF3 = '眼鼻家高挖雪星海草猪猫鸭蛋糖菜窗笔帽鞋球碗钟路桥船黄蓝黑跑看喝睡晚滑慢腿脚脸笑哭面饼桃梨雾虹桌椅箱炮铁舰旗锚潜艇恐骨跳蛇洞猛剑背翼翔落';
+for (const c of ALL_CHARS) {
+  if (!CHARS[c]) continue;
+  CHARS[c].d = DIFF1.indexOf(c) >= 0 ? 1 : (DIFF3.indexOf(c) >= 0 ? 3 : 2);
+}
+
 module.exports = { CHARS, CARS, PROBE_POOL, ALL_CHARS };

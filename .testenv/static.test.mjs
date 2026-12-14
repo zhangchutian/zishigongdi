@@ -55,7 +55,7 @@ check('收工页会露出这个词', /R\.word \? `/.test(html) || /\$\{R\.word \
 check('车库把每辆车拼出来的词挂上了', /S\.words\[car\.id\] = R\.word/.test(html) &&
   /S\.words\[c\.id\]/.test(html));
 check('接着玩的局也记得这局的词', /word: wStep \? wStep\.w : ''/.test(html));
-check('版本号动过了（防缓存）', /APP_VERSION = 'v20261214-9'/.test(html));
+check('版本号动过了（防缓存）', /APP_VERSION = 'v20261214-10'/.test(html));
 
 console.log('\n=== 难度穿插：两份实现得一样 ===');
 const logicSrc = fs.readFileSync(path.join(here, '..', 'miniprogram', 'utils', 'logic.js'), 'utf8');
@@ -67,6 +67,19 @@ check('两边的 WAVE 节奏完全一致（改一边忘了另一边就会被这�
   waveOf(html) === waveOf(logicSrc) && waveOf(html) !== '', waveOf(html) + ' vs ' + waveOf(logicSrc));
 check('网页版选车走的是穿插顺序', /return orderOf\(\)\.find\(/.test(html));
 check('小程序选车走的是穿插顺序', /return carOrder\(cars\)\.find\(/.test(logicSrc));
+
+console.log('\n=== 字难易：两份表得一样 ===');
+const diffOf = src => ['DIFF1', 'DIFF3'].map(k => {
+  const m = new RegExp('const ' + k + " = '([^']+)'").exec(src);
+  return m ? m[1] : '';
+});
+const dataSrc = fs.readFileSync(path.join(here, '..', 'miniprogram', 'utils', 'data.js'), 'utf8');
+check('DIFF1 两边一致', diffOf(html)[0] !== '' && diffOf(html)[0] === diffOf(dataSrc)[0]);
+check('DIFF3 两边一致', diffOf(html)[1] !== '' && diffOf(html)[1] === diffOf(dataSrc)[1]);
+check('两边都有 orderChars（一局三个字按易→难→中排）',
+  /function orderChars\(chars\)/.test(html) && /function orderChars\(chars\)/.test(logicSrc));
+check('网页版真的用上了它', /const fresh = orderChars\(car\.chars\.filter/.test(html));
+check('小程序真的用上了它', /const fresh = orderChars\(car\.chars\.filter/.test(logicSrc));
 
 console.log(`\n──────── 通过 ${pass}  失败 ${fail} ────────`);
 process.exit(fail ? 1 : 0);

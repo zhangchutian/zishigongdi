@@ -134,5 +134,16 @@ check('前 10 辆里已经掺进 2 辆以上的难车', hardN >= 2, `难 ${hardN
 check('整体难度是往上走的：后半程难车明显更多',
   order.slice(28).filter(c => tierOf(c) >= 2).length > order.slice(0, 28).filter(c => tierOf(c) >= 2).length);
 
+console.log('\n=== 一局里的三个字 ===');
+const police = CARS.find(c => c.id === 'police');       // 足(2) 眼(3) 鼻(3)
+const po = L.orderChars(police.chars);
+check('难易混着的车：先易、中间上难的、最后中等的', po[0] === '足' && po[1] === '鼻' && po[2] === '眼', po.join(''));
+check('一局三个字一个不丢、一个不多', po.length === 3 && police.chars.every(c => po.indexOf(c) >= 0));
+check('三个字一样难就别瞎动（小汽车 一大小 保持原样）',
+  L.orderChars(CARS[0].chars).join('') === CARS[0].chars.join(''));
+check('每个字都有难易档（少一个就会排错）', ALL_CHARS.every(c => CHARS[c].d >= 1 && CHARS[c].d <= 3));
+check('难易档分得开（不是全堆在一档）',
+  new Set(ALL_CHARS.map(c => CHARS[c].d)).size === 3);
+
 console.log(`\n──────── 通过 ${pass}  失败 ${fail} ────────`);
 process.exit(fail ? 1 : 0);

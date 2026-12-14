@@ -59,9 +59,9 @@ function makePage(opt = {}) {
         window.SpeechSynthesisUtterance = function (text) { this.text = text; };
         window.speechSynthesis = {
           speaking: false, pending: false,
-          getVoices: () => opt.tts === 'zh'
+          getVoices: () => opt.voices || (opt.tts === 'zh'
             ? [{ lang: 'zh-CN', name: 'Test Chinese' }]
-            : [{ lang: 'en-US', name: 'Test English' }],
+            : [{ lang: 'en-US', name: 'Test English' }]),
           speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 4); },
           cancel() {},
         };
@@ -186,7 +186,57 @@ function lastAudioSrc(window) {
     check('坏字段 → auto', p2.window.eval('S.voice') === 'auto');
   }
 
-  log('\n【9】页面没有 JS 报错');
+  log('\n【9】挑声音：有温柔的就挑温柔的，只剩机器嗓就改放语音包');
+  {
+    const { window } = makePage({ tts: 'zh', pack: 'ok', voices: [
+      { lang: 'zh-CN', name: 'Microsoft Huihui Desktop', localService: true },
+      { lang: 'zh-CN', name: 'Microsoft Xiaoxiao Online (Natural)', localService: false },
+    ] });
+    check('有晓晓就轮不到慧慧', /Xiaoxiao/.test(window.eval('TTS.voiceName()')), window.eval('TTS.voiceName()'));
+    check('在线声音改用语音包（断网也不会哑）', window.eval('VOICE.engine()') === 'pack');
+  }
+  {
+    const { window } = makePage({ tts: 'zh', pack: 'ok', voices: [
+      { lang: 'zh-CN', name: 'Microsoft Huihui Desktop', localService: true },
+    ] });
+    check('只有慧慧 → 判定为机器嗓', window.eval('TTS.isStiff()') === true);
+    check('机器嗓自动改走语音包', window.eval('VOICE.engine()') === 'pack');
+  }
+  {
+    const { window } = makePage({ tts: 'zh', pack: 'ok', voices: [
+      { lang: 'zh-CN', name: 'Ting-Ting', localService: true },
+    ] });
+    check('本机婷婷（温柔女声）→ 直接用系统语音',
+      window.eval('VOICE.engine()') === 'sys' && window.eval('TTS.isStiff()') === false);
+  }
+
+  log('\n【9b】声音风格：默认温柔，换一个立刻生效，坏值回落');
+  {
+    const { window } = makePage({ tts: 'zh', pack: 'ok' });
+    check('默认温柔', window.eval('S.tone') === 'soft' && window.eval('toneCfg().name') === '温柔');
+    check('温柔：慢一点、音高一点',
+      window.eval('toneCfg().rate') < 1 && window.eval('toneCfg().pitch') > 1.15);
+    const p2 = makePage({ tts: 'zh', pack: 'ok', save: JSON.stringify({ tone: '乱写' }) });
+    check('坏值 → soft', p2.window.eval('S.tone') === 'soft');
+
+    window.eval('renderParent()');
+    const btns = Array.from(window.document.querySelectorAll('[data-act="tone"]'));
+    check('三个风格按钮都在', btns.length === 3, btns.length);
+    check('默认高亮温柔', window.document.querySelector('[data-act="tone"][data-val="soft"]').classList.contains('on'));
+    window.document.querySelector('[data-act="tone"][data-val="fun"]').click();
+    await wait(20);
+    check('点活泼 → 存档记住', window.eval('S.tone') === 'fun');
+    check('活泼比温柔音更高', window.eval('toneCfg().pitch') > window.eval('TONES.soft.pitch'));
+  }
+  {
+    const { window } = makePage({ tts: 'none', pack: 'ok' });
+    window.eval('SAY("土")');
+    await wait(20);
+    const last = window.__audios[window.__audios.length - 1];
+    check('语音包也跟着风格放慢一点（0.92）', Math.abs(last.playbackRate - 0.92) < 1e-6, String(last.playbackRate));
+  }
+
+  log('\n【10】页面没有 JS 报错');
   {
     const { errors } = makePage({ tts: 'none', pack: 'ok' });
     await wait(30);

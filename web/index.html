@@ -807,9 +807,10 @@ WORDS.forEach(x => { WORD_CLIP[x.w] = x.owner; });
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261214-4';
+const APP_VERSION = 'v20261214-5';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
-                      mem:{}, words:{}, voice:'auto', today:{day:'',chars:[],stars:0,reviewed:0}};
+                      mem:{}, words:{}, voice:'auto', tone:'soft',
+                      today:{day:'',chars:[],stars:0,reviewed:0}};
 let S = (function(){
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e){}
@@ -820,6 +821,7 @@ let S = (function(){
   s.mem = (s.mem && typeof s.mem === 'object' && !Array.isArray(s.mem)) ? s.mem : {};
   s.words = (s.words && typeof s.words === 'object' && !Array.isArray(s.words)) ? s.words : {};
   if (['auto','sys','pack'].indexOf(s.voice) < 0) s.voice = 'auto';
+  if (['soft','fun','natural'].indexOf(s.tone) < 0) s.tone = 'soft';
   s.today = Object.assign({day:'', chars:[], stars:0, reviewed:0}, s.today || {});
   // 老存档没有 mem：把已经学过的字都当成"今天就该复习"，
   // 每局最多只问两道，不会一次涌上来。
@@ -934,19 +936,45 @@ function resumeRun(r){
    b) 真正的 speak() 被放进了 setTimeout(0)，跑出手势之外 → 移动端照样不放行。
    c) Chrome 会回收没有引用的 SpeechSynthesisUtterance，偶尔整句不出声。
    现在：只在真实手势里、同步地、并且始终拿着引用地念。 */
+/* 孩子耳朵挑：老式合成音（慧慧、康康那批）一开口就像在念公文。
+   这里按名字给每个中文声音打分，挑最"像姐姐/像小朋友"的那个；
+   如果本机只剩机器嗓，就让 engine() 改走离线语音包——那批 mp3 是温柔女声。
+   每个名字都是实测过的：Chrome/Edge 的 Huihui 是硬邦邦的老合成音，
+   Xiaoxiao / Xiaoyi / Ting-Ting 是自然的年轻女声，Google 的普通话也偏温柔。 */
+const TONES = {
+  soft:    { name: '温柔', rate: 0.90, pitch: 1.20, pack: 0.92 },  // 慢一点、高一点：像姐姐蹲下来说话
+  fun:     { name: '活泼', rate: 1.00, pitch: 1.38, pack: 1.00 },  // 轻快、音更高：更像同龄小朋友
+  natural: { name: '自然', rate: 0.95, pitch: 1.08, pack: 0.97 },  // 不快不慢，接近大人平时说话
+};
+function toneCfg(){ return TONES[(S && S.tone) || 'soft'] || TONES.soft; }
+
 const TTS = (function(){
   const ok = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
-  let zhVoice = null, unlocked = false, seq = 0, keep = null;
+  let zhVoice = null, unlocked = false, seq = 0, keep = null, stiff = false, online = false;
+  // 名字里带这些的，听起来比默认合成音温柔/幼态（晓晓、晓伊、婷婷、儿童故事腔、Google 普通话）
+  const WARM  = /Xiaoshuang|Xiaoxiao|晓晓|Xiaoyi|晓伊|Xiaohan|Xiaomo|Xiaorui|Xiaozhen|Xiaoyan|Ting-?Ting|婷婷|Mei-?Jia|美佳|Hiu|Google|儿童|child|story/i;
+  // 名字里带这些的，是老式合成音：字正腔圆但硬，孩子听着像机器
+  const STIFF = /Huihui|慧慧|Kangkang|康康|Yaoyao|瑶瑶|David|Mark|Zhiwei|志伟|Yunxi|云希|Yunyang|云扬|Yunjian|云健|male|男声/i;
+  function nameOf(v){ return ((v && v.name) || '') + ' ' + ((v && v.voiceURI) || ''); }
 
   function pick(){
     if(!ok) return;
     let vs = [];
     try{ vs = speechSynthesis.getVoices() || []; }catch(e){ vs = []; }
     const zh = vs.filter(v => /^zh/i.test(v.lang || '') || /Chinese|中文|普通话|國語|国语/i.test(v.name || ''));
-    // 本机语音优先（在线语音断网/弱网会整句不出声），其次女声
-    zhVoice = zh.filter(v => v.localService)[0]
-           || zh.find(v => /female|女|Ting|Xiao|Mei|Yao|Hui|Hiu/i.test(v.name || ''))
-           || zh[0] || null;
+    let best = null, bestScore = -99;
+    zh.forEach(v => {
+      const n = nameOf(v);
+      let s = 0;
+      if (WARM.test(n))  s += 3;
+      if (STIFF.test(n)) s -= 4;
+      if (v.localService !== false) s += 2;    // 本机语音优先：在线声音断网就哑
+      if (/^zh/i.test(v.lang || '')) s += 1;
+      if (s > bestScore){ bestScore = s; best = v; }
+    });
+    zhVoice = best;
+    stiff = !!(best && STIFF.test(nameOf(best)));
+    online = !!(best && best.localService === false);
   }
   if(ok){
     pick();
@@ -990,9 +1018,10 @@ const TTS = (function(){
     if(!ok){ guard = setTimeout(done, 600); return; }
     let u;
     try { u = new SpeechSynthesisUtterance(text); } catch(e){ guard = setTimeout(done, 600); return; }
+    const t = toneCfg();          // 慢一点、高一点，听起来才像在哄孩子而不是在播音
     u.lang = 'zh-CN';
-    u.rate = 0.82;
-    u.pitch = 1.08;
+    u.rate = t.rate;
+    u.pitch = t.pitch;
     u.volume = 1;
     if (zhVoice) u.voice = zhVoice;
     u.onend = done;
@@ -1015,6 +1044,7 @@ const TTS = (function(){
     }
   }
   return {ok, say, stop, warm, resume, hasZh: () => !!zhVoice,
+          isStiff: () => stiff, isOnline: () => online,
           voiceName: () => (zhVoice && zhVoice.name) || ''};
 })();
 
@@ -1051,6 +1081,9 @@ const VOICE = (function(){
     let a;
     try { a = new Audio(AUDIO_BASE + clip + '.mp3'); } catch(e){ fin(); return; }
     player = a;
+    /* 预录时语速是 +10%，对四岁的耳朵略赶；按"声音风格"放慢一点点会更柔和。
+       preservesPitch 保住音色，只改速度，不会变成瓮声瓮气的低音怪。 */
+    try { a.preservesPitch = true; a.playbackRate = toneCfg().pack; } catch(e){}
     a.addEventListener('ended', fin, { once: true });
     a.addEventListener('error', () => { packOK = false; fin(); }, { once: true });
     try {
@@ -1072,8 +1105,11 @@ const VOICE = (function(){
     if (f === 'sys') return 'sys';
     if (f === 'pack') return packOK === false && TTS.ok ? 'sys' : 'pack';
     if (!TTS.ok) return packOK === false ? 'sys' : 'pack';
-    if (TTS.hasZh()) return 'sys';
-    return packOK === false ? 'sys' : 'pack';
+    if (!TTS.hasZh()) return packOK === false ? 'sys' : 'pack';
+    /* 有中文系统语音，但只剩"机器嗓"（慧慧/康康那批老合成音）或在线的：
+       改用离线语音包——里面是温柔女声，断网也能放，比让孩子听机器念字强。 */
+    if (packOK !== false && (TTS.isStiff() || TTS.isOnline())) return 'pack';
+    return 'sys';
   }
   function engineName(){
     const f = forced();
@@ -1111,7 +1147,12 @@ function SAY(text, cb, clip){
   VOICE.probe();
   const clipId = clip || clipOf(text);
   if (VOICE.engine() === 'pack'){
-    if (!clipId){ VOICE.stop(); cb && cb(); return; }   // 语音包没这句：安静跳过，别去请求一个叫 null 的文件
+    if (!clipId){
+      /* 语音包没这句：有系统语音就退回系统语音（难听也比没声音强），
+         两边都没有才安静跳过——绝不请求一个叫 null 的文件 */
+      if (TTS.ok){ TTS.say(text, cb); return; }
+      VOICE.stop(); cb && cb(); return;
+    }
     VOICE.play(clipId, cb);
     return;
   }
@@ -2055,6 +2096,7 @@ function renderParent(){
     ['语音引擎', VOICE.engineName() + (S.voice === 'auto' ? '' : '（手动）') + '，现在用' + (VOICE.engine() === 'sys' ? '系统语音' : '离线语音包')],
     ['系统语音', TTS.ok ? (TTS.hasZh() ? '有中文：' + (TTS.voiceName() || '已就绪') : '能用，但没找到中文语音包') : '这个浏览器不支持'],
     ['离线语音包', VOICE.packLabel()],
+    ['声音风格', toneCfg().name + (S.tone === 'soft' ? '（温柔，最适合四岁）' : '')],
   ].map(([k,v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
   // 第一次进家长页会顺手探一下语音包，探完把状态刷出来
   if (VOICE.packState() === null) VOICE.probe(() => { if ($('.parent-screen')) renderParent(); });
@@ -2067,9 +2109,16 @@ function renderParent(){
         <button class="vbtn ${S.voice === 'sys' ? 'on' : ''}" data-act="voice" data-val="sys">系统语音</button>
         <button class="vbtn ${S.voice === 'pack' ? 'on' : ''}" data-act="voice" data-val="pack">离线语音包</button>
       </div>
+      <div class="voicerow" style="margin-top:8px">
+        <button class="vbtn ${S.tone === 'soft' ? 'on' : ''}" data-act="tone" data-val="soft">温柔</button>
+        <button class="vbtn ${S.tone === 'fun' ? 'on' : ''}" data-act="tone" data-val="fun">活泼</button>
+        <button class="vbtn ${S.tone === 'natural' ? 'on' : ''}" data-act="tone" data-val="natural">自然</button>
+      </div>
       <p style="font-size:12px;color:#8a7350;margin:6px 0 0;line-height:1.6">
-        默认「自动」：手机有中文系统语音就用系统语音，没有就自动播离线语音包。<br>
-        系统语音念得比较"机器味"，但和界面是同一句话；离线语音包语调自然，只念字和短句。</p>
+        默认「自动」：本机声音是自然的年轻女声（晓晓、晓伊、婷婷这类）就直接用；
+        只剩"机器嗓"（慧慧、康康那批老合成音）时，自动改播离线语音包——温柔女声，断网也能放。<br>
+        下面一行是声音的脾气：<b>温柔</b>慢一点、音高一点，孩子听起来最放松（默认）；
+        <b>活泼</b>更像同龄小朋友；<b>自然</b>接近大人平时说话。点一下就会用新风格念一句。</p>
       <p style="font-size:13px;color:#8a7350;margin:10px 0 0;line-height:1.7">
         <b>孩子说"没声音"时，请先按顺序查三件事：</b><br>
         ① iPhone 侧边那颗<b>静音拨片</b>——很多网页音频会被它直接掐掉；<br>
@@ -2153,6 +2202,16 @@ document.addEventListener('click', function(e){
     if (VOICE.engine() === 'pack') VOICE.play('ui/again'); else TTS.say('声音没问题');
     toast('已切换：' + VOICE.engineName());
     renderParent();
+    return;
+  }
+  /* 声音风格：家长点一下，立刻用新风格念一句同款提示，当场就能听出区别 */
+  if (act === 'tone'){
+    S.tone = (['soft','fun','natural'].indexOf(val) >= 0) ? val : 'soft';
+    save();
+    renderParent();
+    VOICE.stop();
+    SAY('开工啦，帮小车找到它的字');
+    toast('声音现在是：' + toneCfg().name);
     return;
   }
   if (act === 'relearn'){

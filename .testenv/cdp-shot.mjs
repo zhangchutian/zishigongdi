@@ -47,9 +47,14 @@ await send('Page.enable'); await send('Runtime.enable');
 await send('Page.navigate', { url: PAGE });
 await wait(1200);
 
+// 未修状态也保留彩色插画和名字；拉高视口拍整页
+await evalIn(`S.probed = true; S.unlocked = []; save(); renderGarage();`);
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 3100, deviceScaleFactor: 2, mobile: true });
+await wait(500);
+await shot('20b-garage-locked');
+
 // 全部解锁 + 跳过摸底 + 拉高视口拍整页
 await evalIn(`S.probed = true; S.unlocked = CARS.map(c=>c.id); save(); renderGarage();`);
-await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 3100, deviceScaleFactor: 2, mobile: true });
 await wait(500);
 await shot('20-garage-all');
 

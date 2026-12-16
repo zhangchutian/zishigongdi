@@ -17,8 +17,8 @@ import edge_tts
 #   zh-CN-XiaoyiNeural       温柔少女，比 Xiaoxiao 更轻
 #   zh-CN-XiaoxiaoNeural     温柔女声（默认）
 VOICE = sys.argv[2] if len(sys.argv) > 2 else "zh-CN-XiaoxiaoNeural"
-# 语速别调太快也别太慢：主包 2 MB 上限，-10% 会到 2.05 MB，装不下
-RATE = sys.argv[3] if len(sys.argv) > 3 else "+10%"
+# 语速别调太快也别太慢：主包 2 MB 上限，降到 +10% 语音包就会超过预算
+RATE = sys.argv[3] if len(sys.argv) > 3 else "+20%"
 CONCURRENCY = 6
 RETRIES = 4
 

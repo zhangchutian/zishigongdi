@@ -56,6 +56,21 @@ const noStyle = uniqCls.filter(c => WXSS.indexOf('.' + c) < 0 && WXSS.indexOf('[
 check('运货组词的类名都有样式（' + uniqCls.length + ' 个类）', noStyle.length === 0, noStyle.join(', '));
 check('新增的运货样式在 wxss 里', ['haul-word', 'tile', 'cargo', 'cslot', 'truck'].every(c => WXSS.indexOf('.' + c) >= 0));
 
+console.log('\n=== 3b. 彩色车图 ===');
+check('车库和详情把 pic 传给模板', /pic: c\.pic \|\| ''/.test(JS) && /pic: car\.pic \|\| ''/.test(JS));
+check('五种车图槽都有条件分支和本地路径',
+  ['pendingCar.pic', 'card.pic', 'learn.car.pic', 'fixedCar.pic']
+    .every(x => WXML.indexOf('wx:if="{{' + x + '}}"') >= 0) && /src="\/images\/\{\{item\.pic\}\}"/.test(WXML));
+check('新图容器的尺寸和适配样式都在',
+  ['slot-pic', 'cardcar-pic', 'resume-pic', 'caremoji-pic', 'bigcar-pic'].every(c => WXSS.indexOf('.' + c) >= 0));
+check('车库没修的车也显示图案和真名、只挂小锁',
+  /<image wx:if="\{\{item\.pic\}\}" class="slot-pic"/.test(WXML) &&
+  /<view class="slot-name">\{\{item\.name\}\}<\/view>/.test(WXML) &&
+  /class="slot-lock"/.test(WXML) && WXML.indexOf('❔') < 0);
+check('没修的车不再整格变淡，卡通图在讲字页单独放大',
+  !/\.slot\.locked\s*\{[^}]*opacity/.test(WXSS) &&
+  /\.carline-art \.caremoji-pic\s*\{[^}]*width:\s*420rpx/.test(WXSS));
+
 console.log('\n=== 4. 存档字段 ===');
 check('默认存档带 haul 字段', /haulN:\s*0/.test(JS) && /haulLog:\s*\[\]/.test(JS) && /haul:\s*0/.test(JS));
 check('老存档缺字段时补上', /haulLog instanceof Array/.test(JS) && /typeof this\.store\.haulN !== 'number'/.test(JS));

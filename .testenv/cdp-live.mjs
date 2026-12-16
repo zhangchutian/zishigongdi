@@ -188,7 +188,7 @@ await shot('10-parent');
 // 车库
 await evalIn(`renderGarage()`);
 await wait(200);
-check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 56`));
+  check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 64`));
 check('车库分三段：车队/军工/恐龙', (await evalIn(`document.querySelectorAll('.gsect').length`)) === 3);
 check('军工 3 辆、恐龙 9 辆', await evalIn(`(()=>{const s=[...document.querySelectorAll('.gsect')];const t=s.map(x=>x.textContent.trim());const sq=x=>x.split(' ').join('');return t.some(x=>sq(x).includes('军工')&&x.includes('3'))&&t.some(x=>sq(x).includes('恐龙')&&x.includes('9'))})()`));
 await shot('11-garage');

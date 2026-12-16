@@ -1,5 +1,9 @@
 // 内核单测：直接 node 跑，不需要小程序环境
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 const require = createRequire(import.meta.url);
 const L = require('../miniprogram/utils/logic.js');
 const { CHARS, CARS, PROBE_POOL, ALL_CHARS } = require('../miniprogram/utils/data.js');
@@ -11,8 +15,8 @@ const check = (name, cond, extra) => {
 };
 
 console.log('\n=== 字表一致性 ===');
-check('168 个字', ALL_CHARS.length === 168, String(ALL_CHARS.length));
-check('56 辆车（含军工/恐龙）', CARS.length === 56, String(CARS.length));
+check('177 个字', ALL_CHARS.length === 177, String(ALL_CHARS.length));
+check('59 辆车（含军工/远古动物）', CARS.length === 59, String(CARS.length));
 check('每个字都有图（emoji 或 svg）',
   ALL_CHARS.every(c => CHARS[c].emoji || CHARS[c].svg));
 check('每个字都有读音和组词',
@@ -27,13 +31,21 @@ check('没有字被两辆车重复用',
 check('每个字的图都不一样（防止靠图猜）',
   new Set(ALL_CHARS.map(c => CHARS[c].emoji || 'svg:' + c)).size === ALL_CHARS.length,
   ALL_CHARS.map(c => CHARS[c].emoji || 'svg:' + c).filter((p, i, a) => a.indexOf(p) !== i).join(','));
+const carArtKey = c => c.pic ? 'pic:' + c.pic : (c.svg || c.emoji);
 check('每辆车的图标都不一样',
-  new Set(CARS.map(c => c.svg || c.emoji)).size === CARS.length,
-  CARS.map(c => c.svg || c.emoji).filter((p, i, a) => a.indexOf(p) !== i).join(','));
+  new Set(CARS.map(carArtKey)).size === CARS.length,
+  CARS.map(carArtKey).filter((p, i, a) => a.indexOf(p) !== i).join(','));
+const picCars = CARS.filter(c => c.pic);
+const imgDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'miniprogram', 'images');
+const picHashes = picCars.map(c => createHash('sha256').update(fs.readFileSync(path.join(imgDir, c.pic))).digest('hex'));
+check('28 辆卡通插画车都有各自的 PNG 文件，且画面互不重复',
+  picCars.length === 28 && new Set(picCars.map(c => c.pic)).size === 28 &&
+  picCars.every(c => fs.existsSync(path.join(imgDir, c.pic))) && new Set(picHashes).size === 28,
+  picCars.map(c => c.id + ':' + c.pic).join(','));
 check('车名不重复', new Set(CARS.map(c => c.name)).size === CARS.length);
 check('车的 id 不重复', new Set(CARS.map(c => c.id)).size === CARS.length);
-check('军工 3 辆、恐龙 9 辆都挂了分组',
-  CARS.filter(c => c.kind === 'army').length === 3 && CARS.filter(c => c.kind === 'dino').length === 9);
+check('军工 6 辆、远古动物 9 辆都挂了分组',
+  CARS.filter(c => c.kind === 'army').length === 6 && CARS.filter(c => c.kind === 'dino').length === 9);
 check('组词里带着这个字',
   ALL_CHARS.every(c => CHARS[c].word.indexOf(c) >= 0),
   ALL_CHARS.filter(c => CHARS[c].word.indexOf(c) < 0).join(','));
@@ -81,7 +93,7 @@ check('词表的两个字都在字表里',
 check('没有叠词（两张一模一样的卡片会让 4 岁以为自己点错了）',
   L.WORDS.every(x => x.a !== x.b),
   L.WORDS.filter(x => x.a === x.b).map(x => x.w).join(','));
-check('词表够用（这 168 个字能拼出 40 个以上的词）', L.WORDS.length >= 40, String(L.WORDS.length));
+check('词表够用（这 177 个字能拼出 40 个以上的词）', L.WORDS.length >= 40, String(L.WORDS.length));
 check('每个词都念得出来（录音的主人念的就是这个词）',
   L.WORDS.every(x => !!CHARS[x.owner] && (CHARS[x.owner].word || '') === x.w),
   L.WORDS.filter(x => !CHARS[x.owner] || CHARS[x.owner].word !== x.w)
@@ -121,7 +133,7 @@ check('全修好也有车可玩', !!L.nextCar(CARS, CARS.map(c => c.id)));
 console.log('\n=== 难度穿插 ===');
 const order = L.carOrder(CARS);
 const ids = order.map(c => c.id);
-check('56 辆车一辆不少、不重复', order.length === CARS.length && new Set(ids).size === CARS.length);
+check('59 辆车一辆不少、不重复', order.length === CARS.length && new Set(ids).size === CARS.length);
 check('不是原来的顺序（否则等于没做）',
   ids.slice(0, 8).join(',') !== CARS.slice(0, 8).map(c => c.id).join(','));
 /* 前 10 辆要"简单为主、但已经掺进几辆难的"：太均匀了孩子吃力，全简单又没挑战 */

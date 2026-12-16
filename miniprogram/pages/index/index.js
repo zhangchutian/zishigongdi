@@ -291,16 +291,16 @@ Page({
   },
 
   onGarage() {
-    // 56 辆车一坨铺下来没法看，按 车队 / 军工 / 恐龙 分段
+    // 59 辆车一坨铺下来没法看，按 车队 / 军工 / 远古动物 分段
     const groups = [
       { key: 'fleet', name: '车 队', cars: CARS.filter(c => !c.kind) },
       { key: 'army', name: '军 工', cars: CARS.filter(c => c.kind === 'army') },
-      { key: 'dino', name: '恐 龙', cars: CARS.filter(c => c.kind === 'dino') },
+      { key: 'dino', name: '远 古 动 物', cars: CARS.filter(c => c.kind === 'dino') },
     ].filter(g => g.cars.length);
 
     const garage = groups.map(g => {
       const cars = g.cars.map(c => ({
-        id: c.id, name: c.name, emoji: c.emoji,
+        id: c.id, name: c.name, emoji: c.emoji, pic: c.pic || '',
         got: this.store.unlocked.indexOf(c.id) >= 0,
         chars: c.chars,
       }));
@@ -326,7 +326,7 @@ Page({
     const wd = L.wordForCar(car, (this.store.done || []).concat(this.store.known || []));
     this.setData({
       view: 'card',
-      card: { id: car.id, name: car.name, emoji: car.emoji, chars: car.chars, word: wd ? wd.w : '' },
+      card: { id: car.id, name: car.name, emoji: car.emoji, pic: car.pic || '', chars: car.chars, word: wd ? wd.w : '' },
     });
   },
 

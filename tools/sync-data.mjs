@@ -19,6 +19,11 @@ function slice(startMarker, endMarker, label) {
 const charsSrc = slice('const CHARS = ', '\n};', 'CHARS') + '\n}';
 const carsSrc = slice('const CARS = ', '\n];', 'CARS') + '\n]';
 const probeSrc = slice('const PROBE_POOL = ', ';\n', 'PROBE_POOL');
+// 字的难易档也是字表的一部分；以前只同步了字/车/摸底，重跑会把小程序里的 DIFF 弄丢。
+const diffStart = html.indexOf('const DIFF1 = ');
+const diffEnd = html.indexOf('\n}', diffStart);
+if (diffStart < 0 || diffEnd < 0) throw new Error('找不到 DIFF1 / DIFF3 难易档');
+const diffSrc = html.slice(diffStart, diffEnd + 2);
 
 // 在 node 里跑一遍，确认语法正确且确实是我们要的东西
 const CHARS = new Function('return ' + charsSrc)();
@@ -43,6 +48,8 @@ const CARS = ${carsSrc};
 const PROBE_POOL = ${probeSrc};
 
 const ALL_CHARS = Object.keys(CHARS);
+
+${diffSrc}
 
 module.exports = { CHARS, CARS, PROBE_POOL, ALL_CHARS };
 `;

@@ -14,7 +14,8 @@
   <view class="prog"><view class="progbar" style="width:{{pct}}%"></view></view>
 
   <view class="resume" wx:if="{{pendingCar}}">
-    <text class="resume-emoji">{{pendingCar.emoji}}</text>
+    <image wx:if="{{pendingCar.pic}}" class="resume-pic" src="/images/{{pendingCar.pic}}" mode="aspectFit"/>
+    <text wx:else class="resume-emoji">{{pendingCar.emoji}}</text>
     <view class="resume-text">
       <view class="resume-title">上次没修完</view>
       <view class="resume-sub">{{pendingCar.name}} · 还差 {{pendingLeft}} 个字</view>
@@ -39,8 +40,10 @@
     <view class="grid">
       <view class="slot {{item.got ? '' : 'locked'}}" wx:for="{{sec.cars}}" wx:key="id"
             data-id="{{item.id}}" bindtap="onCarTap">
-        <view class="slot-emoji">{{item.got ? item.emoji : '❔'}}</view>
-        <view class="slot-name">{{item.got ? item.name : '还没修'}}</view>
+        <view wx:if="{{!item.got}}" class="slot-lock">🔒</view>
+        <image wx:if="{{item.pic}}" class="slot-pic" src="/images/{{item.pic}}" mode="aspectFit"/>
+        <view wx:else class="slot-emoji">{{item.emoji}}</view>
+        <view class="slot-name">{{item.name}}</view>
         <view class="slot-chars">
           <text class="mini" wx:for="{{item.chars}}" wx:for-item="ch" wx:key="*this">{{ch}}</text>
         </view>
@@ -53,7 +56,8 @@
 
 <!-- ============ 车库详情卡 ============ -->
 <view class="screen" wx:if="{{view === 'card'}}">
-  <view class="cardcar">{{card.emoji}}</view>
+  <image wx:if="{{card.pic}}" class="cardcar-pic" src="/images/{{card.pic}}" mode="aspectFit"/>
+  <view wx:else class="cardcar">{{card.emoji}}</view>
   <view class="h1">{{card.name}}</view>
   <view class="parts">
     <text class="part on" wx:for="{{card.chars}}" wx:key="*this" data-c="{{item}}" bindtap="onCardChar">{{item}}</text>
@@ -106,8 +110,9 @@
 <!-- ============ 讲字 ============ -->
 <view class="screen" wx:if="{{view === 'learn'}}">
   <view class="tag">{{learn.car.name}}缺零件了</view>
-  <view class="carline">
-    <text class="caremoji">{{learn.car.emoji}}</text>
+  <view class="carline{{learn.car.pic ? ' carline-art' : ''}}">
+    <image wx:if="{{learn.car.pic}}" class="caremoji-pic" src="/images/{{learn.car.pic}}" mode="aspectFit"/>
+    <text wx:else class="caremoji">{{learn.car.emoji}}</text>
     <view class="parts">
       <text class="part {{item.on ? 'on' : ''}}" wx:for="{{learn.parts}}" wx:key="c">{{item.c}}</text>
     </view>
@@ -165,7 +170,8 @@
 <!-- ============ 车修好了 ============ -->
 <view class="screen" wx:if="{{view === 'fixed'}}">
   <view class="tag">修好了</view>
-  <view class="bigcar">{{fixedCar.emoji}}</view>
+  <image wx:if="{{fixedCar.pic}}" class="bigcar-pic" src="/images/{{fixedCar.pic}}" mode="aspectFit"/>
+  <view wx:else class="bigcar">{{fixedCar.emoji}}</view>
   <view class="h1">{{fixedCar.name}} 开 走 啦</view>
   <view class="parts" style="justify-content:center;margin:10rpx 0 20rpx">
     <text class="part on" wx:for="{{fixedCar.chars}}" wx:key="*this">{{item}}</text>

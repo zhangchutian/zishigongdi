@@ -2,12 +2,12 @@
 // 为什么预录：小程序没有 speechSynthesis，用它自带的同声传译插件需要你在
 // 微信公众平台里"添加插件"，而预录音频不需要任何后台配置，断网也能响。
 //
-// 体积账（168 字）：每个字只留一条"土，泥土"，
-//   单条约 7 KB × 168 ≈ 1.2 MB，加上十几条提示语，主包放得下（上限 2 MB）。
+// 体积账（177 字）：每个字只留一条"土，泥土"，
+//   单条约 9 KB × 177 ≈ 1.6 MB，加上提示语，主包放得下（上限 2 MB）。
 //   如果给每题再单独录一条短音，总数会到 2.9 MB，超限，得改分包——先不折腾。
 //
 // 用法： node tools/gen-audio.mjs
-//   换声音：node tools/gen-audio.mjs --voice=zh-CN-XiaoshuangNeural --rate=+10%
+//   换声音：node tools/gen-audio.mjs --voice=zh-CN-XiaoshuangNeural --rate=+20%
 //   （语音包按文件名存在就跳过，换声音要先删掉 miniprogram/audio/ 里的旧文件）
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,7 @@ const arg = (k, d) => {
   return hit ? hit.slice(k.length + 3) : d;
 };
 const VOICE = arg('voice', 'zh-CN-XiaoxiaoNeural');
-const RATE = arg('rate', '+10%');
+const RATE = arg('rate', '+20%');
 
 const manifest = path.join(ROOT, 'tools', '.audio-manifest.json');
 fs.writeFileSync(manifest, JSON.stringify({ out: OUT, jobs }, null, 2), 'utf8');

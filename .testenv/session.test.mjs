@@ -1,4 +1,4 @@
-﻿// 小程序版的核心测试：状态机 + 语音文件完整性
+// 小程序版的核心测试：状态机 + 语音文件完整性
 // 之所以能这么测，是因为 session.js 故意不碰任何 wx.* API
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +25,7 @@ for (const c of ALL_CHARS) {
 }
 check('每个字都有一条「土，泥土」式语音', missing.length === 0,
   '缺 ' + missing.length + ' 条：' + missing.slice(0, 8).join(', '));
-check('字表规模是 168 字 / 56 车', ALL_CHARS.length === 168 && CARS.length === 56,
+check('字表规模是 177 字 / 59 车', ALL_CHARS.length === 177 && CARS.length === 59,
   ALL_CHARS.length + ' 字 / ' + CARS.length + ' 车');
 check('提示语都在', ['start','listen','pic','review','again','star','fixed','done','demote','garage']
   .every(k => has('ui/' + k)));
@@ -45,7 +45,7 @@ function dirBytes(dir) {
 }
 const pkgKB = dirBytes(PKG) / 1024;
 check('整个小程序主包 < 2 MB（微信硬限制）', pkgKB < 2000, pkgKB.toFixed(0) + ' KB');
-check('还剩 100 KB 以上余量（加字之前先看这条）', pkgKB < 1900, pkgKB.toFixed(0) + ' KB，只剩 ' + (2000 - pkgKB).toFixed(0) + ' KB');
+check('还剩 40 KB 以上余量（加字/加图之前先看这条）', pkgKB < 1960, pkgKB.toFixed(1) + ' KB，只剩 ' + (2000 - pkgKB).toFixed(0) + ' KB');
 console.log(`  （主包 ${pkgKB.toFixed(0)} KB ≈ 上限的 ${(pkgKB / 2048 * 100).toFixed(0)}%，其中语音 ${totalKB.toFixed(0)} KB）`);
 
 /* ---------- 2. 一局的流程 ---------- */

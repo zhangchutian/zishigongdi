@@ -1,6 +1,6 @@
 /* 自动生成，不要手改。来源：web/index.html
    重新生成：node tools/sync-data.mjs
-   字 168 个 / 车 56 辆 / 摸底库 24 字 */
+   字 177 个 / 车 59 辆 / 摸底库 24 字 */
 
 const CHARS = {
   /* 数字 */
@@ -192,6 +192,16 @@ const CHARS = {
   '龟': {py:'guī',   emoji:'🐢', word:'乌龟',   anim:'drive'},
   '蛇': {py:'shé',   emoji:'🐍', word:'小蛇',   anim:'sway'},
   '洞': {py:'dòng',  emoji:'🕳️', word:'山洞',   anim:'pulse'},
+  /* —— 军工新车上的字 —— */
+  '兵': {py:'bīng',  emoji:'🪖', word:'士兵', anim:'bounce'},
+  '盾': {py:'dùn',   svg:'<svg class="pic-svg" viewBox="0 0 100 100"><path d="M50 10L84 23V49C84 69 68 85 50 92 32 85 16 69 16 49V23Z" fill="#6ea6dd" stroke="#28527a" stroke-width="5" stroke-linejoin="round"/><path d="M50 16L78 27V49C78 65 66 78 50 85Z" fill="#9dcdf4" opacity=".8"/><path d="M50 28l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2Z" fill="#fff3c4" stroke="#28527a" stroke-width="3" stroke-linejoin="round"/></svg>', word:'盾牌', anim:'pulse'},
+  '枪': {py:'qiāng', emoji:'🔫', word:'水枪', anim:'pulse'},
+  '升': {py:'shēng', emoji:'📈', word:'上升', anim:'rise'},
+  '降': {py:'jiàng', emoji:'🪂', word:'降落', anim:'drop'},
+  '桨': {py:'jiǎng', emoji:'🛶', word:'船桨', anim:'swing'},
+  '战': {py:'zhàn',  emoji:'⚔️', word:'战车', anim:'shake'},
+  '斗': {py:'dòu',   emoji:'🥊', word:'战斗', anim:'shake'},
+  '鹰': {py:'yīng',  emoji:'🦅', word:'老鹰', anim:'float'},
 };
 
 const CARS = [
@@ -208,9 +218,9 @@ const CARS = [
   {id:'suv',    name:'越野车',  emoji:'🚙', chars:['上','下','高']},
   /* —— 自然 / 天气 —— */
   {id:'dig', name:'挖掘机', chars:['挖','土','石'],
-   svg:'<svg class="car-svg" viewBox="4 24 92 64"> <rect x="10" y="68" width="56" height="16" rx="8" fill="#454a52"/> <circle cx="22" cy="76" r="4" fill="#6a707a"/><circle cx="36" cy="76" r="4" fill="#6a707a"/> <circle cx="50" cy="76" r="4" fill="#6a707a"/> <rect x="34" y="56" width="34" height="12" rx="4" fill="#f2c14e"/> <rect x="40" y="34" width="26" height="24" rx="6" fill="#e0a43c"/> <rect x="45" y="39" width="16" height="12" rx="2" fill="#bfe3f5"/> <line x1="53" y1="39" x2="53" y2="51" stroke="#e0a43c" stroke-width="2"/> <path d="M66 52l14-13" stroke="#e0a43c" stroke-width="9" stroke-linecap="round"/> <path d="M80 39l8 9" stroke="#e0a43c" stroke-width="7" stroke-linecap="round"/> <circle cx="80" cy="39" r="4" fill="#c98c2c"/> <path d="M85 44l10-2-1 11-9 1z" fill="#8c8f96" stroke="#6f7379" stroke-width="1"/> <path d="M87 56l1 3M91 56v3M94 54l-1 3" stroke="#8c8f96" stroke-width="2"/> </svg>'},
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>挖掘机</title> <ellipse cx="63" cy="88" rx="30" ry="5" fill="#e8c48a" opacity=".55"/> <path d="M76 86c3-7 12-10 21-7v9H76z" fill="#d89b54" stroke="#6e4a25" stroke-width="2.4"/> <path d="M84 82l3-4M89 81l3-4" stroke="#b77a3a" stroke-width="2" opacity=".7"/> <rect x="8" y="70" width="58" height="18" rx="9" fill="#3f5158" stroke="#243239" stroke-width="2.8"/> <rect x="14" y="75" width="46" height="8" rx="4" fill="#6e8790" opacity=".75"/> <circle cx="22" cy="79" r="5" fill="#1f2c32"/><circle cx="37" cy="79" r="5" fill="#1f2c32"/><circle cx="52" cy="79" r="5" fill="#1f2c32"/> <circle cx="22" cy="79" r="1.8" fill="#a8c2cb"/><circle cx="37" cy="79" r="1.8" fill="#a8c2cb"/><circle cx="52" cy="79" r="1.8" fill="#a8c2cb"/> <rect x="27" y="47" width="37" height="25" rx="9" fill="#f6b93b" stroke="#6e4a21" stroke-width="2.8"/> <path d="M28 62h34" stroke="#d99322" stroke-width="2.2"/> <rect x="31" y="49" width="21" height="15" rx="4" fill="#bde8f7" stroke="#5d4a33" stroke-width="2.2"/> <circle cx="43" cy="58" r="3.6" fill="#ffe0a3" stroke="#5d4a33" stroke-width="1.5"/><circle cx="43" cy="58" r="1.2" fill="#3d3024"/> <rect x="57" y="52" width="5" height="12" rx="2" fill="#d99322"/> <path d="M55 56L77 25" stroke="#6e4a21" stroke-width="13"/><path d="M55 56L77 25" stroke="#f6b93b" stroke-width="8"/> <path d="M78 26L90 42" stroke="#6e4a21" stroke-width="12"/><path d="M78 26L90 42" stroke="#f6b93b" stroke-width="7"/> <circle cx="62" cy="47" r="3.6" fill="#8a5b22" stroke="#4e3319" stroke-width="1.6"/> <circle cx="84" cy="31" r="3.6" fill="#8a5b22" stroke="#4e3319" stroke-width="1.6"/> <path d="M85 40L97 43L95 62Q86 68 78 60L83 52Z" fill="#8fa0a8" stroke="#3c4b52" stroke-width="2.8"/> <path d="M81 62l3 6M85 63l3 7M90 64l2 6M94 61l1 6" stroke="#50616a" stroke-width="3.2"/> <path d="M63 63L75 64" stroke="#b9d3dc" stroke-width="2.2"/> </svg>'},
   {id:'water', name:'洒水车', chars:['水','雨','雪'],
-   svg:'<svg class="car-svg" viewBox="4 26 92 62"> <rect x="8" y="62" width="80" height="9" rx="4" fill="#4a4f58"/> <rect x="10" y="46" width="23" height="20" rx="5" fill="#f2c14e"/> <rect x="14" y="50" width="15" height="9" rx="2" fill="#bfe3f5"/> <rect x="32" y="38" width="54" height="28" rx="13" fill="#7fc4e8"/> <rect x="32" y="54" width="54" height="5" rx="2.5" fill="#5aa9d1"/> <circle cx="25" cy="74" r="7" fill="#454a52"/><circle cx="25" cy="74" r="2.6" fill="#9aa1ab"/> <circle cx="70" cy="74" r="7" fill="#454a52"/><circle cx="70" cy="74" r="2.6" fill="#9aa1ab"/> <path d="M83 50q7 4 7 11M88 42q9 7 9 19" stroke="#8ed0ee" stroke-width="3.4" stroke-linecap="round" fill="none"/> </svg>'},
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>洒水车</title> <ellipse cx="50" cy="86" rx="40" ry="5" fill="#b8dce8" opacity=".65"/> <rect x="8" y="64" width="82" height="11" rx="5" fill="#475760" stroke="#26353d" stroke-width="2.5"/> <rect x="10" y="41" width="27" height="29" rx="8" fill="#f7bf3f" stroke="#6b451b" stroke-width="2.8"/> <path d="M13 50h21v13H13z" fill="#bde8f7" stroke="#5b472f" stroke-width="2.2"/> <circle cx="28" cy="67" r="3" fill="#fff2ae" stroke="#6b451b" stroke-width="1.5"/> <rect x="33" y="31" width="55" height="38" rx="18" fill="#5bc0e9" stroke="#22596e" stroke-width="2.8"/> <path d="M37 45c9-8 30-8 47 0" fill="none" stroke="#b6ebfb" stroke-width="3.2" stroke-linecap="round"/> <path d="M38 61h44" stroke="#3496c2" stroke-width="3.5" stroke-linecap="round"/> <path d="M58 52c0-7 4-11 6-15 3 4 7 8 7 15 0 4-3 6-6.5 6S58 56 58 52z" fill="#e9fbff" stroke="#2e7e9f" stroke-width="1.8"/> <circle cx="65" cy="43" r="2.5" fill="#e9fbff" stroke="#2e7e9f" stroke-width="1.5"/> <circle cx="25" cy="75" r="8.5" fill="#2e3c44" stroke="#16232a" stroke-width="2"/><circle cx="25" cy="75" r="3.2" fill="#e0b85d"/> <circle cx="72" cy="75" r="8.5" fill="#2e3c44" stroke="#16232a" stroke-width="2"/><circle cx="72" cy="75" r="3.2" fill="#e0b85d"/> <path d="M85 55c7 2 10 7 10 15" fill="none" stroke="#45aede" stroke-width="3.4" stroke-linecap="round"/> <path d="M76 52c9 1 15 4 18 10" fill="none" stroke="#80d3f1" stroke-width="3" stroke-linecap="round"/> <circle cx="90" cy="76" r="2.6" fill="#5cc6ee"/><circle cx="94" cy="68" r="2" fill="#5cc6ee"/><circle cx="82" cy="70" r="2" fill="#5cc6ee"/> </svg>'},
   {id:'fire',   name:'消防车',  emoji:'🚒', chars:['火','电','灯']},
   {id:'train',  name:'小火车',  emoji:'🚂', chars:['日','月','天']},
   {id:'plane',  name:'大飞机',  emoji:'✈️', chars:['云','风','星']},
@@ -219,74 +229,100 @@ const CARS = [
   {id:'truck',  name:'大货车',  emoji:'🚚', chars:['木','花','草']},
   {id:'pickup', name:'皮卡车',  emoji:'🛻', chars:['叶','田','果']},
   /* —— 动物园系列 —— */
-  {id:'zoo',    name:'动物园车', emoji:'🚍', chars:['牛','羊','马']},
-  {id:'zootrain',name:'动物专列',emoji:'🚄', chars:['猪','狗','猫']},
-  {id:'zoosub', name:'动物地铁', emoji:'🚇', chars:['鸡','鸭','鱼']},
-  {id:'zoocable',name:'动物缆车',emoji:'🚡', chars:['鸟','虫','兔']},
+  {id:'zoo', name:'动物园车', emoji:'🚍', chars:['牛','羊','马'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>动物园车</title> <ellipse cx="50" cy="90" rx="40" ry="5" fill="#ead3a3" opacity=".65"/> <path d="M68 34V18c0-4 3-7 7-7s7 3 7 7v14" fill="#ffd36b" stroke="#6b451b" stroke-width="2.6"/> <path d="M72 14V8M80 14V8" stroke="#6b451b" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="7" r="2.5" fill="#8c5d26"/><circle cx="80" cy="7" r="2.5" fill="#8c5d26"/> <ellipse cx="75" cy="21" rx="10" ry="8" fill="#ffd36b" stroke="#6b451b" stroke-width="2.6"/> <path d="M78 19c3 3 3 5 1 6-2 0-3-2-3-5M72 22c2 2 4 2 6 0" fill="none" stroke="#6b451b" stroke-width="1.8" stroke-linecap="round"/><circle cx="80" cy="20" r="1.3" fill="#3d2b17"/> <circle cx="69" cy="24" r="2.8" fill="#e7a13c"/><circle cx="81" cy="26" r="2.4" fill="#e7a13c"/> <path d="M64 21l4-7 4 5M74 16l5-7 4 5" fill="#c98932" stroke="#6b451b" stroke-width="1.6" stroke-linejoin="round"/> <rect x="7" y="29" width="86" height="49" rx="15" fill="#ffd166" stroke="#6b451b" stroke-width="2.9"/> <path d="M11 64h78v6c0 4-3 7-8 7H20c-5 0-9-3-9-7z" fill="#67c7a3"/> <rect x="13" y="36" width="24" height="19" rx="5" fill="#c6edfb" stroke="#4a3c2a" stroke-width="2.3"/> <rect x="42" y="36" width="20" height="19" rx="5" fill="#c6edfb" stroke="#4a3c2a" stroke-width="2.3"/> <rect x="67" y="36" width="20" height="19" rx="5" fill="#c6edfb" stroke="#4a3c2a" stroke-width="2.3"/> <path d="M20 46c3-5 8-6 12-2M48 44c2-4 6-4 8 0" fill="none" stroke="#8cd8f0" stroke-width="2" stroke-linecap="round"/> <path d="M60 36l5 19M70 36l4 19" stroke="#4a3c2a" stroke-width="2.3"/> <circle cx="23" cy="55" r="5" fill="#fff5de" stroke="#6b451b" stroke-width="1.5"/><circle cx="23" cy="55" r="2.2" fill="#a3653c"/> <circle cx="37" cy="55" r="2.6" fill="#a3653c"/><circle cx="41" cy="55" r="2.6" fill="#a3653c"/><circle cx="18" cy="52" r="2.4" fill="#a3653c"/><circle cx="21" cy="50" r="2.4" fill="#a3653c"/><circle cx="26" cy="50" r="2.4" fill="#a3653c"/><circle cx="29" cy="52" r="2.4" fill="#a3653c"/> <path d="M10 61h81" stroke="#6b451b" stroke-width="2" opacity=".55"/> <circle cx="27" cy="77" r="9.5" fill="#2f3b40" stroke="#182326" stroke-width="2.2"/><circle cx="27" cy="77" r="3.8" fill="#f0d28a"/> <circle cx="73" cy="77" r="9.5" fill="#2f3b40" stroke="#182326" stroke-width="2.2"/><circle cx="73" cy="77" r="3.8" fill="#f0d28a"/> <circle cx="55" cy="11" r="2" fill="#ffb84d"/><circle cx="60" cy="15" r="1.5" fill="#ffb84d"/> </svg>'},
+  {id:'zootrain', name:'动物专列', emoji:'🚄', chars:['猪','狗','猫'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>动物专列</title> <path d="M86 57c9-1 13-8 9-16-2-4-9-3-8 2 1 4 6 4 7 1" fill="none" stroke="#5e3818" stroke-width="10" stroke-linecap="round"/> <path d="M86 57c9-1 13-8 9-16-2-4-9-3-8 2 1 4 6 4 7 1" fill="none" stroke="#ff9b3e" stroke-width="6.2" stroke-linecap="round"/> <path d="M2 89h96" stroke="#4d5e69" stroke-width="3.4" stroke-linecap="round"/> <path d="M13 94h12M42 94h12M72 94h12" stroke="#73848e" stroke-width="3.2" stroke-linecap="round"/> <circle cx="38" cy="76" r="8.2" fill="#2f383c" stroke="#171f22" stroke-width="2.2"/><circle cx="38" cy="76" r="3.4" fill="#f1ca68"/><circle cx="69" cy="76" r="8.2" fill="#2f383c" stroke="#171f22" stroke-width="2.2"/><circle cx="69" cy="76" r="3.4" fill="#f1ca68"/> <path d="M10 49c5-11 19-16 37-16h37c8 0 13 6 13 13v18c0 8-6 13-15 13H24C14 77 8 71 8 62c0-5 0-9 2-13z" fill="#ffab48" stroke="#5e3818" stroke-width="2.9"/> <path d="M54 34c-5 8-5 18 1 27 5-7 8-17 7-27zM68 34c-4 8-3 17 3 24 3-7 5-16 3-24zM17 47c6-8 15-10 24-9-12 0-18 7-18 18-4-2-7-5-6-9z" fill="#9a5524"/> <circle cx="28" cy="31" r="10" fill="#ff9b3e" stroke="#5e3818" stroke-width="2.8"/><circle cx="28" cy="31" r="5.5" fill="#ffc18a"/> <circle cx="48" cy="32" r="9" fill="#ff9b3e" stroke="#5e3818" stroke-width="2.8"/><circle cx="48" cy="32" r="4.8" fill="#ffc18a"/> <rect x="55" y="40" width="16" height="19" rx="5" fill="#d8f1fb" stroke="#4a3c2a" stroke-width="2.2"/> <rect x="76" y="40" width="14" height="19" rx="5" fill="#d8f1fb" stroke="#4a3c2a" stroke-width="2.2"/> <path d="M59 44l5 8M80 44l4 8" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/> <ellipse cx="24" cy="59" rx="16" ry="14" fill="#fff3df" stroke="#5e3818" stroke-width="2.5"/> <circle cx="29" cy="51" r="6.4" fill="#fff8df" stroke="#5e3818" stroke-width="2"/><circle cx="29.8" cy="51.6" r="3.3" fill="#293b30"/><circle cx="30.7" cy="50.5" r="1.1" fill="#fff"/> <path d="M8 55c-4-3-3-8 0-10 3 3 4 7 3 11z" fill="#3b2d28"/><path d="M12 62c6 5 14 6 21 3" fill="none" stroke="#5e3818" stroke-width="2.2" stroke-linecap="round"/> <path d="M10 60l-8 2M11 64l-7 5M38 61l7 2M38 65l7 4" stroke="#5e3818" stroke-width="1.8" stroke-linecap="round"/> <path d="M25 67l4 4 4-4" fill="#e8757a"/> </svg>'},
+  {id:'zoosub', name:'动物地铁', emoji:'🚇', chars:['鸡','鸭','鱼'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>动物地铁</title> <path d="M7 90V50C7 26 27 6 50 6s43 20 43 44v40z" fill="#dff4fc" stroke="#8dc5da" stroke-width="2.5"/> <path d="M7 71c10 4 18 1 25-3M93 63c-8 5-15 5-22 1" fill="none" stroke="#b7e1f2" stroke-width="2.4" stroke-linecap="round"/> <path d="M4 91h92" stroke="#3f5560" stroke-width="4" stroke-linecap="round"/><path d="M14 96h72" stroke="#8195a0" stroke-width="2.5" stroke-linecap="round"/> <circle cx="30" cy="28" r="11" fill="#293338" stroke="#151f23" stroke-width="2.2"/><circle cx="70" cy="28" r="11" fill="#293338" stroke="#151f23" stroke-width="2.2"/> <circle cx="30" cy="28" r="5.5" fill="#ffb7c1"/><circle cx="70" cy="28" r="5.5" fill="#ffb7c1"/> <rect x="15" y="24" width="70" height="60" rx="19" fill="#5dc3ae" stroke="#1e5148" stroke-width="2.9"/> <path d="M19 40c12-10 49-10 62 0" fill="none" stroke="#b3eee0" stroke-width="2.8" stroke-linecap="round"/> <rect x="38" y="48" width="24" height="11" rx="4" fill="#ffd166" stroke="#204d44" stroke-width="2.1"/> <path d="M44 53h12" stroke="#6e5320" stroke-width="2.2" stroke-linecap="round"/> <ellipse cx="50" cy="62" rx="28" ry="22" fill="#fffaf0" stroke="#1e5148" stroke-width="2.5"/> <ellipse cx="37" cy="58" rx="10" ry="12" fill="#293338"/><ellipse cx="63" cy="58" rx="10" ry="12" fill="#293338"/> <circle cx="38" cy="58" r="4.1" fill="#fffdf5"/><circle cx="62" cy="58" r="4.1" fill="#fffdf5"/><circle cx="39" cy="58.6" r="2" fill="#1f2a29"/><circle cx="61" cy="58.6" r="2" fill="#1f2a29"/><circle cx="38.2" cy="57.6" r=".8" fill="#fff"/><circle cx="60.2" cy="57.6" r=".8" fill="#fff"/> <ellipse cx="50" cy="68" rx="5.2" ry="3.7" fill="#293338"/> <path d="M50 72c0 4-4 6-8 5M50 72c0 4 4 6 8 5" fill="none" stroke="#293338" stroke-width="2.2" stroke-linecap="round"/> <circle cx="28" cy="67" r="3.8" fill="#ff9aa7" opacity=".65"/><circle cx="72" cy="67" r="3.8" fill="#ff9aa7" opacity=".65"/> <circle cx="25" cy="77" r="3.2" fill="#ffe17a" stroke="#1e5148" stroke-width="1.8"/><circle cx="75" cy="77" r="3.2" fill="#ffe17a" stroke="#1e5148" stroke-width="1.8"/> <path d="M30 83h40" stroke="#2c7468" stroke-width="3.2" stroke-linecap="round"/> <path d="M13 50l4 8M87 50l-4 8" stroke="#3c9484" stroke-width="2.4" stroke-linecap="round"/> </svg>'},
+  {id:'zoocable', name:'动物缆车', emoji:'🚡', chars:['鸟','虫','兔'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>动物缆车</title> <path d="M2 20Q50 7 98 15" fill="none" stroke="#4b5961" stroke-width="3" stroke-linecap="round"/> <circle cx="50" cy="15" r="6" fill="#ffd166" stroke="#31434b" stroke-width="2.4"/><circle cx="50" cy="15" r="2.2" fill="#50656f"/> <path d="M50 21V31" stroke="#31434b" stroke-width="3.4"/><path d="M41 32l9-9 9 9" fill="none" stroke="#31434b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/> <ellipse cx="26" cy="56" rx="16" ry="21" fill="#7faabd" stroke="#2f4f60" stroke-width="2.8"/><ellipse cx="26" cy="56" rx="9" ry="14" fill="#c1e0eb"/> <ellipse cx="74" cy="56" rx="16" ry="21" fill="#7faabd" stroke="#2f4f60" stroke-width="2.8"/><ellipse cx="74" cy="56" rx="9" ry="14" fill="#c1e0eb"/> <rect x="29" y="29" width="42" height="54" rx="21" fill="#a6c8d8" stroke="#2f4f60" stroke-width="2.9"/> <path d="M34 34c11-5 21-5 32 0" fill="none" stroke="#d9eff7" stroke-width="3" stroke-linecap="round" opacity=".8"/> <circle cx="41" cy="52" r="5.2" fill="#fff8df" stroke="#2f4f60" stroke-width="2"/><circle cx="59" cy="52" r="5.2" fill="#fff8df" stroke="#2f4f60" stroke-width="2"/><circle cx="42.2" cy="52.7" r="2.5" fill="#253b44"/><circle cx="58" cy="52.7" r="2.5" fill="#253b44"/><circle cx="41.4" cy="51.7" r=".9" fill="#fff"/><circle cx="57.2" cy="51.7" r=".9" fill="#fff"/> <circle cx="34" cy="61" r="4.2" fill="#ff9da6" opacity=".65"/><circle cx="66" cy="61" r="4.2" fill="#ff9da6" opacity=".65"/> <path d="M46 53c3 3 5 3 8 0" fill="none" stroke="#2f4f60" stroke-width="2" stroke-linecap="round"/> <path d="M50 74c-2 10 4 17 14 15 6-1 7-8 2-9" fill="none" stroke="#2f4f60" stroke-width="12" stroke-linecap="round"/> <path d="M50 74c-2 10 4 17 14 15 6-1 7-8 2-9" fill="none" stroke="#a6c8d8" stroke-width="7.4" stroke-linecap="round"/> <path d="M59 77l3-1M64 82l3-1" stroke="#668fa2" stroke-width="1.8" stroke-linecap="round"/> <path d="M38 70c-4 2-7 5-8 9 4 0 7-2 10-5zM62 70c4 2 7 5 8 9-4 0-7-2-10-5z" fill="#fff2d1" stroke="#2f4f60" stroke-width="2" stroke-linejoin="round"/> <path d="M27 84h46" stroke="#6c95a8" stroke-width="3" stroke-linecap="round"/> <circle cx="24" cy="33" r="2.4" fill="#fff" opacity=".65"/><circle cx="79" cy="72" r="2.6" fill="#fff" opacity=".55"/> </svg>'},
   /* —— 吃的 —— */
-  {id:'ship',   name:'大轮船',  emoji:'🚢', chars:['米','饭','蛋']},
+  {id:'ship', name:'大货轮', chars:['米','饭','蛋'],
+   pic:'cars/ship.png'},
   {id:'speed',  name:'小汽艇',  emoji:'🚤', chars:['瓜','糖','菜']},
   /* —— 家里的东西 —— */
-  {id:'tram',   name:'有轨电车', emoji:'🚋', chars:['车','门','窗']},
-  {id:'cruise', name:'大游轮',  emoji:'🛳️', chars:['床','书','笔']},
-  {id:'ferry',  name:'渡轮',    emoji:'⛴️', chars:['衣','帽','鞋']},
+  {id:'tram', name:'有轨电车', chars:['车','门','窗'],
+   pic:'cars/tram.png'},
+  {id:'cruise', name:'大帆船', chars:['床','书','笔'],
+   pic:'cars/cruise.png'},
+  {id:'ferry', name:'热气球', chars:['衣','帽','鞋'],
+   pic:'cars/ferry.png'},
   {id:'rope',   name:'索道车',  emoji:'🚠', chars:['伞','球','碗']},
-  {id:'commute',name:'通勤车',  emoji:'🚆', chars:['勺','杯','钟']},
+  {id:'commute', name:'地铁', chars:['勺','杯','钟'],
+   pic:'cars/commute.png'},
   /* —— 路上 / 颜色 / 动作 —— */
-  {id:'sky',    name:'小飞机',  emoji:'🛩️', chars:['路','桥','船']},
-  {id:'view',   name:'观光缆车', emoji:'🚟', chars:['红','黄','蓝']},
-  {id:'rail',   name:'轻轨',    emoji:'🚈', chars:['白','黑','开']},
+  {id:'sky', name:'小飞机', chars:['路','桥','船'],
+   pic:'cars/sky.png'},
+  {id:'view', name:'观光缆车', emoji:'🚟', chars:['红','黄','蓝'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>观光缆车</title> <circle cx="50" cy="51" r="44" fill="#dff3ff"/> <circle cx="77" cy="24" r="8" fill="#ffe07a"/> <path d="M4 88L29 59L44 75L61 55L96 88Z" fill="#b7ddcb" stroke="#5a927c" stroke-width="2.4"/> <path d="M4 89c12-8 24-8 36-1s24 6 36-2 15-5 20-3v12H4z" fill="#79c794" stroke="#418366" stroke-width="2.5"/> <path d="M3 19Q48 10 97 17" fill="none" stroke="#4e636e" stroke-width="3.2" stroke-linecap="round"/> <circle cx="48" cy="14" r="6" fill="#ffd166" stroke="#3e4e57" stroke-width="2.4"/><circle cx="48" cy="14" r="2.2" fill="#4e636e"/> <path d="M48 20V30" stroke="#3e4e57" stroke-width="3.2"/><path d="M39 31h18" stroke="#3e4e57" stroke-width="3" stroke-linecap="round"/> <rect x="19" y="31" width="62" height="45" rx="12" fill="#ed5b4f" stroke="#6b241e" stroke-width="2.9"/> <path d="M19 42c0-6 5-11 12-11h38c7 0 12 5 12 11v8H19z" fill="#ffd166" stroke="#6b241e" stroke-width="2.9"/> <rect x="25" y="42" width="15" height="19" rx="5" fill="#c1ecfb" stroke="#6b241e" stroke-width="2.2"/> <rect x="43" y="42" width="15" height="19" rx="5" fill="#c1ecfb" stroke="#6b241e" stroke-width="2.2"/> <rect x="61" y="42" width="14" height="19" rx="5" fill="#c1ecfb" stroke="#6b241e" stroke-width="2.2"/> <path d="M28 57l6-9M46 57l6-9M64 57l5-8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/> <path d="M21 66h58" stroke="#b93830" stroke-width="2.4"/><path d="M30 76h40" stroke="#ffb2aa" stroke-width="3" stroke-linecap="round"/> <circle cx="34" cy="69" r="2.4" fill="#ffe17a"/><circle cx="67" cy="69" r="2.4" fill="#ffe17a"/> </svg>'},
+  {id:'rail', name:'轻轨', chars:['白','黑','开'],
+   pic:'cars/rail.png'},
   {id:'bike',   name:'自行车',  emoji:'🚲', chars:['关','走','跑']},
-  {id:'moto',   name:'摩托车',  emoji:'🏍️', chars:['飞','看','听']},
+  {id:'moto', name:'摩托车', chars:['飞','看','听'],
+   pic:'cars/moto.png'},
   {id:'race',   name:'赛车',    emoji:'🏎️', chars:['吃','喝','睡']},
   /* —— 时间 / 快慢 / 前后 —— */
-  {id:'tram2',  name:'电车',    emoji:'🚎', chars:['早','晚','快']},
+  {id:'tram2', name:'无轨电车', chars:['早','晚','快'],
+   pic:'cars/tram2.png'},
   {id:'skate',  name:'滑板车',  emoji:'🛴', chars:['板','滑','慢']},
   /* —— 身上 / 心情 —— */
-  {id:'patrol', name:'巡逻车',  emoji:'🚔', chars:['腿','脚','脸']},
-  {id:'ride',   name:'网约车',  emoji:'🚖', chars:['好','笑','哭']},
+  {id:'patrol', name:'拖拉机', chars:['腿','脚','脸'],
+   pic:'cars/patrol.png'},
+  {id:'ride', name:'老爷车', chars:['好','笑','哭'],
+   pic:'cars/ride.png'},
   /* —— 吃的 / 自然 —— */
-  {id:'sedan',  name:'小轿车',  emoji:'🚘', chars:['面','肉','豆']},
-  {id:'tram3',  name:'小电车',  emoji:'🚊', chars:['饼','桃','梨']},
+  {id:'sedan', name:'小轿车', chars:['面','肉','豆'],
+   pic:'cars/sedan.png'},
+  {id:'tram3', name:'电动车', chars:['饼','桃','梨'],
+   pic:'cars/tram3.png'},
   {id:'offroad',name:'踏板车',  emoji:'🛵', chars:['冰','沙','岛']},
-  {id:'bullet', name:'高速列车',emoji:'🚅', chars:['雾','虹','芽']},
+  {id:'bullet', name:'高速列车', chars:['雾','虹','芽'],
+   pic:'cars/bullet.png'},
   /* —— 家里的 —— */
-  {id:'metro',  name:'山地铁',  emoji:'🚞', chars:['桌','椅','柜']},
-  {id:'wagon',  name:'老车厢',  emoji:'🚃', chars:['箱','包','纸']},
-  /* —— 军工：没有现成 emoji 的三辆，手绘 SVG —— */
-  {id:'tank',   name:'坦克',    kind:'army', chars:['炮','铁','轮'],
-   svg:'<svg class="car-svg" viewBox="0 30 100 58"><rect x="5" y="56" width="90" height="26" rx="9" fill="#6b8f5e"/><rect x="30" y="43" width="40" height="15" rx="6" fill="#7da36e"/><rect x="66" y="47" width="27" height="7" rx="3.5" fill="#54764a"/><circle cx="21" cy="72" r="6.5" fill="#3f5a37"/><circle cx="41" cy="72" r="6.5" fill="#3f5a37"/><circle cx="61" cy="72" r="6.5" fill="#3f5a37"/><circle cx="81" cy="72" r="6.5" fill="#3f5a37"/></svg>'},
-  {id:'warship',name:'军舰',    kind:'army', chars:['舰','旗','锚'],
-   svg:'<svg class="car-svg" viewBox="0 24 100 58"><path d="M5 56h90l-9 22H15z" fill="#8b93a1"/><path d="M5 56h90v4H5z" fill="#6f7683"/><rect x="22" y="42" width="24" height="14" rx="3" fill="#a7aeb9"/><rect x="28" y="28" width="11" height="14" fill="#a7aeb9"/><rect x="52" y="47" width="28" height="6" rx="3" fill="#6f7683"/><path d="M9 63h82" stroke="#fff" stroke-width="2" opacity=".45"/></svg>'},
-  {id:'sub',    name:'潜水艇',  kind:'army', chars:['潜','艇','泡'],
-   svg:'<svg class="car-svg" viewBox="4 20 92 66"><ellipse cx="52" cy="58" rx="38" ry="15" fill="#e2b93b"/><rect x="36" y="37" width="18" height="13" rx="4" fill="#c9a12a"/><rect x="55" y="27" width="3" height="12" rx="1.5" fill="#8f6f12"/><circle cx="34" cy="58" r="4" fill="#b28c1f"/><circle cx="52" cy="58" r="4" fill="#b28c1f"/><circle cx="70" cy="58" r="4" fill="#b28c1f"/><path d="M14 79c6-4 12-4 18 0s12 4 18 0" stroke="#7cc4e8" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'},
-  /* —— 恐龙 —— */
-  {id:'dino1',  name:'长颈龙',  emoji:'🦕', chars:['恐','龙','古'], kind:'dino'},
-  {id:'dino2',  name:'霸王龙',  emoji:'🦖', chars:['骨','甲','爪'], kind:'dino'},
-  {id:'dino3', name:'飞龙', kind:'dino', chars:['尾','巨','吼'],
-   svg:'<svg class="car-svg" viewBox="2 16 96 70"> <path d="M50 42L10 28q6 20 24 26z" fill="#f0a05a"/> <path d="M50 42l40-14q-6 20-24 26z" fill="#f0a05a"/> <path d="M50 42L10 28q16 6 40 14z" fill="#d9803c"/> <path d="M50 42l40-14q-16 6-40 14z" fill="#d9803c"/> <ellipse cx="50" cy="56" rx="10" ry="12" fill="#d96a4a"/> <path d="M46 45l-3-9" stroke="#d96a4a" stroke-width="6" stroke-linecap="round"/> <ellipse cx="41" cy="35" rx="7" ry="6" fill="#d96a4a"/> <polygon points="44,30 52,20 47,32" fill="#f0c15a"/> <circle cx="39" cy="34" r="1.6" fill="#3d4a38"/> <path d="M50 66q2 14 10 16 8 2 6-6" stroke="#d96a4a" stroke-width="5" stroke-linecap="round" fill="none"/> <polygon points="66,70 72,72 70,64" fill="#f0c15a"/> </svg>'},
-  {id:'dino4', name:'鳄龙', kind:'dino', chars:['爬','跳','凶'],
-   svg:'<svg class="car-svg" viewBox="2 16 96 70"> <path d="M30 58q6-26 17-27 11-1 17 27z" fill="#d1694a"/> <path d="M34 52q5-18 13-19 8-1 13 19" fill="none" stroke="#e88a6a" stroke-width="2"/> <ellipse cx="50" cy="64" rx="26" ry="12" fill="#7f9e6a"/> <path d="M24 62l-18-2 3 8 16 1z" fill="#7f9e6a"/> <path d="M6 66l16 2" stroke="#5e7a52" stroke-width="1.6"/> <circle cx="24" cy="58" r="1.6" fill="#3d4a38"/> <path d="M74 66q12 2 16-3" stroke="#7f9e6a" stroke-width="6" stroke-linecap="round" fill="none"/> <rect x="34" y="70" width="9" height="14" rx="4" fill="#64805a"/> <rect x="46" y="71" width="9" height="14" rx="4" fill="#718c66"/> <rect x="58" y="71" width="9" height="14" rx="4" fill="#64805a"/> <rect x="68" y="70" width="9" height="14" rx="4" fill="#718c66"/> </svg>'},
-  {id:'dino5', name:'蜥蜴龙', kind:'dino', chars:['毛','皮','舌'],
-   svg:'<svg class="car-svg" viewBox="6 20 90 68"> <path d="M56 58q16 4 26-4" stroke="#b7cf7a" stroke-width="8" stroke-linecap="round" fill="none"/> <ellipse cx="46" cy="54" rx="15" ry="11" fill="#b7cf7a"/> <path d="M40 44q-2-10 6-12l4 10z" fill="#b7cf7a"/> <ellipse cx="34" cy="38" rx="10" ry="7" fill="#c6dc8c"/> <polygon points="26,40 8,44 26,46" fill="#c6dc8c"/> <circle cx="31" cy="36" r="1.8" fill="#3d4a38"/> <path d="M39 30l3-7" stroke="#8fae5a" stroke-width="3" stroke-linecap="round"/> <path d="M40 56l-4 10" stroke="#a8c46a" stroke-width="4" stroke-linecap="round"/> <path d="M52 62l-2 12M59 66l-4 10" stroke="#a8c46a" stroke-width="6" stroke-linecap="round"/> </svg>'},
-  {id:'dino6', name:'甲龙', kind:'dino', chars:['龟','蛇','洞'],
-   svg:'<svg class="car-svg" viewBox="2 26 96 62"> <path d="M78 64q10 2 13 7" stroke="#8a6a3f" stroke-width="7" stroke-linecap="round" fill="none"/> <circle cx="93" cy="73" r="9" fill="#8a6a3f"/> <circle cx="93" cy="64" r="3" fill="#8a6a3f"/><circle cx="100" cy="73" r="3" fill="#8a6a3f"/> <circle cx="93" cy="82" r="3" fill="#8a6a3f"/><circle cx="86" cy="73" r="3" fill="#8a6a3f"/> <path d="M22 76q2-18 18-23 14-4 26 1 12 5 14 22z" fill="#8a9e6e"/> <path d="M34 54l4-7 4 7M48 51l4-8 4 8M62 53l4-7 4 7" fill="#6f8560"/> <circle cx="36" cy="62" r="3" fill="#5f7549"/><circle cx="48" cy="59" r="3" fill="#5f7549"/> <circle cx="60" cy="59" r="3" fill="#5f7549"/><circle cx="70" cy="62" r="2.8" fill="#5f7549"/> <ellipse cx="19" cy="64" rx="10" ry="7.5" fill="#9db184"/> <path d="M10 66l6-2 -5 5z" fill="#7d9370"/> <circle cx="17" cy="61" r="1.8" fill="#3d4a38"/> <rect x="26" y="70" width="9" height="12" rx="4" fill="#6f8560"/> <rect x="40" y="71" width="9" height="12" rx="4" fill="#7d9370"/> <rect x="56" y="71" width="9" height="12" rx="4" fill="#6f8560"/> <rect x="68" y="70" width="9" height="12" rx="4" fill="#7d9370"/> </svg>'},
-  {id:'dino7', name:'三角龙', kind:'dino', chars:['角','猛','冲'],
-   svg:'<svg class="car-svg" viewBox="4 18 96 68"> <path d="M74 60q10-1 13-8" stroke="#5f8f4e" stroke-width="6" stroke-linecap="round" fill="none"/> <ellipse cx="52" cy="64" rx="26" ry="13" fill="#7fb069"/> <rect x="34" y="70" width="10" height="16" rx="4" fill="#5f8f4e"/> <rect x="47" y="71" width="10" height="16" rx="4" fill="#6b9457"/> <rect x="59" y="70" width="10" height="16" rx="4" fill="#5f8f4e"/> <rect x="70" y="71" width="10" height="16" rx="4" fill="#6b9457"/> <ellipse cx="20" cy="52" rx="16" ry="16" fill="#e08a5f"/> <ellipse cx="26" cy="57" rx="12" ry="10" fill="#8ab873"/> <path d="M20 47l-4-13" stroke="#f6f1e3" stroke-width="5" stroke-linecap="round"/> <path d="M27 45l1-13" stroke="#f6f1e3" stroke-width="5" stroke-linecap="round"/> <path d="M13 53l-7-7" stroke="#f6f1e3" stroke-width="5" stroke-linecap="round"/> <circle cx="29" cy="55" r="1.8" fill="#3d4a38"/> </svg>'},
-  {id:'dino8', name:'剑龙', kind:'dino', chars:['剑','刺','背'],
-   svg:'<svg class="car-svg" viewBox="2 18 96 68"> <path d="M16 76q0-20 18-25 16-4 28 4 12 8 15 21z" fill="#8aa86b"/> <polygon points="27,55 33,37 39,55" fill="#e0a43c"/> <polygon points="38,51 45,32 52,51" fill="#e0a43c"/> <polygon points="51,50 58,33 65,52" fill="#e0a43c"/> <polygon points="62,53 68,40 74,55" fill="#e0a43c"/> <ellipse cx="15" cy="65" rx="12" ry="8.5" fill="#9cbb7d"/> <path d="M6 68q6 3 12 1" stroke="#7d9b60" stroke-width="1.6" stroke-linecap="round" fill="none"/> <circle cx="13" cy="62" r="2" fill="#3d4a38"/> <path d="M76 70q12 3 16-2" stroke="#8aa86b" stroke-width="7" stroke-linecap="round" fill="none"/> <path d="M88 62l5-5M92 68l6-4" stroke="#f6f1e3" stroke-width="3" stroke-linecap="round"/> <rect x="24" y="70" width="10" height="14" rx="4" fill="#6f8d55"/> <rect x="38" y="71" width="10" height="14" rx="4" fill="#7d9b60"/> <rect x="54" y="71" width="10" height="14" rx="4" fill="#6f8d55"/> <rect x="66" y="70" width="10" height="14" rx="4" fill="#7d9b60"/> </svg>'},
-  {id:'dino9', name:'翼龙', kind:'dino', chars:['翼','翔','落'],
-   svg:'<svg class="car-svg" viewBox="2 14 96 72"> <path d="M50 44L8 30q8 20 26 26z" fill="#a58fd8"/> <path d="M50 44l42-14q-8 20-26 26z" fill="#a58fd8"/> <path d="M50 44L8 30q16 6 42 14z" fill="#8a74c4"/> <path d="M50 44l42-14q-16 6-42 14z" fill="#8a74c4"/> <ellipse cx="50" cy="56" rx="9" ry="12" fill="#b9a3e8"/> <path d="M44 44l-4-10" stroke="#b9a3e8" stroke-width="6" stroke-linecap="round"/> <ellipse cx="38" cy="34" rx="8" ry="6" fill="#b9a3e8"/> <polygon points="34,36 10,42 34,42" fill="#e3c96a"/> <polygon points="41,30 50,20 44,32" fill="#e06a4f"/> <circle cx="40" cy="33" r="1.5" fill="#3d4a38"/> <path d="M46 68l3 10M53 68l-2 10" stroke="#9a86cf" stroke-width="5" stroke-linecap="round"/> </svg>'},
+  {id:'metro', name:'登山缆车', chars:['桌','椅','柜'],
+   pic:'cars/metro.png'},
+  {id:'wagon', name:'火车车厢', chars:['箱','包','纸'],
+   pic:'cars/wagon.png'},
+  /* —— 军工：坦克、军舰、潜水艇，手绘 SVG —— */
+  {id:'tank', name:'坦克', kind:'army', chars:['炮','铁','轮'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>坦克</title> <ellipse cx="51" cy="87" rx="43" ry="5" fill="#b6c9a1" opacity=".6"/> <rect x="7" y="63" width="75" height="13" rx="6" fill="#5e8d4e" stroke="#2a4526" stroke-width="2.8"/> <rect x="8" y="68" width="85" height="21" rx="10.5" fill="#3b4a36" stroke="#223020" stroke-width="2.9"/> <rect x="14" y="74" width="73" height="9" rx="4.5" fill="#566b4e"/> <circle cx="22" cy="78.5" r="5.8" fill="#90a67c" stroke="#263722" stroke-width="2.1"/><circle cx="37" cy="78.5" r="5.8" fill="#90a67c" stroke="#263722" stroke-width="2.1"/><circle cx="52" cy="78.5" r="5.8" fill="#90a67c" stroke="#263722" stroke-width="2.1"/><circle cx="67" cy="78.5" r="5.8" fill="#90a67c" stroke="#263722" stroke-width="2.1"/><circle cx="82" cy="78.5" r="5.8" fill="#90a67c" stroke="#263722" stroke-width="2.1"/> <circle cx="22" cy="78.5" r="2" fill="#32472d"/><circle cx="37" cy="78.5" r="2" fill="#32472d"/><circle cx="52" cy="78.5" r="2" fill="#32472d"/><circle cx="67" cy="78.5" r="2" fill="#32472d"/><circle cx="82" cy="78.5" r="2" fill="#32472d"/> <path d="M8 65L18 59H83L92 65L89 68H11Z" fill="#79a862" stroke="#2a4526" stroke-width="2.7"/> <path d="M27 52c2-8 8-12 18-12h12c10 0 16 4 18 12v7H27z" fill="#8ab46d" stroke="#2a4526" stroke-width="2.8"/> <rect x="30" y="53" width="14" height="4" rx="2" fill="#bfe1a4" opacity=".8"/> <ellipse cx="55" cy="40" rx="10" ry="4.5" fill="#6d9a55" stroke="#2a4526" stroke-width="2.2"/> <path d="M74 37H93V44H74Z" fill="#608b4e" stroke="#2a4526" stroke-width="2.6"/> <rect x="90" y="34" width="6.5" height="12" rx="2.4" fill="#507b43" stroke="#2a4526" stroke-width="2.4"/> <path d="M48 46l2.1 4.2 4.6.6-3.3 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6-3.3-3.2 4.6-.6z" fill="#ffe17a"/> <path d="M24 58V44" stroke="#32472d" stroke-width="2.2"/><path d="M24 44l-5 8h10z" fill="#f0b04c" stroke="#6a4518" stroke-width="1.5"/> <path d="M32 55h10M32 58h7" stroke="#4a6e3a" stroke-width="2"/> </svg>'},
+  {id:'warship', name:'军舰', kind:'army', chars:['舰','旗','锚'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>军舰</title> <circle cx="50" cy="50" r="44" fill="#d9f0fb"/> <circle cx="75" cy="24" r="8" fill="#ffe18a"/> <path d="M8 80c8-6 16-6 24 0s16 6 24 0 16-6 24 0 12 2 18-1v15H8z" fill="#5bb7df"/> <path d="M10 78h82l-4 8H16z" fill="#8baabd" stroke="#35515f" stroke-width="2.2"/> <path d="M12 69H88L86 80H15Z" fill="#8b9eaf" stroke="#314b5b" stroke-width="2.8"/> <path d="M16 72h68" stroke="#eef7fb" stroke-width="2.2"/> <circle cx="26" cy="75" r="2" fill="#4b6576"/><circle cx="36" cy="75" r="2" fill="#4b6576"/><circle cx="46" cy="75" r="2" fill="#4b6576"/> <rect x="36" y="52" width="31" height="17" rx="3" fill="#cbd9e2" stroke="#314b5b" stroke-width="2.5"/> <rect x="42" y="42" width="22" height="12" rx="3" fill="#e5eff5" stroke="#314b5b" stroke-width="2.4"/> <rect x="46" y="46" width="4" height="4" rx="1" fill="#4b98c3"/><rect x="52" y="46" width="4" height="4" rx="1" fill="#4b98c3"/><rect x="58" y="46" width="4" height="4" rx="1" fill="#4b98c3"/> <rect x="28" y="43" width="8" height="17" rx="2.5" fill="#7e9aad" stroke="#314b5b" stroke-width="2.2"/> <path d="M32 43V31" stroke="#314b5b" stroke-width="2.8"/> <path d="M32 31H21" stroke="#314b5b" stroke-width="2.6"/><path d="M32 35H44" stroke="#314b5b" stroke-width="2.4"/> <path d="M53 42V21" stroke="#314b5b" stroke-width="2.8"/> <path d="M53 24L64 27L53 31Z" fill="#ef4f45" stroke="#7e251e" stroke-width="1.4"/> <path d="M46 26H59" stroke="#314b5b" stroke-width="2.4"/><circle cx="53" cy="20" r="2.4" fill="#ef4f45"/> <path d="M69 56l15-1" stroke="#435d6c" stroke-width="4" stroke-linecap="round"/><path d="M66 55h6v7h-6z" fill="#8ca5b5" stroke="#314b5b" stroke-width="2"/> <path d="M4 88c6-4 11-4 17 0s11 4 17 0M68 88c6-4 11-4 17 0" fill="none" stroke="#e3f8ff" stroke-width="2.6" stroke-linecap="round"/> </svg>'},
+  {id:'sub', name:'潜水艇', kind:'army', chars:['潜','艇','泡'],
+   svg:'<svg class="car-svg" viewBox="0 0 100 100" role="img"><title>潜水艇</title> <circle cx="50" cy="50" r="44" fill="#cdeffb"/> <path d="M6 82c8-6 15-6 23 0s15 6 23 0 15-6 23 0 12 3 19-1v14H6z" fill="#58b7dd"/> <ellipse cx="50" cy="57" rx="37" ry="17" fill="#f7c843" stroke="#6a4815" stroke-width="3"/> <path d="M20 52c8-8 44-10 62 0" fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" opacity=".9"/> <rect x="37" y="36" width="24" height="19" rx="8" fill="#efb332" stroke="#6a4815" stroke-width="2.8"/> <path d="M53 36V24h9" fill="none" stroke="#6a4815" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/> <path d="M53 36V24h9" fill="none" stroke="#f7c843" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/> <circle cx="60" cy="24" r="3.2" fill="#9fe2fa" stroke="#6a4815" stroke-width="1.8"/> <path d="M84 48L95 39V74L84 65Z" fill="#e2a62d" stroke="#6a4815" stroke-width="2.8"/> <circle cx="30" cy="59" r="4.7" fill="#9ee4fc" stroke="#6a4815" stroke-width="2.2"/><circle cx="47" cy="59" r="4.7" fill="#9ee4fc" stroke="#6a4815" stroke-width="2.2"/><circle cx="64" cy="59" r="4.7" fill="#9ee4fc" stroke="#6a4815" stroke-width="2.2"/> <circle cx="28.5" cy="57.5" r="1.4" fill="#e9fbff"/><circle cx="45.5" cy="57.5" r="1.4" fill="#e9fbff"/><circle cx="62.5" cy="57.5" r="1.4" fill="#e9fbff"/> <circle cx="24" cy="32" r="3.4" fill="#fff" opacity=".9" stroke="#4b9fc7" stroke-width="1.5"/><circle cx="32" cy="23" r="2.6" fill="#fff" opacity=".9" stroke="#4b9fc7" stroke-width="1.5"/><circle cx="18" cy="20" r="1.9" fill="#fff" opacity=".9" stroke="#4b9fc7" stroke-width="1.4"/> <path d="M4 88c8-5 16-5 24 0s16 5 24 0 16-5 24 0 12 3 20-1" fill="none" stroke="#e6f9ff" stroke-width="2.8" stroke-linecap="round"/> </svg>'},
+  /* —— 军工：装甲车、直升机、战斗机（Openclipart CC0 公共领域卡通插画） —— */
+  {id:'armor', name:'装甲车', kind:'army', chars:["兵","盾","枪"],
+   pic:'cars/armor.png'},
+  {id:'heli', name:'直升机', kind:'army', chars:["升","桨","降"],
+   pic:'cars/heli.png'},
+  {id:'jet', name:'战斗机', kind:'army', chars:["战","斗","鹰"],
+   pic:'cars/jet.png'},
+  /* —— 远古动物：Openclipart CC0 公共领域卡通插画，名称用真实物种 —— */
+  {id:'dino1', name:'雷龙', kind:'dino', chars:["恐","龙","古"],
+   pic:'cars/dino1.png'},
+  {id:'dino2', name:'霸王龙', kind:'dino', chars:["骨","甲","爪"],
+   pic:'cars/dino2.png'},
+  {id:'dino3', name:'异特龙', kind:'dino', chars:["尾","巨","吼"],
+   pic:'cars/dino3.png'},
+  {id:'dino4', name:'蛇颈龙', kind:'dino', chars:["爬","跳","凶"],
+   pic:'cars/dino4.png'},
+  {id:'dino5', name:'猛犸象', kind:'dino', chars:["毛","皮","舌"],
+   pic:'cars/dino5.png'},
+  {id:'dino6', name:'甲龙', kind:'dino', chars:["龟","蛇","洞"],
+   pic:'cars/dino6.png'},
+  {id:'dino7', name:'三角龙', kind:'dino', chars:["角","猛","冲"],
+   pic:'cars/dino7.png'},
+  {id:'dino8', name:'剑龙', kind:'dino', chars:["剑","刺","背"],
+   pic:'cars/dino8.png'},
+  {id:'dino9', name:'翼龙', kind:'dino', chars:["翼","翔","落"],
+   pic:'cars/dino9.png'},
 ];
 
 const PROBE_POOL = ['大','小','人','口','手','车','门','天','山','水','火','牛','羊','米','日','月','木','石','一','二','三','爸','妈','花'];
 
 const ALL_CHARS = Object.keys(CHARS);
 
-/* ---- 字的难易（笔画粗分三档）----
-   只用来排"一局里的三个字谁先谁后"：一局按 易 → 难 → 中 走，孩子不会连着啃三个一样重的字。
-   值是按笔画粗分（1 = ≤4 画，2 = 5–8 画，3 = ≥9 画）的手写近似值，差一画不影响排序。
-   和 web/index.html 里那份要一致，static.test.mjs 会比对。 */
 const DIFF1 = '一二三五七六八九十大小人口手牙心上下土水火日月天云风山木牛马车门书勺开飞爪巨凶毛';
 const DIFF3 = '眼鼻家高挖雪星海草猪猫鸭蛋糖菜窗笔帽鞋球碗钟路桥船黄蓝黑跑看喝睡晚滑慢腿脚脸笑哭面饼桃梨雾虹桌椅箱炮铁舰旗锚潜艇恐骨跳蛇洞猛剑背翼翔落';
 for (const c of ALL_CHARS) {

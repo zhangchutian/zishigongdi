@@ -24,6 +24,8 @@
   --grass:#66c06a;
   --good:#2fb85c;
   --bad:#e2685a;
+  /* 整页只按屏幕宽度分档：手机 560 → 宽屏 660 → 桌面 820 / 列表 1080 */
+  --layout-max:560px;
   --kai:"Kaiti SC","STKaiti","KaiTi_GB2312","LXGW WenKai","Kaiti TC","楷体","KaiTi",
         "Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;
 }
@@ -40,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3dcb8;
              radial-gradient(ellipse at 80% 100%, #e0ad6b 0%, #cf9552 60%, transparent 61%);
   opacity:.55;pointer-events:none}
 .screen{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;
-  justify-content:flex-start;gap:12px;width:100%;max-width:560px;margin:0 auto;padding-top:52px;
+  justify-content:flex-start;gap:12px;width:100%;max-width:var(--layout-max);margin:0 auto;padding-top:52px;
   overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   animation:pop .28s ease both}
 /* 用 auto 外边距居中：内容短时正中间，内容长时从顶上开始、还能滚动——比 justify-content:center 安全 */
@@ -51,7 +53,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3dcb8;
 @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 
 /* 顶栏 */
-.topbar{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 6px);left:16px;right:16px;
+.topbar{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 6px);left:0;right:0;margin:0 auto;
+  width:min(calc(100% - 32px),var(--layout-max));
   display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .stars{pointer-events:auto;display:flex;align-items:center;gap:6px;background:#fff8e6cc;border:2px solid #e0be86;
   border-radius:999px;padding:6px 14px 6px 10px;font-weight:800;font-size:16px;color:#a2650f}
@@ -237,7 +240,7 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 .car-big svg.car-svg{width:1.15em;height:1.15em;display:block;margin:0 auto;vertical-align:middle}
 .car-img{display:block;object-fit:contain}
 .car-big .car-img{width:1.65em;height:auto;margin:0 auto}
-.car-big.car-hero .car-img{width:min(62vw,250px,40vh);height:auto;display:block;margin:0 auto}
+.car-big.car-hero .car-img{width:min(62vw,250px);height:auto;display:block;margin:0 auto}
 .pickcard .pp .car-img{width:1.8em;height:auto}
 .rcard-pic .car-img{width:100%;max-width:300px;height:auto;max-height:232px}
 .carmini .cp .car-img{width:1.9em;height:auto}
@@ -511,10 +514,12 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 .tile.hint{border-color:#f0a93c;box-shadow:0 0 0 4px #ffe2b0 inset;animation:pulse 1.1s ease-in-out infinite}
 
 /* ---- 拼形状：把刚修好的车切成块，再拼回原来的位置 ---- */
-.pz-board{position:relative;width:min(80vw,320px);aspect-ratio:1/1;margin:2px auto;flex:none;
+.pz-board{position:relative;width:min(70vw,250px);aspect-ratio:1/1;margin:2px auto;flex:none;
   border:4px solid #d8b98a;border-radius:24px;overflow:hidden;
   background:radial-gradient(circle at 50% 46%,#fffdf6,#f7ead2 72%);
   box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 6px 0 rgba(160,100,40,.14)}
+/* 12 / 16 块时棋盘稍收一点（只看宽度，不再管屏幕高矮） */
+.pz-board.many{width:min(78vw,260px)}
 .pz-ghost{position:absolute;inset:0;opacity:.24;filter:saturate(.55);pointer-events:none}
 .pz-ghost > svg{display:block;width:100%;height:100%}
 .pz-slot{position:absolute;padding:0;border:2px dashed rgba(160,120,70,.34);border-radius:7px;
@@ -528,12 +533,6 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 .pz-tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
   width:100%;min-height:86px;padding:9px 7px 12px;border:3px dashed #d8b98a;border-radius:20px;
   background:rgba(255,252,240,.78);flex:none}
-/* 矮屏（手机浏览器带工具栏时可见高度就这么点）把抬头那一行藏掉，给棋盘腾地方 */
-@media (max-height:700px){
-  .pz-screen .tag{display:none}
-  /* 再看一下整车是"扶着走"的辅助，矮屏上先让位给棋盘和拼块 */
-  .pz-screen .ghost-btn{display:none}
-}
 .pz-tray .pz-piece{width:64px;height:64px;flex:none;box-sizing:border-box;
   background:rgba(255,253,246,.92);border:2px solid #ead7b4;border-radius:12px;
   box-shadow:0 2px 0 rgba(160,100,40,.10)}
@@ -667,48 +666,148 @@ h1{margin:0;font-size:38px;letter-spacing:4px;color:#7b4413;text-shadow:0 3px 0 
 .fw-spark{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:currentColor;
   box-shadow:0 0 8px currentColor,0 0 18px currentColor;opacity:0;animation:fwspark .98s cubic-bezier(.12,.75,.32,1) forwards}
 @keyframes fwspark{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1}72%{opacity:1}100%{transform:translate(var(--fx),var(--fy)) scale(.25);opacity:0}}
-@media (max-height:620px){
-  .rad-screen .tag{display:none}
-  .rad-screen .rad-model{padding:5px 16px;gap:10px}
-  .rad-screen .rad-model .rm-char{font-size:56px}
-  .rad-screen .rad-piece{height:66px}
-  .rad-screen .rad-board.tb .rslot{width:64px;height:64px;font-size:40px}
-  .rad-screen .rad-board.tb{width:98px;padding:8px}
-  .award-card{padding:16px 18px}
-  .award-medal{width:104px;height:104px;font-size:60px}
-  .award-name{font-size:28px}
-}
+/* =========================================================================
+   响应式：只按屏幕宽度调整，不看屏幕高度、不看横竖屏。
+   手机竖屏(<600) 单列流式；宽度够 600 就把内容并排；够 1000 用桌面宽容器。
+   ========================================================================= */
+/* 首页分组（手机上仍是原来的单列节奏，宽屏才变成左右两栏） */
+.home-layout,.home-hero,.home-actions,.home-extra{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 
-/* ---- 平板 / 横屏：别把内容挤成一条 ---- */
-@media (min-width:700px){
-  .screen{max-width:660px;padding-top:56px;gap:14px}
-  .garage{grid-template-columns:repeat(5,1fr)}
-  .wordgrid{grid-template-columns:repeat(5,1fr)}
+@media (min-width:600px){
+  :root{--layout-max:660px}
+  .screen{padding-top:56px;gap:14px}
+  .garage{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .wordgrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
   .opts.two{gap:22px}
   .logo{font-size:112px}
-}
-@media (max-height:560px) and (orientation:landscape){
-  .screen{padding-top:44px;gap:8px}
-  .logo{font-size:56px}
-  h1{font-size:28px;letter-spacing:3px}
-  .charbox{width:min(26vh,150px);height:min(26vh,150px);font-size:min(18vh,96px)}
-  .car-big{font-size:min(16vh,80px)}
-  .pic-big{font-size:min(14vh,64px)}
-  .part{width:52px;height:52px;font-size:30px}
+
+  /* 首页：左边工地标题，右边开工/选车/入口 */
+  .home-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 28px;align-items:center}
+  .home-hero,.home-actions,.home-extra{gap:14px}
+  .home-actions{max-width:460px;justify-self:center}
+  .home-extra{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .home-extra>.holdbtn{grid-column:1/-1;justify-self:center}
+  h1{font-size:42px}
+  .story{font-size:16px}
+
+  /* 教字：车在左，字卡 + “看懂了”在右 */
+  .screen.learn-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"tag tag" "car learn" "car act";
+    align-items:center;justify-items:center;align-content:center;align-content:safe center;
+    gap:12px 24px;padding-top:56px}
+  .screen.learn-screen>*{margin-top:0;margin-bottom:0}
+  .learn-screen>.tag{grid-area:tag}
+  .learn-screen>.car-stage{grid-area:car;min-width:0}
+  .learn-screen>.learn-wrap{grid-area:learn;margin-bottom:0;min-width:0}
+  .learn-screen>.big-btn{grid-area:act;max-width:420px;align-self:start;margin-top:4px}
+
+  /* 拼词：车在左，词槽 / 词卡 / 按钮在右 */
+  .screen.word-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"tag tag" "car word" "car cards" "car hint" "car act";
+    align-items:center;justify-items:center;align-content:center;align-content:safe center;
+    gap:12px 24px;padding-top:56px}
+  .screen.word-screen>*{margin-top:0;margin-bottom:0}
+  .word-screen>.tag{grid-area:tag}
+  .word-screen>.car-stage{grid-area:car;min-width:0}
+  .word-screen>.wordstage{grid-area:word}
+  .word-screen>.wcards{grid-area:cards}
+  .word-screen>.hintline{grid-area:hint;text-align:center}
+  .word-screen>.big-btn{grid-area:act;max-width:420px}
+
+  /* 答题 / 摸底：题目在左，选项在右 */
+  .screen.quiz-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"mini mini" "tag tag" "prompt opts" "title opts" "bar opts";
+    align-items:center;justify-items:center;align-content:center;align-content:safe center;
+    gap:12px 24px;padding-top:56px}
+  .screen.quiz-screen>*{margin-top:0;margin-bottom:0}
+  .quiz-screen>.carmini{grid-area:mini}
+  .quiz-screen>.tag{grid-area:tag}
+  .quiz-screen>.q-head,.quiz-screen>.prompt-card{grid-area:prompt}
+  .quiz-screen>.q-title{grid-area:title}
+  .quiz-screen>.opts{grid-area:opts}
+  .screen.quiz-screen>.opts{min-width:0}
+  .screen.quiz-screen .opts .opt{min-width:0}
+  .quiz-screen>.lockbar,.quiz-screen>.qdots{grid-area:bar}
+  .screen.quiz-screen .opt{font-size:min(10vw,80px)}
+  .screen.quiz-screen .opt.emoji{font-size:min(8vw,68px)}
+
+  /* 偏旁拼字：目标字 / 格子 / 零件托盘左右并排 */
+  .screen.rad-screen.rad-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"model tray" "hint tray" "board skip";
+    align-items:center;justify-items:center;align-content:center;align-content:safe center;
+    gap:9px 24px;padding-top:56px}
+  .screen.rad-screen.rad-game>*{margin-top:0;margin-bottom:0}
+  .rad-screen.rad-game>.tag{display:none}
+  .rad-screen.rad-game>.rad-model{grid-area:model}
+  .rad-screen.rad-game>.rad-hint{grid-area:hint}
+  .rad-screen.rad-game>.rad-board{grid-area:board}
+  .rad-screen.rad-game>.rad-tray{grid-area:tray;align-self:center}
+  .rad-screen.rad-game>.ghost-btn{grid-area:skip;align-self:center;max-width:340px}
+
+  /* 拼形状：棋盘在左，拼块托盘 / “再看一下”在右 */
+  .screen.pz-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"title title" "badge badge" "board tray" "board skip";
+    align-items:center;justify-items:center;align-content:center;align-content:safe center;
+    gap:12px 24px;padding-top:56px}
+  .screen.pz-screen>*{margin-top:0;margin-bottom:0}
+  .pz-screen>.tag{display:none}
+  .pz-screen>.big-title{grid-area:title}
+  .pz-screen>.badge{grid-area:badge}
+  .pz-screen>.pz-board{grid-area:board;margin:0}
+  .pz-screen>.pz-tray{grid-area:tray;align-self:end}
+  .pz-screen>.ghost-btn{grid-area:skip;align-self:start;max-width:340px}
+
+  /* 运货组词：车和货在左，六个字块在右 */
+  .screen.haul-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"title title" "badge badge" "stage tiles" "dots tiles" "skip tiles";
+    align-items:center;justify-items:center;align-content:center;align-content:safe center;
+    gap:12px 24px;padding-top:56px}
+  .screen.haul-screen>*{margin-top:0;margin-bottom:0}
+  .haul-screen>.big-title{grid-area:title}
+  .haul-screen>.badge{grid-area:badge}
+  .haul-screen>.haulstage{grid-area:stage}
+  .haul-screen>.hauldots{grid-area:dots}
+  .haul-screen>.ghost-btn{grid-area:skip;max-width:420px}
+  .haul-screen>.tilegrid{grid-area:tiles;grid-template-columns:repeat(3,minmax(0,1fr));max-width:380px}
 }
 
-/* 小屏（iPhone SE 这种 667px 高）：首页多了选车卡，别把"开 工"挤出屏幕 */
-@media (max-height:720px){
-  .screen{gap:9px}
-  .logo{font-size:64px}
-  h1{font-size:31px;letter-spacing:3px}
-  .sub{font-size:14px;margin:-2px 0 2px}
-  .story{font-size:13px;line-height:1.4}
-  .badge{font-size:13px;padding:4px 10px}
-  .pbar{height:16px;margin:4px 0 0}
-  .pickcard{min-height:94px;padding:8px 4px 6px}
-  .pickcard .pp{font-size:min(9vw,34px)}
-  .rcard-pic{font-size:min(26vw,104px)}
+@media (min-width:1000px){
+  :root{--layout-max:820px}
+  #app.layout-wide{--layout-max:1080px}
+  .screen{padding-top:60px;gap:16px}
+  #app.layout-wide .screen>.big-title{font-size:34px}
+
+  /* 首页再放大一点字号；右侧按钮不跟着无限变宽 */
+  .home-layout{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:32px 48px}
+  .home-hero,.home-actions,.home-extra{gap:16px}
+  .home-screen .logo{font-size:132px}
+  .home-screen h1{font-size:52px;letter-spacing:6px}
+  .home-screen .story{font-size:18px}
+  .home-screen .badge{font-size:14px}
+  .home-actions{max-width:480px}
+  .home-extra{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .home-actions .big-btn{font-size:28px;padding:22px 16px}
+
+  /* 荣誉墙：三枚徽章横排；家长页：两列数据 */
+  .badge-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:none}
+  .parent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;font-size:16px;padding:20px 24px}
+  .parent>:not(.kv){grid-column:1/-1}
+  .parent .kv{min-width:0;gap:12px}
+
+  /* 宽容器里的单列按钮 / 行，别拉成一条 1080px 的长条 */
+  .garage-screen>.big-btn,.garage-screen>.ghost-btn,
+  .words-screen>.big-btn,.words-screen>.ghost-btn,
+  .badge-screen>.big-btn,.badge-screen>.ghost-btn,
+  .rad-screen.rad-done>.big-btn,.rad-screen.rad-done>.ghost-btn,
+  .cardscreen .big-btn,.finish-screen>.big-btn,
+  .done-screen>.big-btn,.done-screen>.ghost-btn{max-width:560px}
+  .done-screen>.row,.parent-screen>.row{max-width:660px}
+
+  /* 拼图在桌面上可以再大一号：托盘和“再看一下”等宽 */
+  .pz-screen .pz-board{width:280px}
+  .pz-screen .pz-board.many{width:260px}
+  .pz-screen .pz-tray,.pz-screen>.ghost-btn{max-width:380px}
+  .haul-screen>.tilegrid{max-width:394px}
 }
 
 /* ---- 打印词本：给孩子贴墙上 ---- */
@@ -2134,6 +2233,8 @@ function drawScreen(html, opts){
   stopFireworks();
   cancelRadDrag();
   SCREEN().innerHTML = '<div class="screen' + (opts && opts.cls ? ' ' + opts.cls : '') + '">' + html + '</div>';
+  // 宽度 ≥1000 时，列表页 / 首页 / 家长页用更宽的桌面容器；其余页面保持 820 的阅读宽度
+  document.getElementById('app').classList.toggle('layout-wide', !!(opts && opts.wide));
   // 换页时把上一页还在飞的星星/粒子收掉，免得糊在新页面上
   const fx = document.querySelectorAll('.fx-layer'); if (fx.length) fx.forEach(l => l.replaceChildren());
   document.querySelectorAll('.rain').forEach(n => n.remove());
@@ -2161,41 +2262,49 @@ function renderHome(){
   const pct = Math.round(S.unlocked.length / CARS.length * 100);
   const novice = noviceMode();
   drawScreen(`
-    <div class="logo">🚜</div>
-    <h1>识字工程队</h1>
-    <p class="story">工地上的小车把汉字零件弄丢啦<br><b>你来当小工程师</b>，帮它把字装回去 🔧</p>
-    ${rc
-      ? `<div class="rcard">
-           <div class="rcard-pic">${carPic(rc)}</div>
-           <div class="rcard-cap">${rc.name}上次修到一半 · ${rcLeft ? '还差 ' + rcLeft + ' 个字' : '就差最后复习'}</div>
-         </div>`
-      : allDone
-        ? `<div class="badge">车库里 ${CARS.length} 辆车全修好啦<br>点“开工”可以再修一遍</div>`
-        : `<div class="badge" style="width:100%">车库 ${S.unlocked.length} / ${CARS.length} 辆
-             <div class="pbar"><i style="width:${pct}%"></i></div></div>`}
-    ${S.mute ? '<div class="badge" style="border-color:#d8b98a;color:#8a7350">声音关着 · 点右上角的小喇叭可以打开</div>' : ''}
-    ${TTS.ok ? '' : `<div class="badge" style="border-color:#e2a93c;color:#8a5a12;background:#fff7e2">
-      这个浏览器不能朗读，已改用离线语音包<br>第一次点按钮后才会出声</div>`}
-    <div class="startwrap">
-      <button class="big-btn" id="startBtn" data-act="start">${rc ? '接 着 修' : '开 工 ！ 去 修 车'}</button>
-      <div class="taphand" id="homeHand">👆</div>
+    <div class="home-layout">
+      <div class="home-hero">
+        <div class="logo">🚜</div>
+        <h1>识字工程队</h1>
+        <p class="story">工地上的小车把汉字零件弄丢啦<br><b>你来当小工程师</b>，帮它把字装回去 🔧</p>
+        ${rc
+          ? `<div class="rcard">
+               <div class="rcard-pic">${carPic(rc)}</div>
+               <div class="rcard-cap">${rc.name}上次修到一半 · ${rcLeft ? '还差 ' + rcLeft + ' 个字' : '就差最后复习'}</div>
+             </div>`
+          : allDone
+            ? `<div class="badge">车库里 ${CARS.length} 辆车全修好啦<br>点“开工”可以再修一遍</div>`
+            : `<div class="badge" style="width:100%">车库 ${S.unlocked.length} / ${CARS.length} 辆
+                 <div class="pbar"><i style="width:${pct}%"></i></div></div>`}
+        ${S.mute ? '<div class="badge" style="border-color:#d8b98a;color:#8a7350">声音关着 · 点右上角的小喇叭可以打开</div>' : ''}
+        ${TTS.ok ? '' : `<div class="badge" style="border-color:#e2a93c;color:#8a5a12;background:#fff7e2">
+          这个浏览器不能朗读，已改用离线语音包<br>第一次点按钮后才会出声</div>`}
+      </div>
+      <div class="home-actions">
+        <div class="startwrap">
+          <button class="big-btn" id="startBtn" data-act="start">${rc ? '接 着 修' : '开 工 ！ 去 修 车'}</button>
+          <div class="taphand" id="homeHand">👆</div>
+        </div>
+        ${picks.length ? `<div class="pickwrap">
+          <div class="pickhead">${novice ? '新手工地 · 这几辆最好修' : '或者，挑一辆你想修的车'}</div>
+          <div class="pickrow">${picks.map(c => `
+            <button class="pickcard ${next && c.id === next.id ? 'next' : ''}" data-act="carpick" data-val="${c.id}">
+              <span class="pp">${carPic(c)}</span>
+              <span class="pn">${c.name}</span>
+              <span class="pgo">修这辆</span>
+            </button>`).join('')}</div>
+        </div>` : ''}
+        <div class="home-extra">
+          ${hasWords ? `<button class="ghost-btn" data-act="words">我 的 词 本${wordN ? ' · ' + wordN : ''}</button>` : ''}
+          <button class="ghost-btn" data-act="garage">我 的 车 库</button>
+          <button class="ghost-btn" data-act="rad">偏 旁 拼 字 🧩</button>
+          <button class="ghost-btn" data-act="badges">🏅 我 的 徽 章 · ${S.badges.length}/${BADGES.length}</button>
+          ${haulReady() ? '<button class="ghost-btn" data-act="haul">运 货 组 词 🚚</button>' : ''}
+          <button class="linkish holdbtn" data-hold="parent" data-act="parenthint">家长看看<small>长按</small></button>
+        </div>
+      </div>
     </div>
-    ${picks.length ? `<div class="pickwrap">
-      <div class="pickhead">${novice ? '新手工地 · 这几辆最好修' : '或者，挑一辆你想修的车'}</div>
-      <div class="pickrow">${picks.map(c => `
-        <button class="pickcard ${next && c.id === next.id ? 'next' : ''}" data-act="carpick" data-val="${c.id}">
-          <span class="pp">${carPic(c)}</span>
-          <span class="pn">${c.name}</span>
-          <span class="pgo">修这辆</span>
-        </button>`).join('')}</div>
-    </div>` : ''}
-    ${hasWords ? `<button class="ghost-btn" data-act="words">我 的 词 本${wordN ? ' · ' + wordN : ''}</button>` : ''}
-    <button class="ghost-btn" data-act="garage">我 的 车 库</button>
-    <button class="ghost-btn" data-act="rad">偏 旁 拼 字 🧩</button>
-    <button class="ghost-btn" data-act="badges">🏅 我 的 徽 章 · ${S.badges.length}/${BADGES.length}</button>
-    ${haulReady() ? '<button class="ghost-btn" data-act="haul">运 货 组 词 🚚</button>' : ''}
-    <button class="linkish holdbtn" data-hold="parent" data-act="parenthint">家长看看<small>长按</small></button>
-  `);
+  `, {cls:'home-screen', wide:true});
   sayThenStart(rc ? '上次还没修完呢，接着把字装上' : '开工啦，帮小车找到它的字');
   armIdleHint();
 }
@@ -2291,7 +2400,7 @@ function renderGarage(){
     <div class="badge" style="text-align:center">收一辆车，就要先认出车上的三个字</div>
     ${Object.keys(S.words || {}).length ? '<button class="ghost-btn" data-act="words">看 看 我 的 词 本</button>' : ''}
     <button class="big-btn green" data-act="home">回 去</button>
-  `, {back:true});
+  `, {back:true, cls:'garage-screen', wide:true});
   TTS.warm(); SAY('这是我的车库，修好的车都在这里');
 }
 
@@ -2327,7 +2436,7 @@ function renderWords(){
       <div class="big-title">还 没 有 词</div>
       <div class="badge" style="text-align:center">每修好一辆车，就用两个零件拼出一个词<br>拼过的词都会收到这里</div>
       <button class="big-btn green" data-act="home">回 去</button>
-    `, {back:true});
+    `, {back:true, cls:'words-screen', wide:true});
     TTS.warm(); SAY('还没有词，修好一辆车就有啦');
     return;
   }
@@ -2344,7 +2453,7 @@ function renderWords(){
         <button class="wcardtag" data-act="say" data-val="${w}">${w}<small>送货</small></button>`).join('')}</div>` : ''}
     <button class="ghost-btn" data-act="print">打 印 出 来</button>
     <button class="big-btn green" data-act="home">回 去</button>
-  `, {back:true});
+  `, {back:true, cls:'words-screen', wide:true});
   TTS.warm(); SAY('这是我的词本，点一下就能再听一遍');
 }
 
@@ -2415,7 +2524,7 @@ function renderHaul(){
       <button class="tile ${p.indexOf(ch) >= 0 ? 'picked' : ''}${H.miss >= 2 && (ch === wd.a || ch === wd.b) ? ' hint' : ''}"
               data-act="tile" data-val="${ch}">${ch}</button>`).join('')}</div>
     <button class="ghost-btn" data-act="haulsay">再 听 一 遍</button>
-  `, {back:true});
+  `, {back:true, cls:'haul-screen'});
   TTS.warm();
   SAY(wd.w);        // 先把这个词念出来：听着拼，比看着拼值钱
 }
@@ -2505,7 +2614,7 @@ function renderHaulDone(){
     <div class="wordgrid">${got.map(w => `<button class="wcardtag" data-act="say" data-val="${w}">${w}</button>`).join('')}</div>
     <button class="big-btn" data-act="haulagain">再 送 一 车</button>
     <button class="ghost-btn" data-act="home">回 去</button>
-  `, {back:true});
+  `, {back:true, cls:'words-screen haul-done-screen', wide:true});
   TTS.warm();
   SFX.star();
   FX.rain(12);
@@ -2539,8 +2648,8 @@ function renderProbe(){
     <div class="opts">
       ${opts.map(c => `<button class="opt waiting" data-act="probe" data-val="${c}">${c}</button>`).join('')}
     </div>
-    <div style="display:flex;gap:7px;margin-top:6px">${dots}</div>
-  `, {back:true});
+    <div class="qdots" style="display:flex;gap:7px;justify-content:center">${dots}</div>
+  `, {back:true, cls:'quiz-screen'});
   armPrompt('点一下，' + target);
 }
 let armTimer = null;
@@ -2749,9 +2858,7 @@ function renderPuzzle(){
     <div class="big-title" style="font-size:26px">拼 形 状</div>
     <div class="badge" style="text-align:center;border-style:solid">
       点一块拿起来，再点它原来的位置 · 一共 ${P.pieces} 块</div>
-    <div class="pz-board" id="pzBoard" style="aspect-ratio:${b.w}/${b.h};width:${P.pieces >= 12
-        ? (window.innerHeight < 640 ? 'min(56vw,200px)' : 'min(60vw,230px)')
-        : (window.innerHeight < 640 ? 'min(64vw,225px)' : 'min(70vw,250px)')}">
+    <div class="pz-board${P.pieces >= 12 ? ' many' : ''}" id="pzBoard" style="aspect-ratio:${b.w}/${b.h}">
       <div class="pz-ghost">${pzArt(P.car, b)}</div>
       ${cells}
     </div>
@@ -2932,7 +3039,7 @@ function renderRad(){
       ${R.tiles.map(ch => `<button class="rad-piece" data-act="radpick" data-val="${ch}" type="button" aria-label="零件 ${ch}">${ch}</button>`).join('')}
     </div>
     <button class="ghost-btn" data-act="radskip" type="button">换 一 个 字</button>
-  `, {back: true, cls: 'rad-screen'});
+  `, {back: true, cls: 'rad-screen rad-game'});
   TTS.warm();
   radSpeak();
 }
@@ -3096,7 +3203,7 @@ function renderRadDone(R){
     </div>
     <button class="big-btn green" data-act="radnext" type="button">再 拼 一 个</button>
     <button class="ghost-btn" data-act="home" type="button">回 去</button>
-  `, {back: true, cls: 'rad-screen'});
+  `, {back: true, cls: 'rad-screen rad-done'});
   TTS.warm();
   radSpeak();
   FX.burst($('.rad-done-card'), {n: 12, chars: ['✨','🌟','⭐'], size: 22, max: 100});
@@ -3195,7 +3302,7 @@ function renderLearn(c){
       <div class="hintline">点一下，再看看「${c}」的样子</div>
     </div>
     <button class="big-btn" data-act="learned">看 懂 了 · 装 零 件</button>
-  `);
+  `, {cls:'learn-screen'});
   playMorphLoop($('#learnMorph'));
   FX.ring($('#learnMorph'));
   TTS.warm();
@@ -3240,7 +3347,7 @@ function renderWord(st){
     <div class="wcards">${cards}</div>
     <div class="hintline">👆 点一下两块零件，拼成一个词</div>
     <button class="big-btn green" id="wgo" data-act="wgo" style="display:none">装 上 了</button>
-  `);
+  `, {cls:'word-screen'});
   wordPlaced = [false, false];
   TTS.warm();
   SAY(st.w);            // 先把这个词念出来：它就是要拼的东西
@@ -3316,7 +3423,7 @@ function renderQuiz(c, mode, isReview, kind){
       }</button>`).join('')}
     </div>
     <div class="lockbar"><i></i></div>
-  `);
+  `, {cls:'quiz-screen'});
   // 听音模式：念字；看字模式：只念“点出它的样子”，绝不念出这个字
   const spoken = isEmoji ? '点出它的样子' : (isReview ? '还记得吗，' + c : c);
   const t0 = Date.now();
@@ -3448,7 +3555,7 @@ function finishCar(){
     <div class="parts">${car.chars.map(c=>`<div class="part on">${c}</div>`).join('')}</div>
     ${R.word ? `<button class="done-char" style="width:auto;padding:0 18px;font-size:30px" data-act="say" data-val="${R.word}">${R.word}</button>` : ''}
     <button class="big-btn green" data-act="driveon">让 它 开 走</button>
-  `);
+  `, {cls:'finish-screen'});
   const dc = $('#doneCar');
   FX.burst(dc, {n: 14, chars: ['🎉','✨','⭐','🎊'], size: 26, max: 130});
   FX.burst(dc, {n: 8, chars: ['🔧','💨'], size: 22, max: 90, up: true});
@@ -3482,7 +3589,7 @@ function renderDone(){
     </div>
     ${R.car ? `<button class="ghost-btn" data-act="pzstart">拼 形 状 🧩 把${R.car.name}拼回去</button>` : ''}
     ${haulReady() && !(S.today.haul > 0) ? '<button class="ghost-btn" data-act="haul">还 有 一 车 货 要 送 🚚</button>' : ''}
-  `);
+  `, {cls:'done-screen'});
   TTS.warm();
   SAY('今天收工啦，你修好了' + S.today.chars.length + '个字' + (fresh.length ? '，' + fresh.join('、') : ''));
   FX.rain(16);
@@ -3552,7 +3659,7 @@ function renderParent(){
       <button class="ghost-btn" data-act="reset">清空重来</button>
       <button class="big-btn green" style="font-size:22px" data-act="home">返回</button>
     </div>
-  `, {back:true, cls:'parent-screen'});
+  `, {back:true, cls:'parent-screen', wide:true});
 }
 
 /* 荣誉墙：只按"修好过几辆不同的车"展示三枚徽章，没有排行榜和分数。 */
@@ -3585,7 +3692,7 @@ function renderBadges(){
     </div>
     <button class="big-btn green" style="font-size:22px" data-act="start" type="button">继 续 修 车</button>
     <button class="ghost-btn" data-act="home" type="button">回 到 首 页</button>
-  `, {back:true, cls:'badge-screen'});
+  `, {back:true, cls:'badge-screen', wide:true});
 }
 
 /* ---------------- 15. 事件 ---------------- */

@@ -127,9 +127,12 @@ await clickSel('.wcardtag', 150);
 check('点词能再听一遍（不崩）', $$('.wcardtag').length === 2);
 check('有"打印出来"的按钮', !!$('[data-act="print"]'));
 
-console.log('\n=== 8. 样式：平板 / 横屏 / 打印 / 楷体兜底 ===');
-check('有平板断点', /@media \(min-width:700px\)/.test(HTML));
-check('有横屏断点', /orientation:landscape/.test(HTML));
+console.log('\n=== 8. 样式：只按宽度分档 / 不再按高度或横竖屏 / 打印 / 楷体兜底 ===');
+check('有平板/桌面宽度断点', /@media \(min-width:600px\)/.test(HTML) && /@media \(min-width:1000px\)/.test(HTML));
+const styleText = (HTML.match(/<style>[\s\S]*?<\/style>/) || [''])[0];
+check('布局不再按屏幕高度或横竖屏切换', !/@media[^{}]*(max-height|orientation|height\s*[<>=])/.test(styleText)
+  && !/(?:width|height|top|bottom|min-width|max-width)\s*:[^;{}]*\dvh/.test(styleText));
+check('拼图形状不再读取 innerHeight', !/P\.pieces\s*>=\s*12[\s\S]{0,160}innerHeight/.test(HTML));
 check('有打印样式', /@media print/.test(HTML));
 check('楷体有兜底字体', /LXGW WenKai/.test(HTML));
 

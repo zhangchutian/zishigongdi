@@ -15,6 +15,8 @@ const CHROME_ARGS = [
   '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
   '--mute-audio', '--allow-file-access-from-files',
 ];
+// 设 ZG_REAL_SCROLLBARS=1 时不加 --hide-scrollbars，用来核对滚动条本身是否被页面样式隐藏
+if (process.env.ZG_REAL_SCROLLBARS === '1') CHROME_ARGS.splice(CHROME_ARGS.indexOf('--hide-scrollbars'), 1);
 if (process.env.ZG_NO_SANDBOX) CHROME_ARGS.push('--no-sandbox');
 CHROME_ARGS.push('about:blank');
 const chrome = spawn(CHROME, CHROME_ARGS, { stdio: 'ignore' });

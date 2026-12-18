@@ -133,6 +133,10 @@ const styleText = (HTML.match(/<style>[\s\S]*?<\/style>/) || [''])[0];
 check('布局不再按屏幕高度或横竖屏切换', !/@media[^{}]*(max-height|orientation|height\s*[<>=])/.test(styleText)
   && !/(?:width|height|top|bottom|min-width|max-width)\s*:[^;{}]*\dvh/.test(styleText));
 check('拼图形状不再读取 innerHeight', !/P\.pieces\s*>=\s*12[\s\S]{0,160}innerHeight/.test(HTML));
+check('首页隐藏滚动条但保留纵向滑动',
+  /\.home-screen\{[^}]*scrollbar-width:none[^}]*\}/.test(styleText)
+  && /\.home-screen::-webkit-scrollbar\{[^}]*display:none/.test(styleText)
+  && /\.screen\{[^}]*overflow-y:auto/.test(styleText));
 check('有打印样式', /@media print/.test(HTML));
 check('楷体有兜底字体', /LXGW WenKai/.test(HTML));
 

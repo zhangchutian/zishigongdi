@@ -45,6 +45,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3dcb8;
   justify-content:flex-start;gap:12px;width:100%;max-width:var(--layout-max);margin:0 auto;padding-top:52px;
   overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   animation:pop .28s ease both}
+/* 首页可纵向滑动，但不显示滚动条（Chrome / Safari / Firefox / 旧 Edge） */
+.home-screen{scrollbar-width:none;-ms-overflow-style:none}
+.home-screen::-webkit-scrollbar{display:none;width:0;height:0}
 /* 用 auto 外边距居中：内容短时正中间，内容长时从顶上开始、还能滚动——比 justify-content:center 安全 */
 .screen > *:first-child{margin-top:auto}
 .screen > *:last-child{margin-bottom:auto}

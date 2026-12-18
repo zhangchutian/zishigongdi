@@ -137,6 +137,10 @@ check('首页隐藏滚动条但保留纵向滑动',
   /\.home-screen\{[^}]*scrollbar-width:none[^}]*\}/.test(styleText)
   && /\.home-screen::-webkit-scrollbar\{[^}]*display:none/.test(styleText)
   && /\.screen\{[^}]*overflow-y:auto/.test(styleText));
+check('车库隐藏滚动条但保留纵向滑动',
+  /\.garage-screen\{[^}]*scrollbar-width:none[^}]*\}/.test(styleText)
+  && /\.garage-screen::-webkit-scrollbar\{[^}]*display:none/.test(styleText)
+  && /\.screen\{[^}]*overflow-y:auto/.test(styleText));
 check('有打印样式', /@media print/.test(HTML));
 check('楷体有兜底字体', /LXGW WenKai/.test(HTML));
 

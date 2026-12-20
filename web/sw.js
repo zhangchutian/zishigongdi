@@ -1,4 +1,4 @@
-/* 离线缓存（2026-12-20，v22：新增字/车作为“进阶关”，旧 64 辆全通关后才开始）
+/* 离线缓存（2026-12-20，v23：核对新车图标，修皮划艇/房车/餐车/平板车）
    这一版解决三件事：
 
    1) 语音包搬进 web/audio/（tools/sync-audio.mjs 从 miniprogram/audio/ 同步过来）。
@@ -12,7 +12,7 @@
       结果孩子刷新了还看到旧版布局（改完的修正在下次打开才生效）——改版时体验更糟。
 
    发新版本时把 VERSION 改一下，旧缓存会在 activate 时清掉。 */
-const VERSION = 'zg-v22-20261220-gate';
+const VERSION = 'zg-v23-20261220-carfix';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',

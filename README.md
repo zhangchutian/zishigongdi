@@ -236,9 +236,11 @@ python -m http.server 8080
 
 星星不是分数，是"一次就认出来了"的记号。答错不扣分、不惩罚、不给失败音效，只重来。
 
+> **2026-12-20：第二次核对新车图标**——家长反馈“有些图标和文字对不上”，逐辆核对后改了 4 处：**皮划艇**原来画的是皮划艇+独木舟两条船（和「独木舟」车重复），换成只有皮划艇的 #179472；**房车**原来是橄榄色小面包车，换成蓝白自行式房车 #191021；**餐车**原来的橙色卡通车看不出卖吃的，换成 Wikimedia Commons 实拍餐车《Choice Delight food truck.jpg》（Oleg Yunakov，CC BY-SA 4.0）；**拖车**图里其实是一辆橙色平板拖车，按图改名为「平板车」。
+>
 > **2026-12-20：进阶关开关**——2026-12-19 新增的 38 辆车（114 个较难的字）在旧 64 辆车全部修完之前不会出现在首页推荐/选车卡里，也开不了（车库照常显示，挂锁；点一下提示“先把前面的车全部修完再来”）。旧车的拼词、运货组词也不会提前用到新字。实现见 `web/index.html` 的 `ADV_FROM` / `advLocked()` / `orderOf()` / `pickCandidates()` / `wordForCar()`；旧车、进阶车各自按 `WAVE` 交错。家长页“全部开放”只影响新手工地 5 辆的范围，不会提前打开进阶关。
 >
-> **2026-12-19 网页版再一次扩表**：新增 **114 个字 · 38 辆车 · 114 条录音**（车队由 44 辆扩到 82 辆，总 102 辆 / 306 字 / 316 条语音）。新字全部来自家长认可的候选清单：工具/道路、动物、季节自然、食物、颜色形状方位、生活动作安全，以及镜、短、裤。字卡图统一用官方彩色 emoji（每个都和已有 192 字的图核对过不重复；「钻」没有合适的官方 emoji，改用 Openclipart CC0 橙色的电钻插画 #138733，内嵌成 SVG）。38 辆新车全部配 Openclipart 公共领域插画（见下表，全部透明底、统一裁成 240×180），新图片放在 web/images/cars/，并已加进 web/sw.js 离线清单（2026-12-20 又把蒸汽船换成 #333729 明轮蒸汽船；邮政车先用 #129025 卡通邮政车，家长反馈不够真，改成 Wikimedia Commons 上 Windmemories 拍摄的中国邮政绿色卡车实拍照片「20230119 JMC Kairui truck of China Post.jpg」（CC BY-SA 4.0，裁剪压缩）。VERSION zg-v22-20261220-gate，APP_VERSION v20261220-04）。新录音只进 web/audio/a/（web/audio/manifest.json 316 条）。**小程序仍未同步**，照旧不要运行 tools/sync-data.mjs / tools/sync-audio.mjs / tools/gen-audio.mjs。
+> **2026-12-19 网页版再一次扩表**：新增 **114 个字 · 38 辆车 · 114 条录音**（车队由 44 辆扩到 82 辆，总 102 辆 / 306 字 / 316 条语音）。新字全部来自家长认可的候选清单：工具/道路、动物、季节自然、食物、颜色形状方位、生活动作安全，以及镜、短、裤。字卡图统一用官方彩色 emoji（每个都和已有 192 字的图核对过不重复；「钻」没有合适的官方 emoji，改用 Openclipart CC0 橙色的电钻插画 #138733，内嵌成 SVG）。38 辆新车全部配 Openclipart 公共领域插画（见下表，全部透明底、统一裁成 240×180），新图片放在 web/images/cars/，并已加进 web/sw.js 离线清单（2026-12-20 又把蒸汽船换成 #333729 明轮蒸汽船；邮政车先用 #129025 卡通邮政车，家长反馈不够真，改成 Wikimedia Commons 上 Windmemories 拍摄的中国邮政绿色卡车实拍照片「20230119 JMC Kairui truck of China Post.jpg」（CC BY-SA 4.0，裁剪压缩）。VERSION zg-v23-20261220-carfix，APP_VERSION v20261220-05）。新录音只进 web/audio/a/（web/audio/manifest.json 316 条）。**小程序仍未同步**，照旧不要运行 tools/sync-data.mjs / tools/sync-audio.mjs / tools/gen-audio.mjs。
 
 ---
 
@@ -292,8 +294,9 @@ const CARS = [
 | --- | --- | --- | --- |
 | 2026-12-19 新增 38 辆车 | Openclipart 公共领域卡通插画（ID 如下） | 各位作者 | 见下 |
 | 吊车 / 叉车 / 搅拌车 / 云梯消防车 / 垃圾车 | crane-truck / forklift-truck / concrete-mixer-truck / fire-department-aerial-ladder / garbage-truck | 见素材页 | 263177 / 20711 / 340960 / 302691 / 316366 |
-| 单轨列车 / 卡丁车 / 皮划艇 / 拖车 / 房车 / 渔船 | monorail / kart / kayak-and-canoe / tow-truck / camper-van / old-fashioned-fishing-boat | 见素材页 | 291699 / 160213 / 179136 / 206127 / 61345 / 181538 |
-| 雪地摩托 / 油罐车 / 餐车 / 冰淇淋车 / 邮政车 / 铲雪车 | snowmobile / tanker-truck / food-truck / buy-ice-cream-truck / snow-plow | 见素材页 | 15849 / 270027 / 169837 / 215141 / 213153 |
+| 单轨列车 / 卡丁车 / 皮划艇 / 平板车 / 房车 / 渔船 | monorail / kart / touring-kayak-multiple-views（只有皮划艇的顶视+侧视，不再混进独木舟） / tow-truck（橙色平板拖车，按图改名平板车） / coachmen-cross-country-motorhome（蓝白自行式房车） / old-fashioned-fishing-boat | 见素材页 | 291699 / 160213 / 179472 / 206127 / 191021 / 181538 |
+| 雪地摩托 / 油罐车 / 冰淇淋车 / 铲雪车 | snowmobile / tanker-truck / buy-ice-cream-truck / snow-plow | 见素材页 | 15849 / 270027 / 215141 / 213153 |
+| 餐车（照片） | Choice Delight food truck.jpg（实拍餐车，车身画着热狗/汉堡/圣代，CC BY-SA 4.0，作者 Oleg Yunakov，Wikimedia Commons；裁剪压缩成圆角照片） | Oleg Yunakov | File:Choice Delight food truck.jpg |
 | 邮政车（照片） | 20230119 JMC Kairui truck of China Post.jpg（中国邮政绿色卡车实拍，CC BY-SA 4.0，作者 Windmemories，Wikimedia Commons；裁剪成 240×180 圆角照片） | Windmemories | File:20230119 JMC Kairui truck of China Post.jpg |
 | 压路机 / 收割机 / 蒸汽船 / 飞艇 / 独轮车 / 航天飞机 | road-roller / combine-harvester / classic-steamboat（Creole Queen 明轮蒸汽船，船尾大桨轮清楚） / blimp-coloured / unicycle-icon / space-shuttle | 见素材页 | 333294 / 191650 / 333729 / 271890 / 176305 / 270174 |
 | 自卸车 / 高尔夫球车 / 挖掘装载机 / 轮滑鞋 / 割草机 / 婴儿车 | dump-truck / golf-cart / retroexcavadora / rollerblading-remix / cartoon-push-reel-lawn-mower / pink-baby-stroller | 见素材页 | 182117 / 263383 / 82699 / 321903 / 118153 / 226093 |

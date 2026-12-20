@@ -1,4 +1,4 @@
-// 偏旁拼字 + 荣誉徽章（网页版）：数据、存档迁移、发徽章、拼字交互与弹层队列。
+﻿// 偏旁拼字 + 荣誉徽章（网页版）：数据、存档迁移、发徽章、拼字交互与弹层队列。
 // 在 .testenv 目录里用 Node 22+ 跑：node rad-badge.test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,7 +66,7 @@ console.log('\n=== 1. 数据：题目、部件与门槛 ===');
   check('偏旁拼字有 41 个目标字，且不重复', radicals.length === 41 && new Set(radicals.map(r => r.c)).size === 41, String(radicals.length));
   check('所有目标字都在现行字表里（64 车 × 3 字），不扩字表、不录新音', radicals.every(r => chars.includes(r.c)) &&
     t.ev('RADICALS.every(r => !!(CHARS[r.c] && CHARS[r.c].word))') &&
-    t.ev('Object.keys(CHARS).length') === t.ev('CARS.length * 3') && t.ev('CARS.length') === 64,
+    t.ev('Object.keys(CHARS).length') === t.ev('CARS.length * 3') && t.ev('CARS.length') === 102,
     `字表 ${chars.length} / 车 ${t.ev('CARS.length')}`);
   check('每题两块不同零件，都是非空字符串', radicals.every(r => Array.isArray(r.parts) && r.parts.length === 2 &&
     r.parts.every(x => typeof x === 'string' && x.length > 0) && r.parts[0] !== r.parts[1]));
@@ -352,3 +352,4 @@ console.log('\n=== 7. 第 56 辆：徽章弹层 + 完工烟花，换页即收 ==
 console.log(`\n──────── 通过 ${pass}  失败 ${fail} ────────`);
 if (main) main.dom.window.close();
 process.exit(fail ? 1 : 0);
+

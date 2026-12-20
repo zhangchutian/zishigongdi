@@ -55,9 +55,9 @@ check('收工页会露出这个词', /R\.word \? `/.test(html) || /\$\{R\.word \
 check('车库把每辆车拼出来的词挂上了', /S\.words\[car\.id\] = R\.word/.test(html) &&
   /S\.words\[c\.id\]/.test(html));
 check('接着玩的局也记得这局的词', /word: wStep \? wStep\.w : ''/.test(html));
-check('版本号动过了（防缓存）', /APP_VERSION = 'v20261216-02'/.test(html));
-const carArtRows = html.match(/'cars\/[^']+\.png': 'data:image\/png;base64,/g) || [];
-check('54 张卡通插画都内嵌进单文件网页', carArtRows.length === 54, String(carArtRows.length));
+check('版本号动过了（防缓存）', /APP_VERSION = 'v20261220-04'/.test(html));
+const carArtRows = fs.readdirSync(path.join(here, '..', 'web', 'images', 'cars')).filter(n => n.endsWith('.png'));
+check('92 张卡通车图外置在 web/images/cars/', carArtRows.length === 92, String(carArtRows.length));
 check('网页版新增的 5 辆军工车都挂上了图',
   [
     ['airlift', '军用运输机', '运', '输', '机'],
@@ -67,7 +67,7 @@ check('网页版新增的 5 辆军工车都挂上了图',
     ['recon', '侦察无人机', '侦', '察', '无'],
   ].every(([id, name, a, b, c]) => html.includes(
     `{id:'${id}', name:'${name}', kind:'army', chars:["${a}","${b}","${c}"],`) &&
-    html.includes(`'cars/${id}.png': 'data:image/png;base64,`)));
+    fs.existsSync(path.join(here, '..', 'web', 'images', 'cars', id + '.png'))));
 check('网页版新增的 15 个字都有声卡',
   ['运', '输', '机', '军', '用', '卡', '箭', '发', '射', '防', '空', '弹', '侦', '察', '无']
     .every(c => html.includes(`'${c}': {py:'`) &&
@@ -100,12 +100,12 @@ const newCarArt = [
 check('本轮 21 辆车的车名、字和独立插画一一对应',
   newCarArt.length === 21 && newCarArt.every(([id, name, a, b, c]) =>
     new RegExp(`\\{id:'${id}',\\s*name:'${name}',\\s*chars:\\['${a}','${b}','${c}'\\],\\s*pic:'cars/${id}\\.png'\\}`).test(html) &&
-    html.includes(`'cars/${id}.png': 'data:image/png;base64,`)));
+    fs.existsSync(path.join(here, '..', 'web', 'images', 'cars', id + '.png'))));
 const webCars = new Function('return ' + /const CARS = (\[[\s\S]*?\n\]);/.exec(html)[1])();
-check('网页 64 辆车全部有图：54 张插画 + 10 辆手绘，没有 emoji 车',
-  webCars.length === 64 && webCars.filter(c => c.pic).length === 54 &&
+check('网页 102 辆车全部有图：92 张插画 + 10 辆手绘，没有 emoji 车',
+  webCars.length === 102 && webCars.filter(c => c.pic).length === 92 &&
   webCars.filter(c => c.svg).length === 10 && webCars.every(c => c.pic || c.svg));
-check('64 辆车全部逐一校对过名称：按图叫准真正的名字',
+check('102 辆车全部逐一校对过名称：按图叫准真正的名字',
   JSON.stringify(webCars.map(c => c.name)) === JSON.stringify([
     '小汽车', '出租车', '面包车', '火箭', '校车', '警车', '救护车', '三轮车', '越野车',
     '挖掘机', '洒水车', '消防车', '蒸汽火车', '客机', '划艇', '半挂卡车', '皮卡车',
@@ -115,6 +115,11 @@ check('64 辆车全部逐一校对过名称：按图叫准真正的名字',
     '踏板摩托车', '高速列车', '登山缆车', '火车车厢', '坦克', '军舰', '潜水艇', '装甲车',
     '直升机', '战斗机', '军用运输机', '军用卡车', '火箭炮车', '防空导弹车', '侦察无人机',
     '迷惑龙', '霸王龙', '异特龙', '薄板龙', '猛犸象', '甲龙', '三角龙', '剑龙', '无齿翼龙',
+    '吊车', '叉车', '搅拌车', '云梯消防车', '垃圾车', '单轨列车', '卡丁车', '皮划艇',
+    '拖车', '房车', '渔船', '雪地摩托', '油罐车', '餐车', '冰淇淋车', '邮政车',
+    '铲雪车', '压路机', '收割机', '蒸汽船', '飞艇', '独轮车', '航天飞机', '自卸车',
+    '高尔夫球车', '挖掘装载机', '轮滑鞋', '割草机', '婴儿车', '龙舟', '双层巴士', '马车',
+    '雪橇', '卫星', '独木舟', '滑板', '轮椅', '滑翔翼',
   ]));
 check('改了名的车，名字和图案终于对得上',
   /id:'ferry', name:'热气球'/.test(html) && /id:'ship', name:'集装箱船'/.test(html) &&
@@ -126,7 +131,7 @@ check('改了名的车，名字和图案终于对得上',
 check('学字页的坏车不再灰化', !/\.car-stage\.broken \.car-big\{filter:grayscale/.test(html));
 check('卡通插画在学字和拼词页放大',
   (html.match(/class="car-big\$\{R\.car\.pic \? ' car-hero' : ''\}"/g) || []).length === 2 &&
-  html.includes('.car-big.car-hero .car-img{width:min(62vw,250px,40vh)'));
+  html.includes('.car-big.car-hero .car-img{width:min(62vw,250px)'));
 
 console.log('\n=== 难度穿插：两份实现得一样 ===');
 const logicSrc = fs.readFileSync(path.join(here, '..', 'miniprogram', 'utils', 'logic.js'), 'utf8');
@@ -160,7 +165,7 @@ const allCarChars = webCars.flatMap(c => c.chars);
 check('三枚徽章：修好 5 / 20 / 56 辆不同的车',
   badgeDefs.length === 3 && JSON.stringify(badgeDefs.map(b => b.need)) === '[5,20,56]' &&
   JSON.stringify(badgeDefs.map(b => b.id)) === '["engineer","crane","site"]');
-check('偏旁拼字 41 个目标字都在现行 64 辆字表里，且不重复',
+check('偏旁拼字 41 个目标字都在现行 102 辆字表里，且不重复',
   radicalDefs.length === 41 && new Set(radicalDefs.map(r => r.c)).size === 41 &&
   radicalDefs.every(r => allCarChars.includes(r.c)));
 check('每题都是两个不同零件，没有偷偷重复用同一个',
@@ -182,8 +187,8 @@ check('偏旁拼字用点选/拖动、错两次才提示，完成复用旧字录
   /SAY\(R\.target \+ '，' \+ CHARS\[R\.target\]\.word \+ '的' \+ R\.target, null, 'a\/' \+ uhex\(R\.target\)\)/.test(html));
 const audioCount = fs.readdirSync(path.join(here, '..', 'web', 'audio', 'a')).filter(n => n.endsWith('.mp3')).length;
 const audioManifest = JSON.parse(fs.readFileSync(path.join(here, '..', 'web', 'audio', 'manifest.json'), 'utf8'));
-check('网页语音包仍是 192 个字音 + 10 条词音，新游戏零新增录音', audioCount === 192 && audioManifest.length === 202 &&
-  /const VERSION = 'zg-v16-20261216-rad-badge'/.test(fs.readFileSync(path.join(here, '..', 'web', 'sw.js'), 'utf8')));
+check('网页语音包 306 个字音 + 10 条提示音，缓存版本已升到 v22', audioCount === 306 && audioManifest.length === 316 &&
+  /const VERSION = 'zg-v22-20261220-gate'/.test(fs.readFileSync(path.join(here, '..', 'web', 'sw.js'), 'utf8')));
 
 console.log(`\n──────── 通过 ${pass}  失败 ${fail} ────────`);
 process.exit(fail ? 1 : 0);

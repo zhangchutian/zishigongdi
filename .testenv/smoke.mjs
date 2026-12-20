@@ -1,4 +1,4 @@
-// 冒烟测试：在 jsdom 里把一整局从头点到收工，检查状态机
+﻿// 冒烟测试：在 jsdom 里把一整局从头点到收工，检查状态机
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -121,7 +121,7 @@ async function playRunToEnd(assertPrefix) {
   await wait(120);
   log('\n=== 1. 首页 ===');
   check('渲染出「开 工」', txt().includes('开 工'));
-  check('车库计数 0/64', txt().includes('0 / 64'), txt().slice(0, 80));
+  check('车库计数 0/102', txt().includes('0 / 102'), txt().slice(0, 80));
 
   log('\n=== 2. 摸底：6 题全对，应全部判为已会 ===');
   await clickAct('start');
@@ -209,7 +209,7 @@ async function playRunToEnd(assertPrefix) {
   check('家长页有统计', txt().includes('已认字'), txt().slice(0, 60));
   await clickAct('back'); await wait(150);
   await clickAct('garage'); await wait(150);
-  check('车库 64 个格子', $$('.gslot').length === 64, String($$('.gslot').length));
+  check('车库 102 个格子', $$('.gslot').length === 102, String($$('.gslot').length));
   check('车库里有 2 辆已解锁', $$('.gslot:not(.locked)').length === 2, String($$('.gslot:not(.locked)').length));
 
   log('\n=== 8. 存档 ===');
@@ -227,3 +227,4 @@ async function playRunToEnd(assertPrefix) {
   console.error('\n测试崩了：', e.message);
   process.exit(2);
 });
+

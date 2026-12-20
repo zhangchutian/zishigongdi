@@ -1,4 +1,4 @@
-/* 离线缓存（2026-12-16，v16）
+/* 离线缓存（2026-12-20，v22：新增字/车作为“进阶关”，旧 64 辆全通关后才开始）
    这一版解决三件事：
 
    1) 语音包搬进 web/audio/（tools/sync-audio.mjs 从 miniprogram/audio/ 同步过来）。
@@ -12,7 +12,7 @@
       结果孩子刷新了还看到旧版布局（改完的修正在下次打开才生效）——改版时体验更糟。
 
    发新版本时把 VERSION 改一下，旧缓存会在 activate 时清掉。 */
-const VERSION = 'zg-v17-20261216-img-external';
+const VERSION = 'zg-v22-20261220-gate';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -23,15 +23,20 @@ const SHELL = [
   './audio/manifest.json',   // 语音清单：后台预热按它来
   // 卡通车图片（外置，离线可用）
   './images/cars/' + 'airlift.png',
+  './images/cars/' + 'airship.png',
   './images/cars/' + 'amb.png',
   './images/cars/' + 'antiair.png',
   './images/cars/' + 'armor.png',
   './images/cars/' + 'armytruck.png',
+  './images/cars/' + 'backhoe.png',
   './images/cars/' + 'bike.png',
   './images/cars/' + 'boat.png',
   './images/cars/' + 'bullet.png',
   './images/cars/' + 'bus.png',
+  './images/cars/' + 'canoe.png',
+  './images/cars/' + 'carriage.png',
   './images/cars/' + 'commute.png',
+  './images/cars/' + 'crane.png',
   './images/cars/' + 'cruise.png',
   './images/cars/' + 'dino1.png',
   './images/cars/' + 'dino2.png',
@@ -42,16 +47,35 @@ const SHELL = [
   './images/cars/' + 'dino7.png',
   './images/cars/' + 'dino8.png',
   './images/cars/' + 'dino9.png',
+  './images/cars/' + 'doublebus.png',
+  './images/cars/' + 'dragonboat.png',
+  './images/cars/' + 'dumptruck.png',
   './images/cars/' + 'ferry.png',
   './images/cars/' + 'fire.png',
+  './images/cars/' + 'fishingboat.png',
+  './images/cars/' + 'foodtruck.png',
+  './images/cars/' + 'forklift.png',
+  './images/cars/' + 'garbage.png',
+  './images/cars/' + 'gokart.png',
+  './images/cars/' + 'golfcart.png',
+  './images/cars/' + 'hangglider.png',
+  './images/cars/' + 'harvester.png',
   './images/cars/' + 'heli.png',
+  './images/cars/' + 'icecream.png',
   './images/cars/' + 'jet.png',
+  './images/cars/' + 'kayak.png',
+  './images/cars/' + 'laddertruck.png',
+  './images/cars/' + 'mail.png',
   './images/cars/' + 'metro.png',
+  './images/cars/' + 'mixer.png',
+  './images/cars/' + 'monorail.png',
   './images/cars/' + 'moto.png',
+  './images/cars/' + 'mower.png',
   './images/cars/' + 'num1.png',
   './images/cars/' + 'num2.png',
   './images/cars/' + 'num3.png',
   './images/cars/' + 'offroad.png',
+  './images/cars/' + 'paddleboat.png',
   './images/cars/' + 'patrol.png',
   './images/cars/' + 'pickup.png',
   './images/cars/' + 'plane.png',
@@ -62,20 +86,34 @@ const SHELL = [
   './images/cars/' + 'ride.png',
   './images/cars/' + 'rocket.png',
   './images/cars/' + 'rocketlauncher.png',
+  './images/cars/' + 'roller.png',
   './images/cars/' + 'rope.png',
+  './images/cars/' + 'rv.png',
+  './images/cars/' + 'satellite.png',
   './images/cars/' + 'sedan.png',
   './images/cars/' + 'ship.png',
+  './images/cars/' + 'shuttle.png',
   './images/cars/' + 'skate.png',
+  './images/cars/' + 'skateboard.png',
+  './images/cars/' + 'skates.png',
   './images/cars/' + 'sky.png',
+  './images/cars/' + 'sled.png',
+  './images/cars/' + 'snowmobile.png',
+  './images/cars/' + 'snowplow.png',
   './images/cars/' + 'speed.png',
+  './images/cars/' + 'stroller.png',
   './images/cars/' + 'suv.png',
+  './images/cars/' + 'tanker.png',
+  './images/cars/' + 'tow.png',
   './images/cars/' + 'train.png',
   './images/cars/' + 'tram.png',
   './images/cars/' + 'tram2.png',
   './images/cars/' + 'tram3.png',
   './images/cars/' + 'trike.png',
   './images/cars/' + 'truck.png',
+  './images/cars/' + 'unicycle.png',
   './images/cars/' + 'wagon.png',
+  './images/cars/' + 'wheelchair.png',
 ];
 
 self.addEventListener('install', e => {
@@ -102,7 +140,7 @@ self.addEventListener('message', e => {
 
 const isAudio = url => /\/audio\//.test(url.pathname);
 
-/* 把 202 条语音一条条塞进缓存：6 路并发，单条失败不影响别的。
+/* 把全部离线语音一条条塞进缓存：6 路并发，单条失败不影响别的。
    已经缓存过的跳过，所以装完新版本只跑一次；中途被关掉，下次打开接着补。 */
 async function warmAudio() {
   try {

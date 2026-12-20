@@ -1,4 +1,4 @@
-// 用真 Chrome（无头）跑一遍真页面：抓控制台报错 + 每个界面截图。
+﻿// 用真 Chrome（无头）跑一遍真页面：抓控制台报错 + 每个界面截图。
 // 不依赖任何第三方包，走 CDP over WebSocket（Node 22 自带 WebSocket）。
 // 用法：node cdp-smoke.mjs
 import { spawn } from 'node:child_process';
@@ -188,7 +188,7 @@ await shot('10-parent');
 // 车库
 await evalIn(`renderGarage()`);
 await wait(200);
-  check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 64`));
+  check('车库能渲染', await evalIn(`document.querySelectorAll('.gslot').length === 102`));
 await shot('11-garage');
 
 // ---- 中途存档：真刷新一次，看能不能接着修 ----
@@ -226,3 +226,4 @@ console.log('截图: ' + OUT);
 ws.close();
 chrome.kill();
 process.exit(bad ? 1 : 0);
+

@@ -1072,6 +1072,121 @@ const CHARS = {
   '侦': {py:'zhēn', emoji:'🕵️', word:'侦察', anim:'pulse'},
   '察': {py:'chá', emoji:'🔎', word:'侦察', anim:'pulse'},
   '无': {py:'wú', emoji:'🚫', word:'无人', anim:'pulse'},
+  /* —— 2026-12-19 新增：工具 / 动物 / 自然 / 食物 / 颜色形状 / 生活（114 个字；图标全部是官方 emoji，钻用 Openclipart CC0 电钻插画）—— */
+  '锤': {py:'chuí',  emoji:'🔨', word:'锤子', anim:'shake'},
+  '锯': {py:'jù',  emoji:'🪚', word:'锯子', anim:'swing'},
+  '斧': {py:'fǔ',  emoji:'🪓', word:'斧头', anim:'swing'},
+  '钻': {py:'zuàn', svg:'<svg class="pic-svg" viewBox="0 0 200 200"><image href="data:image/png;base64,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" width="200" height="200"/></svg>', word:'电钻', anim:'swing'},
+  '梯': {py:'tī',  emoji:'🪜', word:'梯子', anim:'bounce'},
+  '桶': {py:'tǒng',  emoji:'🪣', word:'水桶', anim:'swing'},
+  '绳': {py:'shéng',  emoji:'🪢', word:'绳子', anim:'sway'},
+  '线': {py:'xiàn',  emoji:'🧵', word:'毛线', anim:'sway'},
+  '尺': {py:'chǐ',  emoji:'📏', word:'尺子', anim:'pulse'},
+  '剪': {py:'jiǎn',  emoji:'✂️', word:'剪刀', anim:'swing'},
+  '站': {py:'zhàn',  emoji:'🚉', word:'车站', anim:'drive'},
+  '票': {py:'piào',  emoji:'🎫', word:'车票', anim:'float'},
+  '停': {py:'tíng',  emoji:'🛑', word:'停车', anim:'pulse'},
+  '骑': {py:'qí',  emoji:'🚴', word:'骑车', anim:'drive'},
+  '轨': {py:'guǐ',  emoji:'🛤️', word:'铁轨', anim:'drive'},
+  '帆': {py:'fān',  emoji:'⛵', word:'帆船', anim:'float'},
+  '吊': {py:'diào',  emoji:'🏗️', word:'吊车', anim:'swing'},
+  '塔': {py:'tǎ',  emoji:'🗼', word:'高塔', anim:'rise'},
+  '虎': {py:'hǔ',  emoji:'🐯', word:'老虎', anim:'bounce'},
+  '熊': {py:'xióng',  emoji:'🐻', word:'小熊', anim:'bounce'},
+  '猴': {py:'hóu',  emoji:'🐒', word:'猴子', anim:'bounce'},
+  '鹿': {py:'lù',  emoji:'🦌', word:'小鹿', anim:'bounce'},
+  '狐': {py:'hú',  emoji:'🦊', word:'狐狸', anim:'sway'},
+  '鼠': {py:'shǔ',  emoji:'🐭', word:'老鼠', anim:'bounce'},
+  '虾': {py:'xiā',  emoji:'🦐', word:'小虾', anim:'bounce'},
+  '蟹': {py:'xiè',  emoji:'🦀', word:'螃蟹', anim:'drive'},
+  '鲸': {py:'jīng',  emoji:'🐳', word:'鲸鱼', anim:'float'},
+  '鲨': {py:'shā',  emoji:'🦈', word:'鲨鱼', anim:'drive'},
+  '蜂': {py:'fēng',  emoji:'🐝', word:'蜜蜂', anim:'float'},
+  '蝶': {py:'dié',  emoji:'🦋', word:'蝴蝶', anim:'float'},
+  '企': {py:'qǐ',  emoji:'🐧', word:'企鹅', anim:'sway'},
+  '斑': {py:'bān',  emoji:'🦓', word:'斑马', anim:'drive'},
+  '鹅': {py:'é',  emoji:'🦢', word:'白鹅', anim:'sway'},
+  '春': {py:'chūn',  emoji:'🌷', word:'春天', anim:'grow'},
+  '夏': {py:'xià',  emoji:'🌻', word:'夏天', anim:'grow'},
+  '秋': {py:'qiū',  emoji:'🍁', word:'秋天', anim:'drop'},
+  '冬': {py:'dōng',  emoji:'⛄', word:'冬天', anim:'float'},
+  '雷': {py:'léi',  emoji:'⛈️', word:'打雷', anim:'shake'},
+  '阳': {py:'yáng',  emoji:'🌞', word:'太阳', anim:'pulse'},
+  '树': {py:'shù',  emoji:'🌲', word:'大树', anim:'sway'},
+  '泉': {py:'quán',  emoji:'⛲', word:'泉水', anim:'drop'},
+  '热': {py:'rè',  emoji:'♨️', word:'热水', anim:'float'},
+  '冷': {py:'lěng',  emoji:'🥶', word:'冷水', anim:'pulse'},
+  '亮': {py:'liàng',  emoji:'✨', word:'亮光', anim:'flicker'},
+  '暗': {py:'àn',  emoji:'🌑', word:'黑暗', anim:'float'},
+  '玉': {py:'yù',  emoji:'🌽', word:'玉米', anim:'pulse'},
+  '糕': {py:'gāo',  emoji:'🍰', word:'蛋糕', anim:'bounce'},
+  '茶': {py:'chá',  emoji:'🍵', word:'喝茶', anim:'pulse'},
+  '莓': {py:'méi',  emoji:'🍓', word:'草莓', anim:'bounce'},
+  '蕉': {py:'jiāo',  emoji:'🍌', word:'香蕉', anim:'sway'},
+  '甜': {py:'tián',  emoji:'🍭', word:'香甜', anim:'bounce'},
+  '酸': {py:'suān',  emoji:'🍋', word:'酸甜', anim:'sway'},
+  '辣': {py:'là',  emoji:'🌶️', word:'辣椒', anim:'shake'},
+  '萝': {py:'luó',  emoji:'🥕', word:'萝卜', anim:'bounce'},
+  '椰': {py:'yē',  emoji:'🥥', word:'椰子', anim:'bounce'},
+  '饺': {py:'jiǎo',  emoji:'🥟', word:'饺子', anim:'bounce'},
+  '蜜': {py:'mì',  emoji:'🍯', word:'蜂蜜', anim:'pulse'},
+  '锅': {py:'guō',  emoji:'🍲', word:'大锅', anim:'pulse'},
+  '盘': {py:'pán',  emoji:'🍽️', word:'盘子', anim:'pulse'},
+  '壶': {py:'hú',  emoji:'🫖', word:'水壶', anim:'float'},
+  '瓶': {py:'píng',  emoji:'🍼', word:'瓶子', anim:'sway'},
+  '绿': {py:'lǜ',  emoji:'🟢', word:'绿色', anim:'pulse'},
+  '紫': {py:'zǐ',  emoji:'🟣', word:'紫色', anim:'pulse'},
+  '橙': {py:'chéng',  emoji:'🟠', word:'橙色', anim:'pulse'},
+  '粉': {py:'fěn',  emoji:'🩷', word:'粉色', anim:'pulse'},
+  '圆': {py:'yuán',  emoji:'⭕', word:'圆形', anim:'pulse'},
+  '方': {py:'fāng',  emoji:'🟦', word:'方块', anim:'pulse'},
+  '尖': {py:'jiān',  emoji:'🔺', word:'笔尖', anim:'pulse'},
+  '左': {py:'zuǒ',  emoji:'👈', word:'左手', anim:'sway'},
+  '右': {py:'yòu',  emoji:'👉', word:'右手', anim:'sway'},
+  '前': {py:'qián',  emoji:'⏩', word:'前面', anim:'drive'},
+  '后': {py:'hòu',  emoji:'⏪', word:'后面', anim:'drive'},
+  '半': {py:'bàn',  emoji:'🌗', word:'一半', anim:'pulse'},
+  '百': {py:'bǎi',  emoji:'💯', word:'一百', anim:'pulse'},
+  '数': {py:'shǔ',  emoji:'🔢', word:'数数', anim:'pulse'},
+  '警': {py:'jǐng',  emoji:'👮', word:'警察', anim:'pulse'},
+  '医': {py:'yī',  emoji:'🩺', word:'医生', anim:'pulse'},
+  '病': {py:'bìng',  emoji:'🤒', word:'生病', anim:'pulse'},
+  '药': {py:'yào',  emoji:'💊', word:'吃药', anim:'pulse'},
+  '针': {py:'zhēn',  emoji:'💉', word:'打针', anim:'drop'},
+  '消': {py:'xiāo',  emoji:'🧯', word:'消防', anim:'pulse'},
+  '洗': {py:'xǐ',  emoji:'🚿', word:'洗手', anim:'drop'},
+  '扫': {py:'sǎo',  emoji:'🧹', word:'扫地', anim:'swing'},
+  '擦': {py:'cā',  emoji:'🧽', word:'擦洗', anim:'pulse'},
+  '刷': {py:'shuā',  emoji:'🪥', word:'刷牙', anim:'swing'},
+  '唱': {py:'chàng',  emoji:'🎤', word:'唱歌', anim:'pulse'},
+  '歌': {py:'gē',  emoji:'🎵', word:'唱歌', anim:'sway'},
+  '舞': {py:'wǔ',  emoji:'💃', word:'跳舞', anim:'bounce'},
+  '鼓': {py:'gǔ',  emoji:'🥁', word:'打鼓', anim:'bounce'},
+  '琴': {py:'qín',  emoji:'🎹', word:'钢琴', anim:'pulse'},
+  '画': {py:'huà',  emoji:'🎨', word:'图画', anim:'pulse'},
+  '图': {py:'tú',  emoji:'🖼️', word:'图书', anim:'float'},
+  '游': {py:'yóu',  emoji:'🏊', word:'游泳', anim:'drive'},
+  '推': {py:'tuī',  emoji:'🛒', word:'推车', anim:'drive'},
+  '抱': {py:'bào',  emoji:'🤗', word:'抱抱', anim:'pulse'},
+  '帮': {py:'bāng',  emoji:'🤝', word:'帮忙', anim:'pulse'},
+  '谢': {py:'xiè',  emoji:'🙏', word:'谢谢', anim:'pulse'},
+  '问': {py:'wèn',  emoji:'❓', word:'问路', anim:'pulse'},
+  '答': {py:'dá',  emoji:'✅', word:'回答', anim:'pulse'},
+  '对': {py:'duì',  emoji:'✔️', word:'对面', anim:'pulse'},
+  '错': {py:'cuò',  emoji:'❌', word:'错了', anim:'shake'},
+  '等': {py:'děng',  emoji:'⏳', word:'等车', anim:'pulse'},
+  '藏': {py:'cáng',  emoji:'🙈', word:'躲藏', anim:'bounce'},
+  '拍': {py:'pāi',  emoji:'👏', word:'拍手', anim:'bounce'},
+  '玩': {py:'wán',  emoji:'🧸', word:'玩具', anim:'pulse'},
+  '买': {py:'mǎi',  emoji:'🛍️', word:'买书', anim:'pulse'},
+  '岁': {py:'suì',  emoji:'🎂', word:'几岁', anim:'pulse'},
+  '筝': {py:'zhēng',  emoji:'🪁', word:'风筝', anim:'float'},
+  '气': {py:'qì',  emoji:'🎈', word:'气球', anim:'float'},
+  '器': {py:'qì',  emoji:'⚙️', word:'机器', anim:'pulse'},
+  '邮': {py:'yóu',  emoji:'📮', word:'邮票', anim:'pulse'},
+  '镜': {py:'jìng',  emoji:'🪞', word:'镜子', anim:'pulse'},
+  '短': {py:'duǎn',  emoji:'🩳', word:'短裤', anim:'pulse'},
+  '裤': {py:'kù',  emoji:'👖', word:'裤子', anim:'pulse'},
 };
 const ALL_CHARS = Object.keys(CHARS);
 
@@ -1232,6 +1347,83 @@ const CARS = [
    pic:'cars/dino8.png'},
   {id:'dino9', name:'无齿翼龙', kind:'dino', chars:["翼","翔","落"],
    pic:'cars/dino9.png'},
+  /* —— 2026-12-19 新增 38 辆车（Openclipart CC0 公共领域卡通插画，网页版先行）—— */
+  {id:'crane', name:'吊车', chars:['锤','锯','斧'],
+   pic:'cars/crane.png'},
+  {id:'forklift', name:'叉车', chars:['钻','梯','桶'],
+   pic:'cars/forklift.png'},
+  {id:'mixer', name:'搅拌车', chars:['绳','线','尺'],
+   pic:'cars/mixer.png'},
+  {id:'laddertruck', name:'云梯消防车', chars:['剪','站','票'],
+   pic:'cars/laddertruck.png'},
+  {id:'garbage', name:'垃圾车', chars:['停','骑','轨'],
+   pic:'cars/garbage.png'},
+  {id:'monorail', name:'单轨列车', chars:['帆','吊','塔'],
+   pic:'cars/monorail.png'},
+  {id:'gokart', name:'卡丁车', chars:['虎','熊','猴'],
+   pic:'cars/gokart.png'},
+  {id:'kayak', name:'皮划艇', chars:['鹿','狐','鼠'],
+   pic:'cars/kayak.png'},
+  {id:'tow', name:'拖车', chars:['虾','蟹','鲸'],
+   pic:'cars/tow.png'},
+  {id:'rv', name:'房车', chars:['鲨','蜂','蝶'],
+   pic:'cars/rv.png'},
+  {id:'fishingboat', name:'渔船', chars:['企','斑','鹅'],
+   pic:'cars/fishingboat.png'},
+  {id:'snowmobile', name:'雪地摩托', chars:['春','夏','秋'],
+   pic:'cars/snowmobile.png'},
+  {id:'tanker', name:'油罐车', chars:['冬','雷','阳'],
+   pic:'cars/tanker.png'},
+  {id:'foodtruck', name:'餐车', chars:['树','泉','热'],
+   pic:'cars/foodtruck.png'},
+  {id:'icecream', name:'冰淇淋车', chars:['冷','亮','暗'],
+   pic:'cars/icecream.png'},
+  {id:'mail', name:'邮政车', chars:['玉','糕','茶'],
+   pic:'cars/mail.png'},
+  {id:'snowplow', name:'铲雪车', chars:['莓','蕉','甜'],
+   pic:'cars/snowplow.png'},
+  {id:'roller', name:'压路机', chars:['酸','辣','萝'],
+   pic:'cars/roller.png'},
+  {id:'harvester', name:'收割机', chars:['椰','饺','蜜'],
+   pic:'cars/harvester.png'},
+  {id:'paddleboat', name:'蒸汽船', chars:['锅','盘','壶'],
+   pic:'cars/paddleboat.png'},
+  {id:'airship', name:'飞艇', chars:['瓶','绿','紫'],
+   pic:'cars/airship.png'},
+  {id:'unicycle', name:'独轮车', chars:['橙','粉','圆'],
+   pic:'cars/unicycle.png'},
+  {id:'shuttle', name:'航天飞机', chars:['方','尖','左'],
+   pic:'cars/shuttle.png'},
+  {id:'dumptruck', name:'自卸车', chars:['右','前','后'],
+   pic:'cars/dumptruck.png'},
+  {id:'golfcart', name:'高尔夫球车', chars:['半','百','数'],
+   pic:'cars/golfcart.png'},
+  {id:'backhoe', name:'挖掘装载机', chars:['警','医','病'],
+   pic:'cars/backhoe.png'},
+  {id:'skates', name:'轮滑鞋', chars:['药','针','消'],
+   pic:'cars/skates.png'},
+  {id:'mower', name:'割草机', chars:['洗','扫','擦'],
+   pic:'cars/mower.png'},
+  {id:'stroller', name:'婴儿车', chars:['刷','唱','歌'],
+   pic:'cars/stroller.png'},
+  {id:'dragonboat', name:'龙舟', chars:['舞','鼓','琴'],
+   pic:'cars/dragonboat.png'},
+  {id:'doublebus', name:'双层巴士', chars:['画','图','游'],
+   pic:'cars/doublebus.png'},
+  {id:'carriage', name:'马车', chars:['推','抱','帮'],
+   pic:'cars/carriage.png'},
+  {id:'sled', name:'雪橇', chars:['谢','问','答'],
+   pic:'cars/sled.png'},
+  {id:'satellite', name:'卫星', chars:['对','错','等'],
+   pic:'cars/satellite.png'},
+  {id:'canoe', name:'独木舟', chars:['藏','拍','玩'],
+   pic:'cars/canoe.png'},
+  {id:'skateboard', name:'滑板', chars:['买','岁','筝'],
+   pic:'cars/skateboard.png'},
+  {id:'wheelchair', name:'轮椅', chars:['气','器','邮'],
+   pic:'cars/wheelchair.png'},
+  {id:'hangglider', name:'滑翔翼', chars:['镜','短','裤'],
+   pic:'cars/hangglider.png'},
 ];
 /* 卡通车图片：统一从 images/cars/ 读取（原先内嵌 base64，已外置） */
 const carSrc = p => './images/' + p;
@@ -1303,7 +1495,7 @@ const RAD_HINT_DEFAULT = '点一块零件，再点它该去的格子；也可以
 const SAVE_KEY = 'zishigongdi.save.v1';
 /* 页面上显示的版本号：每次发版手动改这一处，家长页角落能看到，
    用来区分"到底刷新到新版了，还是浏览器还在用缓存" */
-const APP_VERSION = 'v20261216-02';
+const APP_VERSION = 'v20261220-04';
 const DEFAULT_SAVE = {known:[], stars:0, done:[], unlocked:[], plays:0, probed:false, lastDay:'',
                       mem:{}, words:{}, voice:'auto', tone:'soft', mute:false, openAll:false,
                       haulN:0, haulLog:[],
@@ -2213,7 +2405,10 @@ function makeOptions(target, mode){
 function wordForCar(car){
   const inCar = c => car.chars.indexOf(c) >= 0;
   const learnt = c => S.done.indexOf(c) >= 0 || S.known.indexOf(c) >= 0;
-  const hit  = WORDS.filter(x => inCar(x.a) || inCar(x.b));
+  /* 进阶关（2026-12-19 新增的 114 个字）还没开时，旧车的拼词不能偷偷用新字
+     （比如「月亮」要等「亮」解锁后才出现），不然等于提前给孩子看了没学的字。 */
+  const blocked = c => advLocked() && ADV_CHARS[c];
+  const hit  = WORDS.filter(x => (inCar(x.a) || inCar(x.b)) && !blocked(x.a) && !blocked(x.b));
   if (!hit.length) return null;
   const both = hit.filter(x => inCar(x.a) && inCar(x.b));
   const near = hit.filter(x => learnt(inCar(x.a) ? x.b : x.a));
@@ -2328,8 +2523,23 @@ function nextLockedCar(){
    CARS 是按"数字 → 身体 → 家人 → 自然 → 动物 → 食物 → 物品 → 动作/形容 → 工程/军事 → 恐龙"排的，
    下标就是难度的粗略刻度。切成 4 档再按 WAVE 交错：前 3 辆最简单，第 4 辆起掺"水雨雪""红黄蓝"。 */
 const WAVE = [0, 0, 0, 1, 0, 1, 2, 1, 2, 3];
+/* 2026-12-19 新加的 38 辆车（114 个较难的字）是「进阶关」：
+   它们在 CARS 里排在旧 64 辆之后（从 id:'crane' 开始）。
+   旧车全部修完之前，首页不推荐、也不开始进阶车（车库照常看得到，但挂锁）；
+   旧车、进阶车各自按 WAVE 交错，所以通关前孩子面对的仍是原来的 64 辆。 */
+const ADV_FROM = CARS.findIndex(c => c.id === 'crane');
+const ADV_IDS = CARS.slice(ADV_FROM < 0 ? CARS.length : ADV_FROM).map(c => c.id);
+const ADV_CHARS = {};
+CARS.slice(ADV_FROM < 0 ? CARS.length : ADV_FROM).forEach(c => c.chars.forEach(ch => { ADV_CHARS[ch] = 1; }));
+function advLocked(){
+  return ADV_FROM > 0 && CARS.slice(0, ADV_FROM).some(c => S.unlocked.indexOf(c.id) < 0);
+}
 let ORDER = null;
-function orderOf(){ return ORDER || (ORDER = carOrder(CARS)); }
+function orderOf(){
+  return ORDER || (ORDER = ADV_FROM > 0
+    ? carOrder(CARS.slice(0, ADV_FROM)).concat(carOrder(CARS.slice(ADV_FROM)))
+    : carOrder(CARS));
+}
 function carOrder(cars){
   const n = cars.length, size = Math.ceil(n / 4);
   const tiers = [], ptr = [0, 0, 0, 0];
@@ -2365,7 +2575,8 @@ function noviceMode(){
 function pickCandidates(){
   // 固定取还没修的车（每天看到的是同一组，孩子认得），但优先挑"最后能拼出一个词"的：
   // 拼词是每局最值钱的一步，别让孩子挑的第一辆刚好跳过它。
-  const left = orderOf().filter(c => S.unlocked.indexOf(c.id) < 0);
+  const gated = advLocked();
+  const left = orderOf().filter(c => S.unlocked.indexOf(c.id) < 0 && !(gated && ADV_IDS.indexOf(c.id) >= 0));
   let pool = left;
   if (noviceMode()){
     const st = left.filter(c => STARTER_IDS.indexOf(c.id) >= 0);
@@ -2379,7 +2590,7 @@ function pickCandidates(){
   /* 新手期快修完时池子只剩一两辆：从其它车补满 3 张，
      否则 3 列的车卡行会缺角，看着像页面坏了 */
   if (out.length < 3){
-    orderOf().filter(c => S.unlocked.indexOf(c.id) < 0 && out.indexOf(c) < 0)
+    left.filter(c => out.indexOf(c) < 0)
         .forEach(c => { if (out.length < 3) out.push(c); });
   }
   return out.slice(0, 3);
@@ -3771,7 +3982,13 @@ document.addEventListener('click', function(e){
   if (act === 'pzslot'){ return pzSlot(+val); }
   if (act === 'pzpeek'){ return pzPeek(); }
   /* 点了还没修的车：告诉他怎么才能修它，别让孩子对着一个点不动的格子反复点 */
-  if (act === 'lockhint'){ toast('这辆车还没修好 · 先修首页推荐的那几辆'); return; }
+  if (act === 'lockhint'){
+    const lc = CARS.find(c => c.id === val);
+    toast(lc && ADV_IDS.indexOf(val) >= 0 && advLocked()
+      ? '这是后面的新字车 · 先把前面的车全部修完再来'
+      : '这辆车还没修好 · 先修首页推荐的那几辆');
+    return;
+  }
   if (act === 'nothing') return;
   if (act === 'carpick'){
     const c = CARS.find(x => x.id === val);

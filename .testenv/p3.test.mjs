@@ -115,14 +115,14 @@ check('能把拼过的词再点一遍听', !!$('[data-act="say"][data-val="开�
 check('有"再修一遍"和"回车库"', !!$('[data-act="carpick"]') && !!$('[data-act="garage"]'));
 $('[data-act="garage"]').click();
 await wait(120);
-check('回车库回到车库页', !!$('.garage') && $$('.gslot').length === 64);
+check('回车库回到车库页', !!$('.garage') && $$('.gslot').length === 102);
 const lockedPic = $('.gslot.locked .gpic');
 const lockedImg = lockedPic && lockedPic.querySelector('img.car-img');
 const lockedName = lockedPic && lockedPic.parentElement.querySelector('.nm').textContent;
 check('没修的车也保留原色图案（不是问号），图片有可读名称', !!lockedPic &&
-  (lockedImg
-    ? lockedImg.alt === lockedName && lockedImg.getAttribute('src').startsWith('data:image/png;base64,')
-    : !!lockedPic.querySelector('svg') || lockedPic.textContent.trim().length > 0));
+(lockedImg
+? lockedImg.alt === lockedName && (lockedImg.getAttribute('src').startsWith('data:image/png;base64,') || lockedImg.getAttribute('src').includes('images/cars/'))
+: !!lockedPic.querySelector('svg') || lockedPic.textContent.trim().length > 0));
 const lockedStyle = lockedPic && dom.window.getComputedStyle(lockedPic);
 check('没修的车图案不加灰也不变淡', lockedStyle && lockedStyle.filter === 'none' && lockedStyle.opacity === '1',
   lockedStyle && `filter=${lockedStyle.filter} opacity=${lockedStyle.opacity}`);
